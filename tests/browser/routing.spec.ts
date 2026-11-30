@@ -78,6 +78,12 @@ test('types digits into the page input from the canvas while preserving editable
   page,
 }) => {
   await page.goto('/#/code-walkthrough?step=2');
+  // Digit keys are handled by the player's listener, which is attached once it is ready.
+  // Typing before then can drop the first keystroke on a slow machine.
+  await expect(page.locator('.presentation-player')).toHaveAttribute(
+    'data-ready',
+    'true',
+  );
   const input = page.getByRole('spinbutton', { name: '投影片頁數' });
   await page.keyboard.type('15');
   await expect(input).toBeFocused();
