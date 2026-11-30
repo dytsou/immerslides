@@ -589,6 +589,44 @@
 .immerslides-slide.with-rail .immerslides-footer {
   left: 288px;
 }
+/* Chapter rail collapsed from the toolbar (chapterRail.toggle). The slide reclaims the space. */
+.immerslides-slide.with-rail {
+  transition: padding-left 0.3s ease;
+}
+.immerslides-slide.with-rail .immerslides-footer {
+  transition: left 0.3s ease;
+}
+html[data-rail="hidden"] .immerslides-slide.with-rail {
+  padding-left: 96px;
+}
+html[data-rail="hidden"] .immerslides-slide.with-rail .immerslides-footer {
+  left: 96px;
+}
+html[data-rail="hidden"] .immerslides-slide > .immerslides-rail {
+  display: none;
+}
+html[data-rail="hidden"] .immerslides-player .immerslides-guide-overlay {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+/* Image layout: the slide is one picture (or any single block), with no rail, heading or footer. */
+.immerslides-slide.image {
+  display: block;
+  padding: 0;
+}
+.immerslides-slide.image .immerslides-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.immerslides-slide.image .immerslides-body > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .immerslides-slide.cover,
 .immerslides-slide.ending {
   display: flex;

@@ -15,6 +15,14 @@ import type {
   NavigatorView,
 } from './types.js';
 
+function readRailHidden(key: string) {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function Player({
   deck,
   fresh = false,
@@ -68,6 +76,25 @@ function PlayerView({ homeHref }: { homeHref?: string }) {
   const [tools, setTools] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const presenterEnabled = runtime.deck.presenter !== false;
+  const railToggle = Boolean(runtime.deck.chapterRail?.toggle);
+  const railKey =
+    runtime.deck.chapterRail?.storageKey ?? 'immerslides-rail-hidden';
+  const [railHidden, setRailHidden] = useState(() => readRailHidden(railKey));
+  useEffect(() => {
+    if (!railToggle) return;
+    const root = document.documentElement;
+    if (railHidden) root.dataset.rail = 'hidden';
+    else delete root.dataset.rail;
+    try {
+      localStorage.setItem(railKey, railHidden ? '1' : '0');
+    } catch {
+      /* storage unavailable: keep the choice for this page only */
+    }
+    return () => {
+      delete root.dataset.rail;
+    };
+  }, [railHidden, railKey, railToggle]);
   const presenter = usePresenter(setFeedback);
   const [ready, setReady] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -141,7 +168,7 @@ function PlayerView({ homeHref }: { homeHref?: string }) {
         event.preventDefault();
         void toggleFullscreen();
       }
-      if (event.key.toLowerCase() === 'p') {
+      if (event.key.toLowerCase() === 'p' && presenterEnabled) {
         event.preventDefault();
         presenter.open();
       }
@@ -158,7 +185,15 @@ function PlayerView({ homeHref }: { homeHref?: string }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions, menu, help, presenter.open, openNavigator, toggleFullscreen]);
+  }, [
+    actions,
+    menu,
+    help,
+    presenter.open,
+    presenterEnabled,
+    openNavigator,
+    toggleFullscreen,
+  ]);
   const closeMenu = () => setMenu(false);
   const closeHelp = () => setHelp(false);
 
@@ -184,7 +219,11 @@ function PlayerView({ homeHref }: { homeHref?: string }) {
           onOpenNavigator={openNavigator}
           onOpenHelp={() => setHelp(true)}
           onToggleFullscreen={() => void toggleFullscreen()}
-          onOpenPresenter={presenter.open}
+          onOpenPresenter={presenterEnabled ? presenter.open : undefined}
+          railHidden={railHidden}
+          onToggleRail={
+            railToggle ? () => setRailHidden((hidden) => !hidden) : undefined
+          }
         />
         {feedback && (
           <button

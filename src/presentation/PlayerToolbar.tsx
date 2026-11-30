@@ -9,6 +9,8 @@ import {
   Maximize,
   Minimize,
   Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import type { RefObject } from 'react';
 import { useI18n } from '../i18n/context.js';
@@ -28,7 +30,11 @@ type PlayerToolbarProps = {
   onOpenNavigator: (filter?: NavigatorFilter) => void;
   onOpenHelp: () => void;
   onToggleFullscreen: () => void;
-  onOpenPresenter: () => void;
+  /** Omit to remove the presenter button. */
+  onOpenPresenter?: () => void;
+  railHidden?: boolean;
+  /** Omit to remove the chapter rail button. */
+  onToggleRail?: () => void;
 };
 
 export function PlayerToolbar({
@@ -44,6 +50,8 @@ export function PlayerToolbar({
   onOpenHelp,
   onToggleFullscreen,
   onOpenPresenter,
+  railHidden = false,
+  onToggleRail,
 }: PlayerToolbarProps) {
   const { deck, state, slide, index, actions } = runtime;
   const { t } = useI18n();
@@ -120,9 +128,25 @@ export function PlayerToolbar({
       >
         {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
       </IconButton>
-      <IconButton label={t('toolbar.presenter')} onClick={onOpenPresenter}>
-        <Monitor size={20} />
-      </IconButton>
+      {onToggleRail && (
+        <IconButton
+          label={t(
+            railHidden ? 'toolbar.showChapters' : 'toolbar.hideChapters',
+          )}
+          onClick={onToggleRail}
+        >
+          {railHidden ? (
+            <PanelLeftOpen size={20} />
+          ) : (
+            <PanelLeftClose size={20} />
+          )}
+        </IconButton>
+      )}
+      {onOpenPresenter && (
+        <IconButton label={t('toolbar.presenter')} onClick={onOpenPresenter}>
+          <Monitor size={20} />
+        </IconButton>
+      )}
       <button
         type="button"
         className="icon-button"

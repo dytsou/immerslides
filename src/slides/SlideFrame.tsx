@@ -11,8 +11,12 @@ import { ChapterRail, chapterPosition } from './ChapterRail.js';
 export type SlideFrameProps = {
   deck: DeckDefinition;
   slide: SlideDefinition;
-  layout?: 'content' | 'cover' | 'ending';
-  footer?: ReactNode;
+  /** `image` fills the slide: no rail, heading or footer. */
+  layout?: 'content' | 'cover' | 'ending' | 'image';
+  /** Set false to hide the heading. Only content pages have one. */
+  header?: boolean;
+  /** Footer text, or false to hide the footer. */
+  footer?: ReactNode | false;
   still?: boolean;
   mode?: 'playback' | 'preview';
   actions?: PresentationActions;
@@ -23,6 +27,7 @@ export function SlideFrame({
   deck: source,
   slide,
   layout = 'content',
+  header = true,
   footer,
   still = false,
   mode = 'playback',
@@ -37,6 +42,8 @@ export function SlideFrame({
   const chapterIndex = chapterPosition(deck, slide);
   const chapter = chapters[chapterIndex];
   const rail = layout === 'content' && chapter;
+  const showHeader = layout === 'content' && header;
+  const showFooter = layout !== 'image' && footer !== false;
   return (
     <section
       className={`immerslides-slide ${layout} ${rail ? 'with-rail' : ''}`}
@@ -46,19 +53,21 @@ export function SlideFrame({
       aria-label={title}
     >
       {rail && <ChapterRail deck={deck} slide={slide} onJump={actions?.jump} />}
-      {layout === 'content' && (
+      {showHeader && (
         <header className="immerslides-heading">
           <p>{chapter?.title ?? deck.title}</p>
           <h1>{title}</h1>
         </header>
       )}
       <div className="immerslides-body">{children}</div>
-      <footer className="immerslides-footer">
-        <span>{footer === undefined ? deck.title : footer}</span>
-        <span>
-          {index + 1} / {deck.slides.length}
-        </span>
-      </footer>
+      {showFooter && (
+        <footer className="immerslides-footer">
+          <span>{footer === undefined ? deck.title : footer}</span>
+          <span>
+            {index + 1} / {deck.slides.length}
+          </span>
+        </footer>
+      )}
     </section>
   );
 }

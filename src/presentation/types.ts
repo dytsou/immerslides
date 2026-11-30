@@ -116,7 +116,13 @@ export type DeckDefinition = {
     title: string;
     slideId: SlideId;
     slug?: string;
+    /** Set false to list the entry without a number. Numbers count only the numbered entries. */
+    numbered?: boolean;
   }[];
+  /** Set false to remove the built-in presenter: no toolbar button and no `P` shortcut. */
+  presenter?: false;
+  /** Lets the audience hide the chapter rail from the toolbar. The choice is remembered under `storageKey`. */
+  chapterRail?: { toggle?: boolean; storageKey?: string };
   handout?: { title: string; href: string };
   /** Translations of the authored text. The source text is the fallback. */
   translations?: Readonly<Partial<Record<Locale, DeckTranslation>>>;

@@ -12,6 +12,8 @@ const zhHant = {
   'toolbar.exitFullscreen': '離開全螢幕（F）',
   'toolbar.fullscreen': '全螢幕（F）',
   'toolbar.presenter': '簡報者模式（P）',
+  'toolbar.showChapters': '顯示章節列',
+  'toolbar.hideChapters': '隱藏章節列',
   'toolbar.help': '操作說明（?）',
   'feedback.dismiss': '關閉提示',
   'feedback.fullscreen': '無法進入全螢幕，請使用瀏覽器的全螢幕功能。',
@@ -86,6 +88,8 @@ const en: Messages = {
   'toolbar.exitFullscreen': 'Exit full screen (F)',
   'toolbar.fullscreen': 'Full screen (F)',
   'toolbar.presenter': 'Presenter view (P)',
+  'toolbar.showChapters': 'Show chapter rail',
+  'toolbar.hideChapters': 'Hide chapter rail',
   'toolbar.help': 'Keyboard help (?)',
   'feedback.dismiss': 'Dismiss message',
   'feedback.fullscreen':
