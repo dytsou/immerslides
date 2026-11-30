@@ -14,7 +14,7 @@ export default defineConfig({
       {
         find: 'immerslides/styles.css',
         replacement: fileURLToPath(
-          new URL('./src/styles.css', import.meta.url),
+          new URL('./src/styles/index.css', import.meta.url),
         ),
       },
       ...Object.entries(compilerOptions.paths).map(([name, [source]]) => ({
