@@ -76,7 +76,7 @@ pnpm dev
 
 `create` 指令會把 starter 專案與兩個 agent skill 複製到新目錄。它不會寫入非空目錄，也不會安裝依賴，所以要先執行 `pnpm install`。
 
-`@beta` 指向目前的預發行版。`latest` 仍指向較舊的版本，所以不加 `@beta` 會拿到那個舊的 CLI。pnpm 解析 tag 時會跳過 24 小時內才發佈的版本，所以剛發佈後 `@beta` 可能仍指向前一版。在那之前，請使用明確版本，例如 `immerslides@1.0.0-beta-8`。
+`@beta` 指向目前的預發行版。`latest` 仍指向較舊的版本，所以不加 `@beta` 會拿到那個舊的 CLI。pnpm 解析 tag 時會跳過 24 小時內才發佈的版本，所以發佈後一段時間內，`@beta` 可能裝到比最新版更舊的版本。在那之前，請使用明確版本，例如 `immerslides@1.0.0-beta-8`。
 
 若改從 GitHub Packages 安裝，請為 `@<repository-owner>` scope 設定 registry，並以具備 `read:packages` 權限的帳號登入。CLI 產生的專案會透過 npm alias 把 scoped 套件對應為 `immerslides`，匯入路徑不變。
 

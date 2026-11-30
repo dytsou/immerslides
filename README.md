@@ -76,7 +76,7 @@ pnpm dev
 
 The `create` command copies the starter project and the two agent skills into the new directory. It refuses to write into a non-empty directory and does not install dependencies, so run `pnpm install` first.
 
-`@beta` selects the current pre-release. The `latest` tag still points to an older version, so without `@beta` you get that older CLI. pnpm does not resolve a tag to a version published less than 24 hours earlier, so right after a release `@beta` can still point to the previous version. Until then, use the exact version, for example `immerslides@1.0.0-beta-8`.
+`@beta` selects the current pre-release. The `latest` tag still points to an older version, so without `@beta` you get that older CLI. pnpm skips versions published less than 24 hours earlier when it resolves a tag, so for a while after a release `@beta` can install an older version than the newest one. Until then, use the exact version, for example `immerslides@1.0.0-beta-8`.
 
 To install from GitHub Packages instead, set the registry for the `@<repository-owner>` scope and log in with a token that has `read:packages`. Projects created by the CLI map the scoped package to `immerslides` with an npm alias, so the import paths stay the same.
 
