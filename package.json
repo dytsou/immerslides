@@ -27,6 +27,14 @@
       "types": "./dist/presentation/Player.d.ts",
       "import": "./dist/presentation/Player.js"
     },
+    "./presenter-console": {
+      "types": "./dist/presenter-console/index.d.ts",
+      "import": "./dist/presenter-console/index.js"
+    },
+    "./presenter-sync": {
+      "types": "./dist/presenter-console/sync.d.ts",
+      "import": "./dist/presenter-console/sync.js"
+    },
     "./site": {
       "types": "./dist/site/index.d.ts",
       "import": "./dist/site/index.js"

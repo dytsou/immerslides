@@ -71,6 +71,11 @@ const zhHant = {
   'presenter.previousStep': '上一步',
   'presenter.nextStep': '下一步',
   'presenter.pageNumber': '目前頁碼',
+  'console.openAudience': '開啟觀眾視窗',
+  'console.linked': '觀眾視窗已連線',
+  'console.notLinked': '找不到觀眾視窗：請在這個瀏覽器開啟觀眾頁',
+  'console.jump': '跳到',
+  'console.jumpLabel': '直接切換到某一頁',
   'site.present': '放映簡報',
   'code.label': '程式碼',
 } as const;
@@ -150,6 +155,12 @@ const en: Messages = {
   'presenter.previousStep': 'Previous step',
   'presenter.nextStep': 'Next step',
   'presenter.pageNumber': 'Current slide number',
+  'console.openAudience': 'Open audience window',
+  'console.linked': 'Audience window connected',
+  'console.notLinked':
+    'No audience window found: open the audience page in this browser',
+  'console.jump': 'Jump to',
+  'console.jumpLabel': 'Jump to a slide',
   'site.present': 'Present slides',
   'code.label': 'Code',
 };

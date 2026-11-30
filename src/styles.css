@@ -1683,3 +1683,27 @@ html[data-rail="hidden"] .immerslides-player .immerslides-guide-overlay {
     font-size: 24px;
   }
 }
+
+/* Presenter console: session controls from the host, and the jump-to-slide picker. */
+.immerslides-presenter .presenter-session {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.immerslides-presenter .presenter-session form {
+  margin: 0;
+}
+.immerslides-presenter .presenter-jump {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.immerslides-presenter .presenter-jump select {
+  max-width: 420px;
+  padding: 6px 10px;
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+}
