@@ -76,10 +76,12 @@ try {
         .toLowerCase()
         .replace(/[^a-z0-9-]/g, '-')
         .replace(/^-+|-+$/g, '') || 'my-immerslides';
+    // Pin the exact version. A caret range over pre-releases such as 1.0.0-beta-10 also
+    // matches older betas, because semver orders "beta-9" above "beta-10".
     project.dependencies.immerslides =
       metadata.name === 'immerslides'
-        ? `^${metadata.version}`
-        : `npm:${metadata.name}@^${metadata.version}`;
+        ? metadata.version
+        : `npm:${metadata.name}@${metadata.version}`;
     await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
     await writeFile(
       path.join(destination, '.gitignore'),
