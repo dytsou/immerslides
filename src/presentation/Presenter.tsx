@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/context.js';
 import { usePlayback } from './context.js';
 import { getNavigationAction } from './keyboard.js';
-import { SlidePreview } from './SlidePreview.js';
+import { CurrentPanel, NextPanel, NotesPanel } from './PresenterPanels.js';
 import { reduce } from './state.js';
+import { useTimer } from './useTimer.js';
 
 type PresenterWindow = { window: Window; container: HTMLDivElement };
-type TimerState = { startedAt: number | null; elapsed: number };
 
 export function usePresenter(onFeedback: (message: string) => void) {
   const { deck } = usePlayback();
@@ -95,26 +95,11 @@ export function usePresenter(onFeedback: (message: string) => void) {
 function PresenterConsole({ popup }: { popup: Window }) {
   const { deck, slide, state, index, actions } = usePlayback();
   const { t } = useI18n();
-  const [timer, setTimer] = useState<TimerState>(() => ({
-    startedAt: Date.now(),
-    elapsed: 0,
-  }));
-  const [now, setNow] = useState(Date.now);
+  const timer = useTimer();
   const next = reduce(deck, state, { type: 'next' });
   const finished = next === state;
   const nextIndex = deck.slides.findIndex((item) => item.id === next.slideId);
   const nextSlide = deck.slides[nextIndex];
-  const elapsed =
-    timer.elapsed +
-    (timer.startedAt === null ? 0 : Math.max(0, now - timer.startedAt));
-  const seconds = Math.floor(elapsed / 1000);
-  const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-
-  useEffect(() => {
-    if (timer.startedAt === null) return;
-    const interval = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(interval);
-  }, [timer.startedAt]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -145,28 +130,6 @@ function PresenterConsole({ popup }: { popup: Window }) {
     return () => popup.removeEventListener('keydown', onKey);
   }, [popup, actions]);
 
-  const toggleTimer = () => {
-    const timestamp = Date.now();
-    setNow(timestamp);
-    setTimer((current) =>
-      current.startedAt === null
-        ? { ...current, startedAt: timestamp }
-        : {
-            startedAt: null,
-            elapsed:
-              current.elapsed + Math.max(0, timestamp - current.startedAt),
-          },
-    );
-  };
-  const resetTimer = () => {
-    const timestamp = Date.now();
-    setNow(timestamp);
-    setTimer((current) => ({
-      elapsed: 0,
-      startedAt: current.startedAt === null ? null : timestamp,
-    }));
-  };
-
   return (
     <>
       <header className="presenter-header">
@@ -177,45 +140,39 @@ function PresenterConsole({ popup }: { popup: Window }) {
         <div className="presenter-clock">
           <div>
             <span className="presenter-eyebrow">
-              {timer.startedAt === null
-                ? t('presenter.paused')
-                : t('presenter.elapsed')}
+              {timer.running ? t('presenter.elapsed') : t('presenter.paused')}
             </span>
             <output
               role="timer"
               aria-label={t('presenter.elapsed')}
               aria-live="off"
             >
-              {time}
+              {timer.time}
             </output>
           </div>
           <button
             type="button"
             className="presenter-button presenter-icon"
             aria-label={
-              timer.startedAt === null
-                ? t('presenter.resumeTimer')
-                : t('presenter.pauseTimer')
+              timer.running
+                ? t('presenter.pauseTimer')
+                : t('presenter.resumeTimer')
             }
             title={
-              timer.startedAt === null
-                ? t('presenter.resumeTimer')
-                : t('presenter.pauseTimer')
+              timer.running
+                ? t('presenter.pauseTimer')
+                : t('presenter.resumeTimer')
             }
-            onClick={toggleTimer}
+            onClick={timer.toggle}
           >
-            {timer.startedAt === null ? (
-              <Play size={18} />
-            ) : (
-              <Pause size={18} />
-            )}
+            {timer.running ? <Pause size={18} /> : <Play size={18} />}
           </button>
           <button
             type="button"
             className="presenter-button presenter-icon"
             aria-label={t('presenter.resetTimer')}
             title={t('presenter.resetTimer')}
-            onClick={resetTimer}
+            onClick={timer.reset}
           >
             <RotateCcw size={18} />
           </button>
@@ -231,65 +188,21 @@ function PresenterConsole({ popup }: { popup: Window }) {
         </button>
       </header>
       <main className="presenter-grid">
-        <section
-          className="presenter-panel presenter-current"
-          aria-label={t('presenter.current')}
-        >
-          <div className="presenter-panel-heading">
-            <h2>{t('presenter.current')}</h2>
-            <span>
-              {t('presenter.currentPosition', {
-                page: index + 1,
-                total: deck.slides.length,
-                step: state.step + 1,
-                steps: slide.steps,
-              })}
-            </span>
-          </div>
-          <SlidePreview deck={deck} slideId={slide.id} step={state.step} />
-          <h3 className="presenter-slide-title">{slide.title}</h3>
-        </section>
-        <section
-          className="presenter-panel presenter-next"
-          aria-label={t('presenter.upNext')}
-        >
-          <div className="presenter-panel-heading">
-            <h2>{t('presenter.upNext')}</h2>
-            {!finished && (
-              <span>
-                {t('presenter.nextPosition', {
-                  page: nextIndex + 1,
-                  step: next.step + 1,
-                  steps: nextSlide.steps,
-                })}
-              </span>
-            )}
-          </div>
-          {finished ? (
-            <div className="presenter-end">
-              <strong>{t('presenter.ended')}</strong>
-              <span>{t('presenter.endedCopy')}</span>
-            </div>
-          ) : (
-            <>
-              <SlidePreview
-                deck={deck}
-                slideId={next.slideId}
-                step={next.step}
-              />
-              <h3 className="presenter-slide-title">{nextSlide.title}</h3>
-            </>
-          )}
-        </section>
-        <section
-          className="presenter-panel presenter-notes"
-          aria-label={t('presenter.notes')}
-        >
-          <div className="presenter-panel-heading">
-            <h2>{t('presenter.notes')}</h2>
-          </div>
-          <p>{slide.notes || t('presenter.noNotes')}</p>
-        </section>
+        <CurrentPanel
+          deck={deck}
+          slide={slide}
+          index={index}
+          total={deck.slides.length}
+          cue={state}
+        />
+        <NextPanel
+          deck={deck}
+          next={next}
+          nextIndex={nextIndex}
+          nextSlide={nextSlide}
+          finished={finished}
+        />
+        <NotesPanel slide={slide} />
       </main>
       <footer className="presenter-navigation">
         <span>{t('presenter.audienceNote')}</span>
