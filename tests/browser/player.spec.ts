@@ -86,7 +86,7 @@ test('advances whole pages, restores progress, and supports the feature tour', a
   await expect(page.locator('.demo-reserved-note')).toBeVisible();
   await page.keyboard.press('?');
   await expect(page.getByRole('dialog', { name: '放映操作' })).toContainText(
-    '示範 Provider',
+    'SlideMarksProvider',
   );
   expect(
     await page

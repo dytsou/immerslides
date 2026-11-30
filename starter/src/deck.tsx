@@ -13,25 +13,18 @@ import {
   SlideFrame,
   type SlideFrameProps,
   type SlideId,
-  SlideNavigator,
-  type SlideNavigatorProps,
+  SlideMarkControls,
+  SlideMarkNavigator,
+  SlideMarksProvider,
   SlidePreview,
   type SlideRenderProps,
   type StageOverlayProps,
   StepDescription,
   Timeline,
-  usePlayback,
   useReducedMotion,
 } from 'immerslides';
 import { PresenterSync } from 'immerslides/presenter';
-import {
-  type ComponentType,
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import type { ComponentType } from 'react';
 import { presenterChannel } from './config';
 import {
   codeSteps,
@@ -41,68 +34,18 @@ import {
   syntaxSamples,
 } from './examples';
 
-const Marks = createContext<{
-  marked: ReadonlySet<SlideId>;
-  toggle: (id: SlideId) => void;
-} | null>(null);
-
-function DemoProvider({ children }: { children: ReactNode; fresh: boolean }) {
-  const { state } = usePlayback();
-  const [marked, setMarked] = useState<Set<SlideId>>(new Set());
-  useEffect(() => setMarked(new Set()), [state.generation]);
-  const toggle = (id: SlideId) =>
-    setMarked((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  return <Marks.Provider value={{ marked, toggle }}>{children}</Marks.Provider>;
-}
-
-function DemoControls({
-  deck,
-  slide,
-  state,
-  openNavigator,
-}: PlayerControlsProps) {
-  const { marked, toggle } = useContext(Marks)!;
+/* The star, its count, the navigator stars, and the "Marked" filter all come from the package. */
+function DemoControls(props: PlayerControlsProps) {
   return (
-    <div className="demo-mark-controls">
+    <>
       <PresenterSync
-        deck={deck}
+        deck={props.deck}
         channel={presenterChannel}
-        slideId={slide.id}
-        step={state.step}
+        slideId={props.slide.id}
+        step={props.state.step}
       />
-      <button
-        type="button"
-        className="demo-mark"
-        aria-label="標記本頁重點"
-        aria-pressed={marked.has(slide.id)}
-        title="標記本頁重點，從頭開始時清除"
-        onClick={() => toggle(slide.id)}
-      >
-        <span aria-hidden>{marked.has(slide.id) ? '★' : '☆'}</span>
-      </button>
-      <button
-        type="button"
-        className="demo-mark-count"
-        aria-label={`查看已標記頁面（${marked.size}）`}
-        title="查看已標記頁面"
-        aria-haspopup="dialog"
-        onClick={() => openNavigator('marked')}
-      >
-        {marked.size}
-      </button>
-    </div>
-  );
-}
-
-function DemoNavigator(props: SlideNavigatorProps) {
-  const { marked, toggle } = useContext(Marks)!;
-  return (
-    <SlideNavigator {...props} markedSlides={marked} onToggleMark={toggle} />
+      <SlideMarkControls {...props} />
+    </>
   );
 }
 
@@ -442,9 +385,9 @@ function Extensions() {
         filename="自訂播放器介面 · js"
         language="js"
       >{`const extensions = {
-  Provider: DemoProvider,
+  Provider: SlideMarksProvider,
   Controls: DemoControls,
-  Navigator: DemoNavigator,
+  Navigator: SlideMarkNavigator,
   Help: DemoHelp,
   Overlay: DemoOverlay,
   reserveWidth: (slide, viewport) =>
@@ -756,9 +699,9 @@ export const deck = defineDeck({
   Overlay: DemoOverlay,
   reserveWidth: (slide, viewport) =>
     hasReservedNote(slide, viewport) ? 320 : 0,
-  Provider: DemoProvider,
+  Provider: SlideMarksProvider,
   Controls: DemoControls,
-  Navigator: DemoNavigator,
+  Navigator: SlideMarkNavigator,
   chapterRail: { toggle: true },
   handout: {
     title: '功能速查講義',
@@ -767,8 +710,8 @@ export const deck = defineDeck({
   Help: () => (
     <p className="help-copy">
       工具列的 ☆
-      可以標記目前頁面。點星號旁的數字，會在章節與投影片選單開啟「已標記」篩選，可切換文字與縮圖查看。標記由示範
-      Provider
+      可以標記目前頁面。點星號旁的數字，會在章節與投影片選單開啟「已標記」篩選，可切換文字與縮圖查看。標記由
+      SlideMarksProvider
       保存在記憶體，重新整理或從頭開始會清除。播放進度則由播放器獨立保存在本分頁。章節列可以從工具列收合，選擇會記在這個瀏覽器。
     </p>
   ),

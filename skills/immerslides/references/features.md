@@ -28,7 +28,7 @@
 | 減少動態效果             | 使用者偏好降低動畫               | 播放器、ChapterGuide、內建樣式尊重系統設定。自訂內容使用 `still`、`reducedMotion` 或 `useReducedMotion()`。                                                                       |
 | 自訂投影片內容           | 原生 JSX、SVG、互動按鈕          | `RenderSlide` 接收 `SlideRenderProps`。動畫與操作不能影響靜態預覽。                                                                                                               |
 | 額外控制與說明           | 課程專屬操作或教學輔助           | `Controls` 接收播放狀態與 actions。`Help` 補充說明選單。                                                                                                                          |
-| 範例重點標記             | 記下稍後要回看的頁面             | Starter 工具列的 ☆ 標記本頁，旁邊的數量開啟共用選單並套用「已標記」篩選。文字與縮圖保留原始頁碼，空章節隱藏；每頁右上星星可標記或取消，點頁面查看。重新整理或從頭開始會清除標記。 |
+| 範例重點標記             | 記下稍後要回看的頁面             | 工具列的 ☆ 標記本頁，旁邊的數量開啟共用選單並套用「已標記」篩選。文字與縮圖保留原始頁碼，空章節隱藏；每頁右上星星可標記或取消，點頁面查看。重新整理或從頭開始會清除標記。由 `SlideMarksProvider`、`SlideMarkControls`、`SlideMarkNavigator` 提供。 |
 | 播放專屬狀態             | 計時或跨頁活動                   | `Provider` 接收 `children` 與 `fresh`。在其內使用 `usePlayback()`。預覽不掛載它。                                                                                                 |
 | 自訂畫面覆層             | 跨頁保持穩定的指引               | `Overlay` 接收播放狀態、視窗與 scale。`reserveWidth` 可為覆層預留寬度。                                                                                                           |
 | 返回入口與講義           | 與既有教材或網站整合             | `Player.homeHref` 顯示返回連結。`handout` 顯示說明中的教材連結。                                                                                                                  |

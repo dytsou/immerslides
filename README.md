@@ -219,7 +219,7 @@ import { Site } from 'immerslides/site';
 
 Reloading restores the slide and step from the URL. If the URL does not name a slide, the player restores the progress saved in the same tab. Start from the beginning with `<Player deck={deck} fresh />`, or restart from the help dialog.
 
-Marks made with the star in the navigator last for the current playback. Reloading or restarting clears them.
+Marks made with the star in the navigator last for the current playback. Reloading or restarting clears them. To add the same marks to your own deck, use `SlideMarksProvider`, `SlideMarkControls`, and `SlideMarkNavigator` as the deck's `Provider`, `Controls`, and `Navigator`.
 
 ## Presenter console (optional)
 

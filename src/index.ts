@@ -26,6 +26,13 @@ export { defaultLocale, locales } from './i18n/messages.js';
 export { usePlayback } from './presentation/context.js';
 export { Player } from './presentation/Player.js';
 export { getSlideHref } from './presentation/routing.js';
+export type { SlideMarkState } from './presentation/SlideMarks.js';
+export {
+  SlideMarkControls,
+  SlideMarkNavigator,
+  SlideMarksProvider,
+  useSlideMarks,
+} from './presentation/SlideMarks.js';
 export { SlideNavigator } from './presentation/SlideNavigator.js';
 export type { SlidePreviewProps } from './presentation/SlidePreview.js';
 export { SlidePreview } from './presentation/SlidePreview.js';

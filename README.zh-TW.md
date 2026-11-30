@@ -178,6 +178,7 @@ export const deck = defineDeck({
 - **撰寫講稿。** 在投影片加入 `notes`。講稿只出現在簡報者視窗，不會顯示在觀眾畫面。
 - **分享連結。** 需要穩定連結的投影片設定 `slug`，內容中的連結使用 `getSlideHref(deck, id, step)`。
 - **翻譯。** 使用 `defineDeck` 的 `translations`，見[多語言](#多語言)。
+- **標記重點。** 把 `SlideMarksProvider`、`SlideMarkControls`、`SlideMarkNavigator` 分別放進 `Provider`、`Controls`、`Navigator`，工具列會出現 ☆ 與已標記數量，導覽列會出現星星與「已標記」篩選。標記只存在本次播放中。
 
 其他指南：
 
