@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
       - name: Compare the package version with the previous push
         id: check
-        uses: dytsou/release/version-check@74e93b8e51ecbecc233e39e03fc1c91c1300a68e # v1.4.0
+        uses: dytsou/release/version-check@2cd0db49a208aa8c039390cfc94f9ca8222ff86e # v1.4.1
         with:
           before: ${{ github.event.before }}
 
@@ -84,7 +84,7 @@ jobs:
           npm pkg set "name=@${owner}/immerslides" "repository.type=git" "repository.url=git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
           npm pkg delete scripts.prepack
       - name: Publish GitHub Packages package
-        uses: dytsou/release/github-packages@74e93b8e51ecbecc233e39e03fc1c91c1300a68e # v1.4.0
+        uses: dytsou/release/github-packages@2cd0db49a208aa8c039390cfc94f9ca8222ff86e # v1.4.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           node-version: ${{ steps.release.outputs.node-version }}
@@ -95,7 +95,7 @@ jobs:
         if: always()
         run: git restore -- package.json
       - name: Create GitHub release
-        uses: dytsou/release/github@74e93b8e51ecbecc233e39e03fc1c91c1300a68e # v1.4.0
+        uses: dytsou/release/github@2cd0db49a208aa8c039390cfc94f9ca8222ff86e # v1.4.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           from-package-json: "true"
