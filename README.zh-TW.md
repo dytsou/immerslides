@@ -93,6 +93,10 @@ import type { CodeWindowProps } from 'immerslides/code-window';
 
 `CodeWindow`、`FlowNode` 等基礎元件可直接使用，不需要播放器。單獨匯入外框不會載入語法上色或播放核心。既有的 `import { CodeWindow } from 'immerslides'` 也可繼續使用。完整入口見 [元件組合指南](skills/immerslides/references/composition.md)。樣式統一由 `immerslides/styles.css` 匯入。
 
+若要減少 CSS，先匯入 `immerslides/styles/base.css`，再依需要加上 `immerslides/styles/presenter.css`（內建簡報者與主控台）或 `immerslides/styles/site.css`（`Site`）。`styles.css` 等於這三者合併。
+
+語法上色會在第一次使用時才載入，所以主入口不含 highlight.js。語言載入前，程式碼以純文字顯示，載入後才上色。若要在第一次渲染就上色（例如伺服器渲染），請在渲染前從 `immerslides` 匯入並 `await preloadCodeLanguages(['python', 'yaml'])`；客戶端 hydrate 前也要用同樣的語言呼叫，否則標記對不上。
+
 完整範例與公開介面見 [製作指南](skills/immerslides/references/authoring.md)。支援範圍與使用時機見 [功能表](skills/immerslides/references/features.md)。
 
 程式碼與流程的分段聚焦範例見 [沉浸式講解](skills/immerslides/references/immersive.md)。CodeBlock 支援 `language` 指定語法，例如 TypeScript、Python、Java、SQL、JSON、YAML、Bash、HTML 與 CSS。

@@ -128,6 +128,8 @@ export const deck = defineDeck({
 });
 ```
 
+Slides can also pick their own layout and chrome. `SlideFrame` takes `layout="image"` for a full-slide picture (no rail, heading, or footer), `header={false}` to hide the heading, and `footer={false}` to hide the footer. Decks can set `presenter: false` to remove the built-in presenter, and `chapterRail: { toggle: true }` to let the audience collapse the chapter rail. A chapter entry with `numbered: false` is listed without a number; the other chapters are numbered in order.
+
 Use `steps: 1` for a normal slide, which advances with one click. Set a larger `steps` value only when a slide needs focus states. `steps` counts the initial state, so `steps: 2` gives the values `0` and `1`.
 
 Each component has its own entry point, so you can import only what you need:
@@ -143,7 +145,16 @@ Each component has its own entry point, so you can import only what you need:
 | `immerslides/code-block`, `immerslides/code-window`, `immerslides/highlighted-code` | `CodeBlock`, `CodeWindow`, `HighlightedCode`                |
 | `immerslides/timeline`, `immerslides/flow-node`, `immerslides/flow-connector`       | `Timeline`, `FlowNode`, `FlowConnector`                     |
 | `immerslides/step-description`                                                      | `StepDescription`                                           |
-| `immerslides/styles.css`                                                            | Global styles. Import once.                                 |
+| `immerslides/presenter-console`                                                     | `PresenterConsole` (optional, see below)                    |
+| `immerslides/presenter-sync`                                                        | `PresenterSync` (optional, audience side of the console)    |
+| `immerslides/styles.css`                                                            | All global styles. Import once.                             |
+| `immerslides/styles/base.css`                                                       | The base styles that every part below needs.                |
+| `immerslides/styles/presenter.css`                                                  | The built-in presenter and `PresenterConsole`.              |
+| `immerslides/styles/site.css`                                                       | `Site` and `SiteStory`.                                     |
+
+To ship less CSS, import `immerslides/styles/base.css` first and then only the parts you use. `styles.css` is the three parts together.
+
+Syntax highlighting loads on first use, so the main entry does not include highlight.js. Code shows as plain text until its language has loaded, then it is colored. To color code on the first render, such as when rendering on the server, call `preloadCodeLanguages(['python', 'yaml'])` from `immerslides` and await it before rendering. Hydrating on the client needs the same call with the same languages, or the markup will not match.
 
 Standalone components such as `CodeWindow` and `FlowNode` work without the player. For full guides, see:
 
@@ -236,3 +247,34 @@ On GitHub Packages, the package is published as `@<repository-owner>/immerslides
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+## Optional presenter console
+
+The presenter console is a separate page for the speaker. It drives an audience page in another window of the same browser over a `BroadcastChannel`. It is not part of `Player`, and a deck works without it.
+
+Put `PresenterSync` in the deck's `Controls` on the audience page, and mount `PresenterConsole` on its own route. Both sides use the same channel name:
+
+```tsx
+import { PresenterSync } from 'immerslides/presenter-sync';
+import { PresenterConsole } from 'immerslides/presenter-console';
+
+const Controls = (props) => (
+  <>
+    <PresenterSync
+      deck={deck}
+      channel="my-deck"
+      slideId={props.state.slideId}
+      step={props.state.step}
+    />
+  </>
+);
+
+<PresenterConsole
+  deck={deck}
+  channel="my-deck"
+  audienceHref="../"
+  header={<SignOut />}
+/>;
+```
+
+The console has no sign-in of its own. Pass anything your app needs, such as a sign-out form, as `header`.
