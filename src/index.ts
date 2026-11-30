@@ -8,6 +8,7 @@ export type { CodeWindowProps } from './code/CodeWindow.js';
 export { CodeWindow } from './code/CodeWindow.js';
 export type { HighlightedCodeProps } from './code/HighlightedCode.js';
 export { HighlightedCode } from './code/HighlightedCode.js';
+export { preloadCodeLanguages } from './code/languages.js';
 export type { FlowConnectorProps } from './flow/FlowConnector.js';
 export { FlowConnector } from './flow/FlowConnector.js';
 export type { FlowNodeProps, FlowStatus } from './flow/FlowNode.js';

@@ -1,4 +1,4 @@
-import hljs from 'highlight.js/lib/common';
+import { loadedHighlighter } from './languages.js';
 
 type Token = { text: string; className?: string };
 export type CodeLineRange = readonly [number, number];
@@ -25,7 +25,8 @@ export function validateCodeRanges(
 
 export function highlightLines(source: string, language?: string): Token[][] {
   const plain = () => source.split('\n').map((text) => [{ text }]);
-  if (!language || !hljs.getLanguage(language)) return plain();
+  const hljs = loadedHighlighter();
+  if (!language || !hljs?.getLanguage(language)) return plain();
   const html = hljs.highlight(source, { language, ignoreIllegals: true }).value;
   const scopes: string[] = [];
   const lines: Token[][] = [[]];

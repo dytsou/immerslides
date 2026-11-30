@@ -1,4 +1,10 @@
-import { Fragment, useEffect, useMemo, useRef } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { useI18n } from '../i18n/context.js';
 import { useReducedMotion } from '../presentation/useReducedMotion.js';
 import {
@@ -6,8 +12,14 @@ import {
   highlightLines,
   validateCodeRanges,
 } from './highlighting.js';
+import {
+  isLanguageReady,
+  requestLanguage,
+  subscribeLanguages,
+} from './languages.js';
 
 export type { CodeLineRange } from './highlighting.js';
+export { preloadCodeLanguages } from './languages.js';
 export type HighlightedCodeProps = {
   children: string;
   language?: string;
@@ -21,9 +33,20 @@ export function HighlightedCode({
   focus,
   still = false,
 }: HighlightedCodeProps) {
+  // Plain text until the language is loaded; the same text and layout either way.
+  // Server rendering uses the languages preloaded in that process. For hydration to match,
+  // preload the same languages on the client before hydrating.
+  const ready = useSyncExternalStore(
+    subscribeLanguages,
+    () => isLanguageReady(language),
+    () => isLanguageReady(language),
+  );
+  useEffect(() => {
+    requestLanguage(language);
+  }, [language]);
   const lines = useMemo(
-    () => highlightLines(children, language),
-    [children, language],
+    () => highlightLines(children, ready ? language : undefined),
+    [children, language, ready],
   );
   if (focus) validateCodeRanges(focus, lines.length);
   const pre = useRef<HTMLPreElement>(null);

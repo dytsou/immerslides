@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { highlightLines } from '../src/code/highlighting';
 import {
   CodeBlock,
@@ -11,11 +11,28 @@ import {
   FlowNode,
   HighlightedCode,
   type PresentationActions,
+  preloadCodeLanguages,
   SlideFrame,
   StepDescription,
   Timeline,
 } from '../src/index';
 import { inertActions } from '../src/presentation/inertActions';
+
+// Highlighting needs its language loaded first; these are the languages the tests use.
+beforeAll(async () => {
+  await preloadCodeLanguages([
+    'ts',
+    'js',
+    'py',
+    'java',
+    'sql',
+    'json',
+    'yml',
+    'sh',
+    'html',
+    'css',
+  ]);
+});
 
 it('renders complete timelines and rejects flows that need another page', () => {
   const html = renderToStaticMarkup(
