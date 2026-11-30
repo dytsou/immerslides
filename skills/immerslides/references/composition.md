@@ -2,26 +2,18 @@
 
 在 `SlideFrame` 內安排這些元件的位置。它們不擁有播放進度，從 renderer 傳入同一個 `step`。
 
-## 獨立匯入
+## 入口
 
-依用途匯入單一元件。每個入口直接載入該元件與它需要的依賴。
+依用途選擇入口。主入口 `immerslides` 匯出所有元件，打包工具會移除沒用到的部分，所以只匯入 `CodeWindow` 不會帶入播放器。
 
-| 入口                           | 匯出                                                              |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `immerslides/code-window`      | `CodeWindow`、`CodeWindowProps`                                   |
-| `immerslides/highlighted-code` | `HighlightedCode`、`HighlightedCodeProps`、`CodeLineRange`        |
-| `immerslides/code-block`       | `CodeBlock`、`CodeBlockProps`、`CodeStep`、`CodeLineRange`        |
-| `immerslides/flow-node`        | `FlowNode`、`FlowNodeProps`、`FlowStatus`、`FlowTone`             |
-| `immerslides/flow-connector`   | `FlowConnector`、`FlowConnectorProps`、`FlowStatus`               |
-| `immerslides/timeline`         | `Timeline`、`TimelineProps`、`TimelineItem`、`TimelineStep`       |
-| `immerslides/step-description` | `StepDescription`、`StepDescriptionProps`                         |
-| `immerslides/slide-frame`      | `SlideFrame`、`SlideFrameProps`                                   |
-| `immerslides/chapter-guide`    | `ChapterGuide`                                                    |
-| `immerslides/slide-preview`    | `SlidePreview`、`SlidePreviewProps`                               |
-| `immerslides/slide-navigator`  | `SlideNavigator`                                                  |
-| `immerslides/player`           | `Player`                                                          |
-| `immerslides/site`             | `Site`、`SiteProps`、`SiteStory`、`SiteStoryProps`、`getSiteHref` |
-| `immerslides/deck`             | `defineDeck` 與簡報型別                                           |
+| 入口                    | 匯出                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `immerslides`           | 所有元件、`defineDeck`、簡報型別與 hooks                                  |
+| `immerslides/player`    | `Player`、`SlideNavigator`、`SlidePreview`、`usePlayback`、`getSlideHref` |
+| `immerslides/site`      | `Site`、`SiteStory`、`getSiteHref`                                        |
+| `immerslides/presenter` | `PresenterConsole`、`PresenterSync`、`stepCue`（可選）                    |
+
+已棄用的分開入口（例如 `immerslides/code-window`、`immerslides/slide-frame`、`immerslides/deck`）仍可使用，但之後會移除，請改用 `immerslides`。
 
 單獨使用 `CodeWindow` 不會載入 highlight.js。靜態預覽與基礎流程元件不會載入播放核心。既有根入口仍提供相同元件與型別。樣式只需匯入一次 `immerslides/styles.css`。
 
@@ -42,10 +34,10 @@
 以下片段接續 [immersive.md](immersive.md) 定義的 `source` 與 `codeSteps`。把它放入投影片 renderer 的內容中。
 
 ```tsx
-import { CodeWindow } from 'immerslides/code-window';
-import { HighlightedCode } from 'immerslides/highlighted-code';
-import { StepDescription } from 'immerslides/step-description';
-import type { SlideRenderProps } from 'immerslides/deck';
+import { CodeWindow } from 'immerslides';
+import { HighlightedCode } from 'immerslides';
+import { StepDescription } from 'immerslides';
+import type { SlideRenderProps } from 'immerslides';
 
 function CustomCodeScene({ step, still }: SlideRenderProps) {
   const current = codeSteps[step];
@@ -75,8 +67,8 @@ function CustomCodeScene({ step, still }: SlideRenderProps) {
 `FlowStatus` 為 `active`、`complete`、`idle`。不傳 `status` 時，節點維持一般靜態呈現。節點標題與內容可使用 React 元素。
 
 ```tsx
-import { FlowNode } from 'immerslides/flow-node';
-import { FlowConnector } from 'immerslides/flow-connector';
+import { FlowNode } from 'immerslides';
+import { FlowConnector } from 'immerslides';
 
 function CustomFlow({ step }: { step: number }) {
   return (

@@ -2,26 +2,18 @@
 
 Place these components inside `SlideFrame`. They do not own playback progress. Pass in the same `step` from the renderer.
 
-## Standalone imports
+## Entry points
 
-Import a single component for its purpose. Each entry loads that component and only the dependencies it needs.
+Choose an entry by its purpose. The main entry `immerslides` exports every component, and bundlers remove the parts you do not use, so importing only `CodeWindow` does not bring in the player.
 
-| Entry                          | Exports                                                           |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `immerslides/code-window`      | `CodeWindow`, `CodeWindowProps`                                   |
-| `immerslides/highlighted-code` | `HighlightedCode`, `HighlightedCodeProps`, `CodeLineRange`        |
-| `immerslides/code-block`       | `CodeBlock`, `CodeBlockProps`, `CodeStep`, `CodeLineRange`        |
-| `immerslides/flow-node`        | `FlowNode`, `FlowNodeProps`, `FlowStatus`, `FlowTone`             |
-| `immerslides/flow-connector`   | `FlowConnector`, `FlowConnectorProps`, `FlowStatus`               |
-| `immerslides/timeline`         | `Timeline`, `TimelineProps`, `TimelineItem`, `TimelineStep`       |
-| `immerslides/step-description` | `StepDescription`, `StepDescriptionProps`                         |
-| `immerslides/slide-frame`      | `SlideFrame`, `SlideFrameProps`                                   |
-| `immerslides/chapter-guide`    | `ChapterGuide`                                                    |
-| `immerslides/slide-preview`    | `SlidePreview`, `SlidePreviewProps`                               |
-| `immerslides/slide-navigator`  | `SlideNavigator`                                                  |
-| `immerslides/player`           | `Player`                                                          |
-| `immerslides/site`             | `Site`, `SiteProps`, `SiteStory`, `SiteStoryProps`, `getSiteHref` |
-| `immerslides/deck`             | `defineDeck` and the slide types                                  |
+| Entry                   | Exports                                                                   |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `immerslides`           | Every component, `defineDeck`, the slide types, and hooks                 |
+| `immerslides/player`    | `Player`, `SlideNavigator`, `SlidePreview`, `usePlayback`, `getSlideHref` |
+| `immerslides/site`      | `Site`, `SiteStory`, `getSiteHref`                                        |
+| `immerslides/presenter` | `PresenterConsole`, `PresenterSync`, `stepCue` (optional)                 |
+
+Deprecated per-component entries, such as `immerslides/code-window`, `immerslides/slide-frame`, and `immerslides/deck`, still work but will be removed. Use `immerslides` instead.
 
 Using `CodeWindow` alone does not load highlight.js. Static previews and the basic flow components do not load the playback core. The root entry still exports the same components and types. Import `immerslides/styles.css` once for the styles.
 
@@ -42,10 +34,10 @@ Using `CodeWindow` alone does not load highlight.js. Static previews and the bas
 The snippet below continues from `source` and `codeSteps`, which are defined in [immersive.md](immersive.md). Put it inside a slide renderer's content.
 
 ```tsx
-import { CodeWindow } from 'immerslides/code-window';
-import { HighlightedCode } from 'immerslides/highlighted-code';
-import { StepDescription } from 'immerslides/step-description';
-import type { SlideRenderProps } from 'immerslides/deck';
+import { CodeWindow } from 'immerslides';
+import { HighlightedCode } from 'immerslides';
+import { StepDescription } from 'immerslides';
+import type { SlideRenderProps } from 'immerslides';
 
 function CustomCodeScene({ step, still }: SlideRenderProps) {
   const current = codeSteps[step];
@@ -75,8 +67,8 @@ This example places the description above the code. You can use your own CSS Gri
 `FlowStatus` is `active`, `complete`, or `idle`. Without a `status`, the node stays in its normal static appearance. A node's title and content can be React elements.
 
 ```tsx
-import { FlowNode } from 'immerslides/flow-node';
-import { FlowConnector } from 'immerslides/flow-connector';
+import { FlowNode } from 'immerslides';
+import { FlowConnector } from 'immerslides';
 
 function CustomFlow({ step }: { step: number }) {
   return (

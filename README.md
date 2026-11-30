@@ -132,25 +132,29 @@ Slides can also pick their own layout and chrome. `SlideFrame` takes `layout="im
 
 Use `steps: 1` for a normal slide, which advances with one click. Set a larger `steps` value only when a slide needs focus states. `steps` counts the initial state, so `steps: 2` gives the values `0` and `1`.
 
-Each component has its own entry point, so you can import only what you need:
+The main entry exports everything: the authoring components, the player, and the site view. Bundlers remove the parts you do not use, so `import { CodeWindow } from 'immerslides'` adds only the code window to your bundle. When a file needs only one job, use the purpose entry for it:
 
-| Import                                                                              | Provides                                                    |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `immerslides`                                                                       | Everything below, plus `usePlayback` and `useReducedMotion` |
-| `immerslides/player`                                                                | `Player`                                                    |
-| `immerslides/deck`                                                                  | `defineDeck` and the deck types                             |
-| `immerslides/site`                                                                  | `Site`, `SiteStory`, `getSiteHref`                          |
-| `immerslides/slide-frame`, `immerslides/chapter-guide`                              | `SlideFrame`, `ChapterGuide`                                |
-| `immerslides/slide-navigator`, `immerslides/slide-preview`                          | `SlideNavigator`, `SlidePreview`                            |
-| `immerslides/code-block`, `immerslides/code-window`, `immerslides/highlighted-code` | `CodeBlock`, `CodeWindow`, `HighlightedCode`                |
-| `immerslides/timeline`, `immerslides/flow-node`, `immerslides/flow-connector`       | `Timeline`, `FlowNode`, `FlowConnector`                     |
-| `immerslides/step-description`                                                      | `StepDescription`                                           |
-| `immerslides/presenter-console`                                                     | `PresenterConsole` (optional, see below)                    |
-| `immerslides/presenter-sync`                                                        | `PresenterSync` (optional, audience side of the console)    |
-| `immerslides/styles.css`                                                            | All global styles. Import once.                             |
-| `immerslides/styles/base.css`                                                       | The base styles that every part below needs.                |
-| `immerslides/styles/presenter.css`                                                  | The built-in presenter and `PresenterConsole`.              |
-| `immerslides/styles/site.css`                                                       | `Site` and `SiteStory`.                                     |
+| Import                                                                                           | Provides                                                                                          | Use it for                        |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `immerslides`                                                                                    | Everything: `defineDeck`, `SlideFrame`, the code and flow components, `Player`, `Site`, and hooks | Most code                         |
+| `immerslides/player`                                                                             | `Player`, `SlideNavigator`, `SlidePreview`, `usePlayback`, `getSlideHref`, `fadeTransition`       | Files that only play a deck       |
+| `immerslides/site`                                                                               | `Site`, `SiteStory`, `getSiteHref`                                                                | The reading view                  |
+| `immerslides/presenter`                                                                          | `PresenterConsole`, `PresenterSync`, `stepCue` (optional, see below)                              | The console and the audience sync |
+| `immerslides/styles.css`                                                                         | All global styles. Import once.                                                                   | Styles                            |
+| `immerslides/styles/base.css`, `immerslides/styles/presenter.css`, `immerslides/styles/site.css` | The style parts. Import `base.css` first, then the parts you use.                                 | Shipping less CSS                 |
+
+### Deprecated entries
+
+These entries still work, but they will be removed in a future release. Move to the entry in the right column:
+
+| Deprecated                                                                                                    | Use instead                            |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `immerslides/deck`                                                                                            | `immerslides`                          |
+| `immerslides/slide-frame`, `immerslides/chapter-guide`                                                        | `immerslides`                          |
+| `immerslides/slide-navigator`, `immerslides/slide-preview`                                                    | `immerslides/player`, or `immerslides` |
+| `immerslides/code-block`, `immerslides/code-window`, `immerslides/highlighted-code`                           | `immerslides`                          |
+| `immerslides/timeline`, `immerslides/flow-node`, `immerslides/flow-connector`, `immerslides/step-description` | `immerslides`                          |
+| `immerslides/presenter-console`, `immerslides/presenter-sync`                                                 | `immerslides/presenter`                |
 
 To ship less CSS, import `immerslides/styles/base.css` first and then only the parts you use. `styles.css` is the three parts together.
 
@@ -255,8 +259,7 @@ The presenter console is a separate page for the speaker. It drives an audience 
 Put `PresenterSync` in the deck's `Controls` on the audience page, and mount `PresenterConsole` on its own route. Both sides use the same channel name:
 
 ```tsx
-import { PresenterSync } from 'immerslides/presenter-sync';
-import { PresenterConsole } from 'immerslides/presenter-console';
+import { PresenterConsole, PresenterSync } from 'immerslides/presenter';
 
 const Controls = (props) => (
   <>

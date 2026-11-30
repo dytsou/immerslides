@@ -46,7 +46,7 @@ When a page should stay fixed while scrolling advances its steps, use `SiteStory
 
 ```tsx
 import { SiteStory } from 'immerslides/site';
-import { CodeBlock } from 'immerslides/code-block';
+import { CodeBlock } from 'immerslides';
 
 <SiteStory steps={codeSteps} step={step}>
   <CodeBlock

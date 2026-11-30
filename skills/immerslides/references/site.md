@@ -46,7 +46,7 @@ presentationHref 指向宿主專案的簡報入口。部署在子目錄時，使
 
 ```tsx
 import { SiteStory } from 'immerslides/site';
-import { CodeBlock } from 'immerslides/code-block';
+import { CodeBlock } from 'immerslides';
 
 <SiteStory steps={codeSteps} step={step}>
   <CodeBlock

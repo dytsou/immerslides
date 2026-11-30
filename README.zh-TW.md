@@ -82,13 +82,19 @@ export function App() {
 
 使用 `defineDeck` 定義頁面順序、章節與 renderer。每頁設定 `steps: 1` 即為一次前進換頁。需要少量分段時再明確增加 `steps`。
 
-每個元件都有獨立入口，可只匯入需要的部分。
+主入口 `immerslides` 匯出所有元件。打包工具會移除沒用到的部分，所以只匯入 `CodeWindow` 不會把播放器打包進來。只需要單一用途時，改用對應的用途入口：`immerslides/player`（播放）、`immerslides/site`（閱讀版）、`immerslides/presenter`（主控台，可選）。
+
+| 已棄用的入口                                                                                                                                                                                                                                                                   | 改用                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `immerslides/deck`、`immerslides/slide-frame`、`immerslides/chapter-guide`、`immerslides/code-block`、`immerslides/code-window`、`immerslides/highlighted-code`、`immerslides/timeline`、`immerslides/flow-node`、`immerslides/flow-connector`、`immerslides/step-description` | `immerslides`                         |
+| `immerslides/slide-navigator`、`immerslides/slide-preview`                                                                                                                                                                                                                     | `immerslides/player` 或 `immerslides` |
+| `immerslides/presenter-console`、`immerslides/presenter-sync`                                                                                                                                                                                                                  | `immerslides/presenter`               |
+
+已棄用的入口仍可使用，但會在之後的版本移除。
 
 ```tsx
-import { CodeWindow } from 'immerslides/code-window';
-import { HighlightedCode } from 'immerslides/highlighted-code';
-import { FlowNode } from 'immerslides/flow-node';
-import type { CodeWindowProps } from 'immerslides/code-window';
+import { CodeWindow, FlowNode, HighlightedCode } from 'immerslides';
+import type { CodeWindowProps } from 'immerslides';
 ```
 
 `CodeWindow`、`FlowNode` 等基礎元件可直接使用，不需要播放器。單獨匯入外框不會載入語法上色或播放核心。既有的 `import { CodeWindow } from 'immerslides'` 也可繼續使用。完整入口見 [元件組合指南](skills/immerslides/references/composition.md)。樣式統一由 `immerslides/styles.css` 匯入。
