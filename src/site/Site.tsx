@@ -1,13 +1,4 @@
-import {
-  memo,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { I18nProvider, useI18n } from '../i18n/context.js';
 import { localizeDeck } from '../i18n/deck.js';
 import type { Locale } from '../i18n/messages.js';
@@ -18,14 +9,23 @@ import type {
 } from '../presentation/types.js';
 import { useReducedMotion } from '../presentation/useReducedMotion.js';
 import { SiteContext } from './context.js';
+import {
+  useHashNavigation,
+  useManualScrollRestoration,
+  useScrollUpdates,
+  useSnapToPage,
+  useViewport,
+} from './hooks.js';
 import { parseSiteHash, siteHref } from './href.js';
 import {
-  createTrack,
-  positionOf,
-  readPosition,
-  snapTarget,
-  type TrackSegment,
-} from './track.js';
+  type Anchor,
+  type Layout,
+  sameView,
+  type View,
+  withHash,
+} from './model.js';
+import { SitePage } from './SitePage.js';
+import { createTrack, positionOf, readPosition } from './track.js';
 
 export type SiteProps = {
   deck: DeckDefinition;
@@ -33,24 +33,6 @@ export type SiteProps = {
   presentationHref?: string;
   /** Interface and content language. Defaults to the nearest provider, then `zh-Hant`. */
   locale?: Locale;
-};
-
-type Viewport = { width: number; height: number };
-type Layout = { scale: number; content: number };
-type View = { step: number; active: boolean; front: boolean };
-type Anchor = { index: number; local: number; reduced: boolean };
-
-const MIN_SCALE = 0.5;
-const MAX_SCALE = 1.5;
-const SNAP_DURATION = 320;
-
-const sameView = (a: View, b: View) =>
-  a.step === b.step && a.active === b.active && a.front === b.front;
-
-const withHash = (hash: string) => {
-  const url = new URL(window.location.href);
-  url.hash = hash;
-  return url;
 };
 
 export function Site({ locale, ...props }: SiteProps) {
@@ -77,7 +59,7 @@ function SiteView({
   const anchor = useRef<Anchor | null>(null);
   const started = useRef(false);
   const shown = useRef(-1);
-  const [viewport, setViewport] = useState<Viewport | null>(null);
+  const viewport = useViewport(probe, trackElement);
   const [layouts, setLayouts] = useState<readonly (Layout | null)[]>(() =>
     deck.slides.map(() => null),
   );
@@ -107,23 +89,6 @@ function SiteView({
   useLayoutEffect(() => {
     latest.current = { track, reduced, views, layouts, viewport };
   });
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const width = trackElement.current!.clientWidth;
-      const height = Math.round(probe.current!.getBoundingClientRect().height);
-      setViewport((current) =>
-        current?.width === width && current.height === height
-          ? current
-          : { width, height },
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(probe.current!);
-    observer.observe(trackElement.current!);
-    return () => observer.disconnect();
-  }, []);
 
   const onLayout = useCallback(
     (index: number, layout: Layout) =>
@@ -256,108 +221,10 @@ function SiteView({
     update();
   }, [geometry, reduced, track, pageTop, scrollToHash, update]);
 
-  useEffect(() => {
-    let request = 0;
-    const schedule = () => {
-      if (!request)
-        request = requestAnimationFrame(() => {
-          request = 0;
-          update();
-        });
-    };
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      cancelAnimationFrame(request);
-    };
-  }, [update]);
-
-  useEffect(() => {
-    const restoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
-    return () => {
-      window.history.scrollRestoration = restoration;
-    };
-  }, []);
-
-  useEffect(() => {
-    const changed = (event: HashChangeEvent) =>
-      scrollToHash(new URL(event.newURL).hash);
-    const traversed = () => scrollToHash(window.location.hash);
-    window.addEventListener('hashchange', changed);
-    window.addEventListener('popstate', traversed);
-    return () => {
-      window.removeEventListener('hashchange', changed);
-      window.removeEventListener('popstate', traversed);
-    };
-  }, [scrollToHash]);
-
-  useEffect(() => {
-    if (!ready || reduced || !track) return;
-    const scrollEnd = window.onscrollend !== undefined;
-    let frame = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let touching = false;
-    const stop = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    const snap = () => {
-      if (frame || touching) return;
-      const from = window.scrollY;
-      const y = -trackElement.current!.getBoundingClientRect().top;
-      const target = snapTarget(track, y);
-      if (target === null) return;
-      const start = performance.now();
-      const glide = (now: number) => {
-        const progress = Math.min(1, (now - start) / SNAP_DURATION);
-        window.scrollTo({
-          top: from + (target - y) * (1 - (1 - progress) ** 3),
-          behavior: 'instant',
-        });
-        frame = progress < 1 ? requestAnimationFrame(glide) : 0;
-      };
-      frame = requestAnimationFrame(glide);
-    };
-    const settle = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        timer = undefined;
-        snap();
-      }, 150);
-    };
-    const moving = () => {
-      if (timer !== undefined) settle();
-    };
-    const press = () => {
-      touching = true;
-      stop();
-    };
-    const release = () => {
-      touching = false;
-      if (!scrollEnd) settle();
-    };
-    const listeners: [string, () => void][] = [
-      scrollEnd ? ['scrollend', settle] : ['scroll', settle],
-      ['scroll', moving],
-      ['wheel', stop],
-      ['keydown', stop],
-      ['pointerdown', stop],
-      ['touchstart', press],
-      ['touchend', release],
-      ['touchcancel', release],
-    ];
-    for (const [type, listener] of listeners)
-      window.addEventListener(type, listener, { passive: true });
-    return () => {
-      stop();
-      clearTimeout(timer);
-      for (const [type, listener] of listeners)
-        window.removeEventListener(type, listener);
-    };
-  }, [ready, reduced, track]);
+  useScrollUpdates(update);
+  useManualScrollRestoration();
+  useHashNavigation(scrollToHash);
+  useSnapToPage(ready && !reduced ? track : null, trackElement);
 
   const frontIndex = views.findIndex((view) => view.front);
 
@@ -452,108 +319,3 @@ function SiteView({
     </SiteContext.Provider>
   );
 }
-
-const SitePage = memo(function SitePage({
-  deck,
-  index,
-  slug,
-  viewport,
-  reduced,
-  segment,
-  view,
-  actions,
-  onLayout,
-  sections,
-}: {
-  deck: DeckDefinition;
-  index: number;
-  slug: string;
-  viewport: Viewport;
-  reduced: boolean;
-  segment: TrackSegment | null;
-  view: View;
-  actions: PresentationActions;
-  onLayout: (index: number, layout: Layout) => void;
-  sections: RefObject<(HTMLElement | null)[]>;
-}) {
-  const slide = deck.slides[index];
-  const { locale } = useI18n();
-  const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const element = canvas.current!;
-    const { width, height } = viewport;
-    const apply = (scale: number) => {
-      element.style.width = `${width / scale}px`;
-      element.style.setProperty('--immersite-height', `${height / scale}px`);
-      element.style.transform = `scale(${scale})`;
-      return element.offsetHeight;
-    };
-    const measure = () => {
-      let scale = Math.max(
-        MIN_SCALE,
-        Math.min(MAX_SCALE, width / deck.size.width, height / deck.size.height),
-      );
-      let design = apply(scale);
-      for (
-        let round = 0;
-        !reduced &&
-        round < 4 &&
-        scale > MIN_SCALE &&
-        design > height / scale + 1;
-        round++
-      ) {
-        scale = Math.max(MIN_SCALE, height / design);
-        design = apply(scale);
-      }
-      const content =
-        reduced || design > height / scale + 1
-          ? Math.ceil(design * scale)
-          : height;
-      stage.current!.style.height = reduced ? `${content}px` : '';
-      onLayout(index, { scale, content });
-    };
-    measure();
-    let request = 0;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(request);
-      request = requestAnimationFrame(measure);
-    });
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(request);
-    };
-  }, [deck.size, index, viewport, reduced, onLayout]);
-  return (
-    <section
-      ref={(element) => {
-        sections.current[index] = element;
-      }}
-      className="immersite-page"
-      data-page={slide.id}
-      aria-label={slide.title}
-      style={segment ? { top: segment.top, height: segment.height } : undefined}
-    >
-      <span
-        className="immersite-anchor"
-        id={slug}
-        style={segment ? { top: segment.start - segment.top } : undefined}
-      />
-      <div className="immersite-stage" ref={stage}>
-        <div className="immersite-canvas" ref={canvas}>
-          <deck.RenderSlide
-            slide={slide}
-            step={view.step}
-            mode="playback"
-            active={view.active}
-            still={!view.active || reduced}
-            reducedMotion={reduced}
-            locale={locale}
-            actions={actions}
-          />
-        </div>
-      </div>
-    </section>
-  );
-});

@@ -1,0 +1,120 @@
+import { memo, type RefObject, useLayoutEffect, useRef } from 'react';
+import { useI18n } from '../i18n/context.js';
+import type {
+  DeckDefinition,
+  PresentationActions,
+} from '../presentation/types.js';
+import {
+  type Layout,
+  MAX_SCALE,
+  MIN_SCALE,
+  type View,
+  type Viewport,
+} from './model.js';
+import type { TrackSegment } from './track.js';
+
+/* One page of the site: the slide, scaled to fit the viewport and placed on the track. */
+export const SitePage = memo(function SitePage({
+  deck,
+  index,
+  slug,
+  viewport,
+  reduced,
+  segment,
+  view,
+  actions,
+  onLayout,
+  sections,
+}: {
+  deck: DeckDefinition;
+  index: number;
+  slug: string;
+  viewport: Viewport;
+  reduced: boolean;
+  segment: TrackSegment | null;
+  view: View;
+  actions: PresentationActions;
+  onLayout: (index: number, layout: Layout) => void;
+  sections: RefObject<(HTMLElement | null)[]>;
+}) {
+  const slide = deck.slides[index];
+  const { locale } = useI18n();
+  const stage = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = canvas.current!;
+    const { width, height } = viewport;
+    const apply = (scale: number) => {
+      element.style.width = `${width / scale}px`;
+      element.style.setProperty('--immersite-height', `${height / scale}px`);
+      element.style.transform = `scale(${scale})`;
+      return element.offsetHeight;
+    };
+    const measure = () => {
+      let scale = Math.max(
+        MIN_SCALE,
+        Math.min(MAX_SCALE, width / deck.size.width, height / deck.size.height),
+      );
+      let design = apply(scale);
+      for (
+        let round = 0;
+        !reduced &&
+        round < 4 &&
+        scale > MIN_SCALE &&
+        design > height / scale + 1;
+        round++
+      ) {
+        scale = Math.max(MIN_SCALE, height / design);
+        design = apply(scale);
+      }
+      const content =
+        reduced || design > height / scale + 1
+          ? Math.ceil(design * scale)
+          : height;
+      stage.current!.style.height = reduced ? `${content}px` : '';
+      onLayout(index, { scale, content });
+    };
+    measure();
+    let request = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(request);
+      request = requestAnimationFrame(measure);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(request);
+    };
+  }, [deck.size, index, viewport, reduced, onLayout]);
+  return (
+    <section
+      ref={(element) => {
+        sections.current[index] = element;
+      }}
+      className="immersite-page"
+      data-page={slide.id}
+      aria-label={slide.title}
+      style={segment ? { top: segment.top, height: segment.height } : undefined}
+    >
+      <span
+        className="immersite-anchor"
+        id={slug}
+        style={segment ? { top: segment.start - segment.top } : undefined}
+      />
+      <div className="immersite-stage" ref={stage}>
+        <div className="immersite-canvas" ref={canvas}>
+          <deck.RenderSlide
+            slide={slide}
+            step={view.step}
+            mode="playback"
+            active={view.active}
+            still={!view.active || reduced}
+            reducedMotion={reduced}
+            locale={locale}
+            actions={actions}
+          />
+        </div>
+      </div>
+    </section>
+  );
+});
