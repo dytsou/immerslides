@@ -1,6 +1,6 @@
 # immerslides API
 
-The project entry file imports the styles only once.
+Import the styles once, in the project entry file. The player and the main entry both depend on `immerslides/styles.css`; without that import the layout does not appear.
 
 ```tsx
 import { createRoot } from 'react-dom/client';
@@ -83,9 +83,11 @@ export const deck = defineDeck({
 });
 ```
 
-`SlideFrame` gets the title, page number, and chapter from `deck` and `slide`. It can be used for static previews and does not depend on the playback context. `layout` accepts `content`, `cover`, or `ending`. The default is `content`.
+`SlideFrame` gets the title, page number, and chapter from `deck` and `slide`. It can be used for static previews and does not depend on the playback context. `layout` accepts `content`, `cover`, `ending`, or `image`. The default is `content`. `image` makes the whole page one picture, with no chapter rail, heading, or footer, which suits a full-bleed image or a screenshot. `header={false}` hides the heading (only `content` pages have one), and `footer={false}` hides the footer. `footer` takes text or a node; when it is omitted, the deck title is shown.
 
 `ChapterGuide` uses a persistent overlay for smooth chapter transitions. `SlideFrame` keeps the chapter navigation in static previews. During playback, the overlay provides the navigation, which avoids a jump when the page changes.
+
+Three optional settings control the chapters and the toolbar. Set `numbered: false` on a chapter entry to list it without a number; the other chapters still count from 01, which suits entries such as a prerequisite that is not a formal chapter. `chapterRail: { toggle: true }` lets the audience collapse the chapter rail from the toolbar, and the choice is kept in `localStorage` (change the key with `storageKey`). `presenter: false` removes the presenter button and the `P` shortcut, which suits a deck that does not need a console.
 
 `Timeline`'s `items` takes one to three nodes. Each node has a `title`, and it can have an optional `detail` and `tone`. `tone` supports `focus`, `good`, `warn`, and `bad`.
 

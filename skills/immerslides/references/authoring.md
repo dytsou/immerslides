@@ -1,6 +1,6 @@
 # immerslides API
 
-專案啟動檔只匯入一次樣式。
+樣式只在專案入口匯入一次。播放器與主入口都依賴 `immerslides/styles.css`，缺少這行時版型不會出現。
 
 ```tsx
 import { createRoot } from 'react-dom/client';
@@ -79,9 +79,11 @@ export const deck = defineDeck({
 });
 ```
 
-`SlideFrame` 從 `deck` 與 `slide` 取得標題、頁碼及章節。它可用於靜態預覽，不依賴播放 context。`layout` 支援 `content`、`cover`、`ending`。預設為 `content`。
+`SlideFrame` 從 `deck` 與 `slide` 取得標題、頁碼及章節。它可用於靜態預覽，不依賴播放 context。`layout` 支援 `content`、`cover`、`ending`、`image`，預設為 `content`。`image` 讓整頁成為一張圖片，不顯示章節列、標題與頁尾，適合全幅圖片或截圖。`header={false}` 隱藏標題（只有 `content` 頁有標題），`footer={false}` 隱藏頁尾；`footer` 可傳入文字或節點，省略時顯示 deck 標題。
 
 `ChapterGuide` 使用持續存在的覆層呈現平滑章節切換。`SlideFrame` 在靜態預覽保留章節導覽。播放時使用覆層的導覽，避免換頁重建導覽造成跳動。
+
+章節與工具列有三個可選設定。`chapters` 的任一項設定 `numbered: false` 時，列出時不加序號，其他章節仍從 01 開始計數，適合前置作業等不屬於正式章節的項目。`chapterRail: { toggle: true }` 讓觀眾從工具列收合章節列，選擇會保存在 `localStorage`，可用 `storageKey` 改鍵名。`presenter: false` 會移除工具列的簡報者按鈕與 `P` 快捷鍵，適合不需要主控台的 deck。
 
 `Timeline` 的 `items` 為一至三個節點。每個節點有 `title`，可選 `detail` 與 `tone`。`tone` 支援 `focus`、`good`、`warn`、`bad`。
 

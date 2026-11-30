@@ -1,50 +1,60 @@
 ---
 
 name: immerslides-en
-description: Build or revise a composable React immersive presentation with immerslides. Covers step-by-step focus for code and flows, syntax highlighting for many languages, the white-canvas style with blue chapter labels, the scrolling site view, and interfaces and content in multiple languages.
+description: Build, revise, or play a React immersive presentation with immerslides. Use this skill whenever the user mentions immerslides, slides, a deck, a talk or presentation, speaker notes, presenter mode, step-by-step code or flow walkthroughs, a scrolling reading version of a deck, or multilingual slides, even if they never name the package. Also use it for questions about the package's components or for creating a new project with `immerslides create`.
 ---
 
 # immerslides
 
-Turn the user's material into a playable, immersive presentation. Build on the package's playback core and slide style.
+Turn the user's material into a playable, immersive presentation. Build on the package's playback core and slide style. Do not build your own playback progress, navigation, or layout system.
 
-## Finding the project
+## Before you start
 
-- Read the project's `package.json` and any existing deck first. Keep the existing naming, content order, and the visual requirements the user has set.
-- For a new project, use the package CLI: `immerslides create <directory>`. Until the package is published, use the local package or tarball the user provides. Do not assume a package with that name exists on the npm registry.
-- Check the destination before creating anything. The CLI never overwrites a non-empty directory. When editing an existing presentation, change its content directly instead of recreating the project.
-- For the public API and examples, read [authoring.md](references/authoring.md). Do not import the package's `src/` or the original reference site.
-- When choosing advanced features or writing a feature overview, read [features.md](references/features.md). Use only the features that help the talk; a formal deck does not need every feature.
-- When the user asks for line-by-line code explanations, focused flow steps, or syntax highlighting, read [immersive.md](references/immersive.md). Use the built-in controlled focus mode; do not build a second playback progress.
-- When you need free layout or composed nodes, read [composition.md](references/composition.md). Use the public components and CSS layout directly, and keep the same step data.
-- Import components, `defineDeck`, and the slide types from the main entry `immerslides`. When a file needs only playback, the site, or the presenter console, use `immerslides/player`, `immerslides/site`, or `immerslides/presenter`. The composition guide lists every entry. Do not import package internals.
-- When you need speaker notes, a next-slide preview, or the presenter window, read [presenter.md](references/presenter.md). Keep plain-text speaker notes in each slide's `notes`; never draw them on the audience slide.
-- For multiple languages, read the "Multiple languages" section of [authoring.md](references/authoring.md). Translate titles, notes, and chapters with `translations`, and pass `locale` to `Player` or `Site`. Links come from the authored titles, so do not create a separate slug for each language.
-- For direct links, outlines, or title navigation, read [urls.md](references/urls.md). Use `slug` and `getSlideHref`; do not build a separate router or playback progress.
-- To let readers scroll through the same deck, read [site.md](references/site.md). Use `Site` and `SiteStory`; do not copy the content or the step data.
-- For starred marks and filters, read [authoring.md](references/authoring.md). They share the existing navigator and mark data, and they use the built-in star hover, keyboard, and touch behavior.
-- Use pnpm, at the version pinned by the project's `packageManager` field. Keep `pnpm-lock.yaml`, and do not add a lockfile from another package manager. After publishing, the entry point for a new project is `pnpm dlx immerslides create <directory>`.
+1. Read the project's `package.json`, `src/deck.tsx`, and `src/config.ts`. Keep the existing naming, content order, and the visual requirements the user has set. When editing an existing presentation, change its content directly instead of recreating the project.
+2. For a new project, use `immerslides create <directory>`. The CLI never overwrites a non-empty directory, and it does not install dependencies. Until the package is published, use the local package or tarball the user provides. Do not assume a package with that name exists on the npm registry.
+3. Check that the entry file (the starter's `src/mount.tsx`) imports `immerslides/styles.css`. Without that import the player has no layout, which is the most common problem.
+4. Use pnpm, at the version pinned by the project's `packageManager` field. Keep `pnpm-lock.yaml`, and do not add a lockfile from another package manager.
+
+## Find the reference you need
+
+| Task                                                            | Read                                        |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| Write a deck, the public API, multiple languages, starred marks | [authoring.md](references/authoring.md)     |
+| Choose features or write a feature overview                     | [features.md](references/features.md)       |
+| Walk through code or flows line by line                         | [immersive.md](references/immersive.md)     |
+| Free layout, or compose components yourself                     | [composition.md](references/composition.md) |
+| Speaker notes, next-slide preview, the presenter console        | [presenter.md](references/presenter.md)     |
+| Direct links, outlines, and title navigation                    | [urls.md](references/urls.md)               |
+| A scrolling reading version of the same deck                    | [site.md](references/site.md)               |
+
+Import components from the main entry `immerslides`. When a file needs only playback, the site, or the presenter console, use `immerslides/player`, `immerslides/site`, or `immerslides/presenter`. Do not import package internals, and do not copy the original reference site.
 
 ## Pacing pages and clicks
 
 - First list the complete point each slide must make, then write the JSX. Keep the original facts and the necessary steps.
-- The default is `steps: 1`, so one click shows the next complete slide. Do not split a sentence, an icon, or each flow node into its own click.
+- The default is `steps: 1`, so one click shows the next complete slide. Do not split a sentence, an icon, or each flow node into its own click. Viewers feel the rhythm break when every line needs a click.
 - A flow slide shows at most three nodes at a time. Carry a longer flow onto a continuation slide, keep the title, and label the continuation clearly.
-- Add `steps` only when teaching needs comparison states or code focus. Use a few meaningful sections, not a click for every line.
-- `steps` includes the initial state. For two visual states, use `steps: 2`, with `step` values `0` and `1`.
-- Use stable slide IDs. When you change the structure of pages or steps, increase the deck's `version` so saved progress restores safely.
-- For slides that will be shared long-term, set an explicit, unique `slug`. Use `getSlideHref` for links inside the content instead of building step parameters by hand.
+- Add `steps` only when teaching needs comparison states or code focus, and use a few meaningful sections. `steps` includes the initial state: two visual states use `steps: 2`, with `step` values `0` and `1`.
+- Use stable slide IDs. Give slides that will be shared long-term an explicit, unique `slug`.
 
 ## Continuing the presentation style
 
-- Use `SlideFrame` as the page frame. Use the matching `layout` for the cover and the ending.
-- Keep the 1600 × 900 canvas. Keep the white background, blue chapter labels, grey secondary text, large headings, and generous whitespace.
-- Use `chapters` to build the chapter navigation. For smooth transitions, set `Overlay: ChapterGuide`. Do not keep a separate index of the current chapter.
-- For main comparisons, use columns and thin dividers. Avoid wrapping every section in a tinted, rounded card.
-- Use `Timeline` for flows. Use `CodeBlock` for code, and set its `language`. For line-by-line focus, define steps on meaningful sections and derive the slide's step count from the same array. Split longer content across continuation slides.
-- Choose the layout to fit the content. Do not make every page the same three cards.
+- Use `SlideFrame` as the page frame, and the matching `layout` for the cover and the ending.
+- Keep the 1600 × 900 canvas, the white background, blue chapter labels, grey secondary text, large headings, and generous whitespace.
+- Use `chapters` for the chapter navigation. For smooth transitions, set `Overlay: ChapterGuide`. Do not keep a separate index of the current chapter.
+- For main comparisons, use columns and thin dividers. Avoid wrapping every section in a tinted, rounded card. Choose the layout to fit the content; do not make every page the same three cards.
+- Use `Timeline` for flows and `CodeBlock` for code, with `language` set. For line-by-line focus, define steps on meaningful sections and derive the slide's step count from the same array.
 - Run timers and other side effects only during real playback. Keep previews static. Custom animation should respect `still` and `reducedMotion`.
 - Do not turn numbers, quotations, or results without a source into verified facts.
+
+## Common mistakes
+
+- **The slides have no layout**: the entry file does not import `immerslides/styles.css`. The player's layout and the presentation style both come from that file.
+- **One click per flow node**: fine-grained `steps` break the rhythm of the talk. Advance whole slides by default, and add `steps` only for comparison or code focus.
+- **Changing the structure without changing `version`**: a viewer's saved progress may point at a step that no longer exists. Increase `version` after you change slides or steps, so saved progress resets safely.
+- **Building URLs or step parameters by hand**: use `getSlideHref(deck, id, step)`. It follows the same rules as the player.
+- **Keeping a second playback progress**: the player owns playback state. A custom component reads it with `usePlayback()` inside the playback context.
+- **Importing package internals**: use the main entry and the entries listed in `package.json`. Internal paths can move between versions.
 
 ## Checking the result
 

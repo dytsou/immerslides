@@ -42,3 +42,31 @@ slides: [
 - 檢查目前講稿與下一個畫面，並確認講稿沒有出現在觀眾 DOM。
 - 測試計時暫停、繼續、重設，以及關閉後重新開啟。
 - 開啟減少動態效果，確認兩個預覽仍呈現正確狀態。
+
+## 主控台（可選）
+
+`immerslides/presenter` 提供獨立的主控台頁面。講者在主控台操作，觀眾畫面跟著同步。兩個頁面透過 `BroadcastChannel` 溝通，所以必須在同一個瀏覽器中開啟。主控台不屬於 `Player`，不需要的 deck 不要匯入它。
+
+需要兩個元件，兩邊的 `channel` 名稱必須相同：
+
+- **觀眾頁**：在 `defineDeck` 的 `Controls` 中放 `PresenterSync`。它不畫任何畫面，只回報目前的投影片與步驟，並接受主控台的跳轉要求。
+- **主控台頁**：在自己的路由掛載 `PresenterConsole`，傳入 `deck` 與 `channel`。`audienceHref` 用來開啟觀眾頁，`header` 可放登出等宿主控制項。
+
+```tsx
+import { PresenterConsole, PresenterSync } from 'immerslides/presenter';
+
+// 觀眾頁：在 defineDeck 的 Controls 中同步位置。
+const Controls = (props) => (
+  <PresenterSync
+    deck={deck}
+    channel="my-deck"
+    slideId={props.state.slideId}
+    step={props.state.step}
+  />
+);
+
+// 主控台路由。
+<PresenterConsole deck={deck} channel="my-deck" audienceHref="/" />;
+```
+
+套件不提供登入。若需要限制存取，由宿主 app 在主控台路由外層檢查權限，並用 `header` 放入登出控制項。

@@ -42,3 +42,31 @@ The browser must allow pop-ups for this open action. If opening fails, the playe
 - Check the current notes and the next view, and confirm that the notes do not appear in the audience DOM.
 - Test pausing, resuming, and resetting the timer, and reopening after closing.
 - Turn on reduced motion, and confirm that both previews still show the correct state.
+
+## Optional console
+
+`immerslides/presenter` provides a separate console page. The speaker works in the console, and the audience view follows. The two pages talk over a `BroadcastChannel`, so they must be open in the same browser. The console is not part of `Player`; do not import it in a deck that does not need it.
+
+Two components are needed, and the `channel` name must be the same on both sides:
+
+- **Audience page**: put `PresenterSync` in the `Controls` of `defineDeck`. It renders nothing. It reports the current slide and step, and it accepts jump requests from the console.
+- **Console page**: mount `PresenterConsole` on its own route, with `deck` and `channel`. `audienceHref` opens the audience page, and `header` can hold host controls such as a sign-out form.
+
+```tsx
+import { PresenterConsole, PresenterSync } from 'immerslides/presenter';
+
+// Audience page: sync the position from the Controls of defineDeck.
+const Controls = (props) => (
+  <PresenterSync
+    deck={deck}
+    channel="my-deck"
+    slideId={props.state.slideId}
+    step={props.state.step}
+  />
+);
+
+// Console route.
+<PresenterConsole deck={deck} channel="my-deck" audienceHref="/" />;
+```
+
+The package does not provide sign-in. To restrict access, the host app checks permissions outside the console route, and it can place a sign-out control in `header`.
