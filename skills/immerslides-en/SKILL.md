@@ -11,7 +11,7 @@ Turn the user's material into a playable, immersive presentation. Build on the p
 ## Before you start
 
 1. Read the project's `package.json`, `src/deck.tsx`, and `src/config.ts`. Keep the existing naming, content order, and the visual requirements the user has set. When editing an existing presentation, change its content directly instead of recreating the project.
-2. For a new project, use `immerslides create <directory>`. The CLI never overwrites a non-empty directory, and it does not install dependencies. Until the package is published, use the local package or tarball the user provides. Do not assume a package with that name exists on the npm registry.
+2. For a new project, run `pnpm dlx immerslides@beta create <directory>`. The CLI never overwrites a non-empty directory, and it does not install dependencies, so run `pnpm install` afterwards. If the user is testing an unpublished local build, use the tarball they provide instead.
 3. Check that the entry file (the starter's `src/mount.tsx`) imports `immerslides/styles.css`. Without that import the player has no layout, which is the most common problem.
 4. Use pnpm, at the version pinned by the project's `packageManager` field. Keep `pnpm-lock.yaml`, and do not add a lockfile from another package manager.
 
