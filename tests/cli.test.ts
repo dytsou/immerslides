@@ -1,10 +1,12 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -144,4 +146,25 @@ it('prints shell-safe instructions for directories containing shell syntax', () 
     encoding: 'utf8',
   }).trim();
   expect(resolved).toBe(target);
+});
+
+it('leaves macOS Finder metadata out of the new project', () => {
+  // The CLI copies from a checkout, where Finder can leave .DS_Store files behind. Add
+  // them for this test only, and remove only the files this test created.
+  const planted = [
+    path.resolve('starter/.DS_Store'),
+    path.resolve('starter/src/.DS_Store'),
+  ].filter((file) => !existsSync(file));
+  try {
+    for (const file of planted) writeFileSync(file, '');
+    const parent = mkdtempSync(path.join(tmpdir(), 'immerslides-junk-'));
+    const target = path.join(parent, 'my-talk');
+    execFileSync(process.execPath, [cli, 'create', target]);
+    const copied = readdirSync(target, { recursive: true }).filter((name) =>
+      String(name).endsWith('.DS_Store'),
+    );
+    expect(copied).toEqual([]);
+  } finally {
+    for (const file of planted) rmSync(file, { force: true });
+  }
 });

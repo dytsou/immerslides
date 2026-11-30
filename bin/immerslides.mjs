@@ -49,21 +49,24 @@ try {
     for (const name of skills)
       await readFile(path.join(root, 'skills', name, 'SKILL.md'));
     await mkdir(destination, { recursive: true });
+    // Build output, installed dependencies, and macOS Finder metadata belong to the
+    // machine that made them. They are copied from a checkout, so skip them explicitly.
+    const skipped = (source) =>
+      !['node_modules', 'dist', '.DS_Store'].includes(path.basename(source));
     const starter = path.join(root, 'starter');
     for (const entry of await readdir(starter)) {
       await cp(path.join(starter, entry), path.join(destination, entry), {
         recursive: true,
         force: false,
         errorOnExist: true,
-        filter: (source) =>
-          !['node_modules', 'dist'].includes(path.basename(source)),
+        filter: skipped,
       });
     }
     for (const name of skills)
       await cp(
         path.join(root, 'skills', name),
         path.join(destination, '.agents/skills', name),
-        { recursive: true, force: false, errorOnExist: true },
+        { recursive: true, force: false, errorOnExist: true, filter: skipped },
       );
     const projectPath = path.join(destination, 'package.json');
     const project = JSON.parse(await readFile(projectPath, 'utf8'));
