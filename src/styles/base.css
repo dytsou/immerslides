@@ -114,8 +114,6 @@
     align-items: center;
     justify-content: center;
     padding-inline: 2px;
-    font-size: 21px;
-    line-height: 24px;
   }
   .immerslides-mark-controls > .immerslides-mark-count {
     border-left: 1px solid #e8e8ed;
@@ -374,7 +372,6 @@
     border-radius: 5px;
     background: #fffffff2;
     color: #0071e3;
-    font: 21px / 1 sans-serif;
     opacity: 0;
     pointer-events: none;
   }

@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/context.js';
 import { defaultLocale, messages } from '../i18n/messages.js';
@@ -120,7 +121,11 @@ export function SlideNavigator({
                 onToggleMark(slide.id);
               }}
             >
-              <span aria-hidden>{markedSlides.has(slide.id) ? '★' : '☆'}</span>
+              <Star
+                size={18}
+                aria-hidden="true"
+                fill={markedSlides.has(slide.id) ? 'currentColor' : 'none'}
+              />
             </button>
           )}
         </li>

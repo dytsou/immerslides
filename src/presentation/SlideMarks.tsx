@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react';
 import {
   createContext,
   type ReactNode,
@@ -16,9 +17,9 @@ import type {
   SlideNavigatorProps,
 } from './types.js';
 
-/* Slide marks (★) for the player. The three pieces fill the deck's extension points:
+/* Slide marks (a star icon) for the player. The three pieces fill the deck's extension points:
      Provider  <- SlideMarksProvider
-     Controls  <- SlideMarkControls   (☆ for this slide, and the count that opens "Marked")
+     Controls  <- SlideMarkControls   (the star for this slide, and the count that opens "Marked")
      Navigator <- SlideMarkNavigator  (a star on each slide, and the "Marked" filter)
    Marks live in memory for one playback. They clear when the playback restarts
    (state.generation changes), and a reload clears them too. */
@@ -86,7 +87,11 @@ export function SlideMarkControls({
         title={t('marks.toggleTitle')}
         onClick={() => toggle(slide.id)}
       >
-        <span aria-hidden>{isMarked ? '★' : '☆'}</span>
+        <Star
+          size={20}
+          aria-hidden="true"
+          fill={isMarked ? 'currentColor' : 'none'}
+        />
       </button>
       <button
         type="button"
