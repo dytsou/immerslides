@@ -12,7 +12,8 @@
     "noEmit": true,
     "paths": {
       "immerslides": ["./src/index.ts"],
-      "immerslides/player": ["./src/presentation/Player.tsx"],
+      "immerslides/player": ["./src/player/index.ts"],
+      "immerslides/presenter": ["./src/presenter-console/index.ts"],
       "immerslides/site": ["./src/site/index.ts"],
       "immerslides/slide-navigator": ["./src/presentation/SlideNavigator.tsx"],
       "immerslides/slide-preview": ["./src/presentation/SlidePreview.tsx"],

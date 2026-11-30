@@ -27,8 +27,12 @@
     "./styles/site.css": "./dist/styles/site.css",
     "./package.json": "./package.json",
     "./player": {
-      "types": "./dist/presentation/Player.d.ts",
-      "import": "./dist/presentation/Player.js"
+      "types": "./dist/player/index.d.ts",
+      "import": "./dist/player/index.js"
+    },
+    "./presenter": {
+      "types": "./dist/presenter-console/index.d.ts",
+      "import": "./dist/presenter-console/index.js"
     },
     "./presenter-console": {
       "types": "./dist/presenter-console/index.d.ts",
