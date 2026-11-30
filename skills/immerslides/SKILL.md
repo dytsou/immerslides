@@ -1,7 +1,7 @@
 ---
 
 name: immerslides
-description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報。只要使用者提到 immerslides、投影片、簡報、slides、deck、講稿、講者模式、程式碼逐段講解、流程逐步聚焦、捲動閱讀版或多語言簡報，就使用這個 skill，即使沒有明確說出 immerslides。也適用於查詢套件的元件用法，或用 `immerslides create` 建立新專案。
+description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報。只要使用者提到 immerslides、投影片、簡報、slides、deck、講稿、講者模式、程式碼逐段講解、流程逐步聚焦、捲動閱讀版或多語言簡報，就使用這個 skill，即使沒有明確說出 immerslides。也適用於查詢套件的元件用法，或用 `pnpm dlx immerslides@beta create` 建立新專案。
 ---
 
 # immerslides

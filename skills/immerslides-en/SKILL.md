@@ -1,7 +1,7 @@
 ---
 
 name: immerslides-en
-description: Build, revise, or play a React immersive presentation with immerslides. Use this skill whenever the user mentions immerslides, slides, a deck, a talk or presentation, speaker notes, presenter mode, step-by-step code or flow walkthroughs, a scrolling reading version of a deck, or multilingual slides, even if they never name the package. Also use it for questions about the package's components or for creating a new project with `immerslides create`.
+description: Build, revise, or play a React immersive presentation with immerslides. Use this skill whenever the user mentions immerslides, slides, a deck, a talk or presentation, speaker notes, presenter mode, step-by-step code or flow walkthroughs, a scrolling reading version of a deck, or multilingual slides, even if they never name the package. Also use it for questions about the package's components or for creating a new project with `pnpm dlx immerslides@beta create`.
 ---
 
 # immerslides
