@@ -41,20 +41,42 @@ Open the URL Vite prints, usually `http://127.0.0.1:5173/`. The demo covers layo
 
 ### Create your own presentation
 
-The package is not on npm yet. From this repository, pack it, then create a project from the tarball:
+Run the `create` command in any one of three ways:
+
+1. **Without installing anything**, for a one-off project:
+
+   ```sh
+   pnpm dlx immerslides@beta create my-presentation
+   ```
+
+2. **Install once, then use it anywhere**:
+
+   ```sh
+   pnpm add -g immerslides@beta
+   immerslides create my-presentation
+   ```
+
+   If `immerslides` is not found after the install, run `pnpm setup` once, then open a new terminal.
+
+3. **From a project that already depends on immerslides**:
+
+   ```sh
+   pnpm exec immerslides create ../my-presentation
+   ```
+
+   This works only inside a project where `immerslides` is installed, such as a project you created earlier. In any other folder, `pnpm exec` reports that the command is not found. To add the dependency first, run `pnpm add -D immerslides@beta`.
+
+Then open the new project:
 
 ```sh
-pnpm pack --out immerslides.tgz
-TARBALL="$PWD/immerslides.tgz"
-node bin/immerslides.mjs create ../my-presentation
-cd ../my-presentation
-pnpm add "$TARBALL"
+cd my-presentation
+pnpm install
 pnpm dev
 ```
 
-The `create` command copies the starter project and the two agent skills into the new directory. It refuses to write into a non-empty directory and does not install dependencies, so run `pnpm add` before `pnpm dev`.
+The `create` command copies the starter project and the two agent skills into the new directory. It refuses to write into a non-empty directory and does not install dependencies, so run `pnpm install` first.
 
-After the package is published, you can run `pnpm dlx immerslides create my-presentation`, then `pnpm install` and `pnpm dev`.
+`@beta` selects the current pre-release. The `latest` tag still points to an older version, so without `@beta` you get that older CLI. pnpm does not resolve a tag to a version published less than 24 hours earlier, so right after a release `@beta` can still point to the previous version. Until then, use the exact version, for example `immerslides@1.0.0-beta-8`.
 
 To install from GitHub Packages instead, set the registry for the `@<repository-owner>` scope and log in with a token that has `read:packages`. Projects created by the CLI map the scoped package to `immerslides` with an npm alias, so the import paths stay the same.
 
@@ -254,69 +276,20 @@ The skills are written for the agent: they say which reference to read for each 
 
 ## Troubleshooting
 
-| Symptom                                                       | What to check                                                                                                                                                                                                                |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The slides have no layout or colors.                          | The entry file must import `immerslides/styles.css`.                                                                                                                                                                         |
-| Code appears as plain text for a moment.                      | Highlighting loads a language the first time it is needed. This is expected. For server rendering, await `preloadCodeLanguages([...])` before rendering, and call it with the same languages on the client before hydrating. |
-| The presenter window does not open.                           | Allow pop-ups for the site. The player shows a message when the browser blocks the window.                                                                                                                                   |
-| The console does not follow the audience.                     | Both pages must use the same `channel` name, and both must be open in the same browser.                                                                                                                                      |
-| Saved progress lands on the wrong step after you edit slides. | Increase `version` when you change slides or steps. Start over with `fresh`, or restart from the help dialog.                                                                                                                |
-| Install or dev server fails with a Node version error.        | Use Node.js 26 or later (see `.nvmrc`).                                                                                                                                                                                      |
+| Symptom                                                                                                  | What to check                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The slides have no layout or colors.                                                                     | The entry file must import `immerslides/styles.css`.                                                                                                                                                                                                                                                                                                                           |
+| Code appears as plain text for a moment.                                                                 | Highlighting loads a language the first time it is needed. This is expected. For server rendering, await `preloadCodeLanguages([...])` before rendering, and call it with the same languages on the client before hydrating.                                                                                                                                                   |
+| The presenter window does not open.                                                                      | Allow pop-ups for the site. The player shows a message when the browser blocks the window.                                                                                                                                                                                                                                                                                     |
+| The console does not follow the audience.                                                                | Both pages must use the same `channel` name, and both must be open in the same browser.                                                                                                                                                                                                                                                                                        |
+| Saved progress lands on the wrong step after you edit slides.                                            | Increase `version` when you change slides or steps. Start over with `fresh`, or restart from the help dialog.                                                                                                                                                                                                                                                                  |
+| Install or dev server fails with a Node version error.                                                   | Use Node.js 26 or later (see `.nvmrc`).                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm build` fails with `Unable to resolve @typescript/typescript-darwin-arm64` on an Apple Silicon Mac. | The pnpm binary is x64, running under Rosetta, so it installs only the x64 TypeScript compiler. Projects created with `1.0.0-beta-8` or later include a `pnpm-workspace.yaml` that fixes this. For an older project, add a `pnpm-workspace.yaml` with `supportedArchitectures` listing `x64` and `arm64` under `cpu`, or delete `node_modules` and install with an arm64 pnpm. |
+| `@beta` installs an older version than the one npm lists.                                                | pnpm skips versions published less than 24 hours ago when it resolves a tag. Install the exact version, for example `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`, or wait a day. To skip the check for one command, add `--config.minimumReleaseAge=0`.                                                                                                          |
 
-## Deploy
+## Contributing
 
-The production build is a static site with a page for the player (`/`, `/slides/`) and the reading view (`/site/`). Deploy the entire build output directory to any static host, and keep the subfolders intact.
-
-## For contributors
-
-Set up the repository from its root:
-
-```sh
-nvm install
-nvm use
-npm install --global pnpm@12.20.0
-pnpm install
-```
-
-| Command                 | Purpose                                                              |
-| ----------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`              | Run the demo deck                                                    |
-| `pnpm build`            | Build the library into `dist/`                                       |
-| `pnpm typecheck`        | Run the TypeScript compiler without emitting files                   |
-| `pnpm lint`             | Run Biome checks for code, React rules, formatting, and import order |
-| `pnpm lint:fix`         | Apply the Biome fixes that are safe to apply automatically           |
-| `pnpm test`             | Run unit tests with Vitest                                           |
-| `pnpm test:browser`     | Run end-to-end tests with Playwright                                 |
-| `pnpm test:package`     | Build the package and verify the installed result                    |
-| `pnpm generate:favicon` | Regenerate the favicon                                               |
-
-Browser tests need a Chromium build for Playwright. Install it once with `pnpm exec playwright install --with-deps chromium`.
-
-Project layout:
-
-- `src/`: the library source (components, player, presenter, and site view)
-- `bin/`: the `immerslides` CLI, which provides `create`
-- `starter/`: the project template that the CLI copies, and the demo app for `pnpm dev`
-- `skills/immerslides/` and `skills/immerslides-en/`: the agent skills and their reference documents
-- `tests/`: Vitest unit tests and Playwright browser tests
-- `scripts/`: build, package smoke test, and favicon generation
-
-### Continuous integration
-
-Pull requests and pushes to `main` run [`verify.yml`](.github/workflows/verify.yml). It runs lint, type checks, unit tests, package verification, and the Chromium browser tests. CodeQL analyzes JavaScript and TypeScript. For private repositories, GitHub Code Security must be enabled first. Dependabot checks the root project, the starter, and GitHub Actions every week.
-
-### Releasing
-
-The **Release** workflow is started manually from `main`. It runs the shared verification, publishes to npm and GitHub Packages, and creates a GitHub Release.
-
-Before the first release:
-
-1. Create an `npm` environment in the GitHub repository that allows deployments only from `main`. Add required reviewers if you want a manual approval step.
-2. Add an `NPM_TOKEN` secret to that environment. The token must be allowed to publish `immerslides`.
-3. Make sure the repository's `GITHUB_TOKEN` can write packages, and that the organization allows packages under the scope.
-4. Commit the version you want to release in `package.json`. The release creates the tag `v<version>`.
-
-On GitHub Packages, the package is published as `@<repository-owner>/immerslides`. The scope uses the lowercase name of the repository owner. Both registries receive the same build.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local development, the tests, the pull request workflow, and the release process.
 
 ## License
 

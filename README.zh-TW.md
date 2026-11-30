@@ -41,20 +41,42 @@ pnpm dev
 
 ### 建立自己的簡報
 
-套件尚未發佈到 npm。先在這個 repository 打包，再用 tarball 建立專案：
+以下三種方式都能執行 `create` 指令，選一種即可：
+
+1. **不安裝，直接執行**（只建立一次時）：
+
+   ```sh
+   pnpm dlx immerslides@beta create my-presentation
+   ```
+
+2. **全域安裝一次，之後任何地方都能用**：
+
+   ```sh
+   pnpm add -g immerslides@beta
+   immerslides create my-presentation
+   ```
+
+   安裝後若出現找不到 `immerslides`，執行一次 `pnpm setup`，再開啟新的終端機。
+
+3. **在已經依賴 immerslides 的專案裡執行**：
+
+   ```sh
+   pnpm exec immerslides create ../my-presentation
+   ```
+
+   這只在已安裝 `immerslides` 的專案裡有效，例如前面建立的專案。在其他目錄，`pnpm exec` 會回報找不到指令。要先加入依賴，執行 `pnpm add -D immerslides@beta`。
+
+然後進入新專案：
 
 ```sh
-pnpm pack --out immerslides.tgz
-TARBALL="$PWD/immerslides.tgz"
-node bin/immerslides.mjs create ../my-presentation
-cd ../my-presentation
-pnpm add "$TARBALL"
+cd my-presentation
+pnpm install
 pnpm dev
 ```
 
-`create` 指令會把 starter 專案與兩個 agent skill 複製到新目錄。它不會寫入非空目錄，也不會安裝依賴，所以要先執行 `pnpm add`，再執行 `pnpm dev`。
+`create` 指令會把 starter 專案與兩個 agent skill 複製到新目錄。它不會寫入非空目錄，也不會安裝依賴，所以要先執行 `pnpm install`。
 
-套件發佈後，可以執行 `pnpm dlx immerslides create my-presentation`，再執行 `pnpm install` 與 `pnpm dev`。
+`@beta` 指向目前的預發行版。`latest` 仍指向較舊的版本，所以不加 `@beta` 會拿到那個舊的 CLI。pnpm 解析 tag 時會跳過 24 小時內才發佈的版本，所以剛發佈後 `@beta` 可能仍指向前一版。在那之前，請使用明確版本，例如 `immerslides@1.0.0-beta-8`。
 
 若改從 GitHub Packages 安裝，請為 `@<repository-owner>` scope 設定 registry，並以具備 `read:packages` 權限的帳號登入。CLI 產生的專案會透過 npm alias 把 scoped 套件對應為 `immerslides`，匯入路徑不變。
 
@@ -248,72 +270,20 @@ Skill 會說明每項任務應閱讀哪份參考文件，以及應避免的錯�
 
 ## 疑難排解
 
-| 症狀                                     | 檢查方式                                                                                                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 投影片沒有版型或顏色。                   | 入口檔必須匯入 `immerslides/styles.css`。                                                                                                               |
-| 程式碼先以純文字顯示，一下子才上色。     | 語法上色會在第一次需要某語言時才載入，這是預期行為。伺服器渲染時，請在渲染前 `await preloadCodeLanguages([...])`；客戶端 hydrate 前也要用相同語言呼叫。 |
-| 簡報者視窗沒有開啟。                     | 允許此網站開啟彈出視窗。瀏覽器阻擋時，播放器會顯示提示。                                                                                                |
-| 主控台沒有跟著觀眾頁移動。               | 兩個頁面必須使用相同的 `channel` 名稱，並且在同一個瀏覽器中開啟。                                                                                       |
-| 修改投影片後，保存的進度跳到錯誤的步驟。 | 調整頁面或步驟後增加 `version`。要重新開始，使用 `fresh` 或說明中的從頭開始。                                                                           |
-| 安裝或開發伺服器出現 Node 版本錯誤。     | 使用 Node.js 26 以上（見 `.nvmrc`）。                                                                                                                   |
+| 症狀                                                                                                    | 檢查方式                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 投影片沒有版型或顏色。                                                                                  | 入口檔必須匯入 `immerslides/styles.css`。                                                                                                                                                                                                                                                 |
+| 程式碼先以純文字顯示，一下子才上色。                                                                    | 語法上色會在第一次需要某語言時才載入，這是預期行為。伺服器渲染時，請在渲染前 `await preloadCodeLanguages([...])`；客戶端 hydrate 前也要用相同語言呼叫。                                                                                                                                   |
+| 簡報者視窗沒有開啟。                                                                                    | 允許此網站開啟彈出視窗。瀏覽器阻擋時，播放器會顯示提示。                                                                                                                                                                                                                                  |
+| 主控台沒有跟著觀眾頁移動。                                                                              | 兩個頁面必須使用相同的 `channel` 名稱，並且在同一個瀏覽器中開啟。                                                                                                                                                                                                                         |
+| 修改投影片後，保存的進度跳到錯誤的步驟。                                                                | 調整頁面或步驟後增加 `version`。要重新開始，使用 `fresh` 或說明中的從頭開始。                                                                                                                                                                                                             |
+| 安裝或開發伺服器出現 Node 版本錯誤。                                                                    | 使用 Node.js 26 以上（見 `.nvmrc`）。                                                                                                                                                                                                                                                     |
+| 在 Apple Silicon Mac 上執行 `pnpm build` 出現 `Unable to resolve @typescript/typescript-darwin-arm64`。 | 目前的 pnpm 是 x64 版，透過 Rosetta 執行，只會安裝 x64 的 TypeScript 編譯器。`1.0.0-beta-8` 之後建立的專案已包含修正用的 `pnpm-workspace.yaml`。較舊的專案請新增 `pnpm-workspace.yaml`，在 `cpu` 中列出 `x64` 與 `arm64`；或刪除 `node_modules`，再用 arm64 版 pnpm 執行 `pnpm install`。 |
+| `@beta` 裝到的版本比 npm 上列出的舊。                                                                   | pnpm 解析 tag 時會跳過 24 小時內才發佈的版本。請安裝明確版本，例如 `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`，或等一天。若只想在單一指令略過這項檢查，加上 `--config.minimumReleaseAge=0`。                                                                              |
 
-## 部署
+## 貢獻
 
-正式建置會產生靜態網站，包含播放頁（`/`、`/slides/`）與閱讀版（`/site/`）。部署時請整個輸出目錄上傳，並保留子資料夾結構。
-
-## 給貢獻者
-
-在 repository 根目錄設定開發環境：
-
-```sh
-nvm install
-nvm use
-npm install --global pnpm@12.20.0
-pnpm install
-```
-
-| 指令                    | 用途                                              |
-| ----------------------- | ------------------------------------------------- |
-| `pnpm dev`              | 執行範例 deck                                     |
-| `pnpm build`            | 將套件建置到 `dist/`                              |
-| `pnpm typecheck`        | 執行 TypeScript 檢查，不產生檔案                  |
-| `pnpm lint`             | 使用 Biome 檢查程式碼、React 規則、排版與匯入順序 |
-| `pnpm lint:fix`         | 套用可安全自動修正的 Biome 項目                   |
-| `pnpm test`             | 以 Vitest 執行單元測試                            |
-| `pnpm test:browser`     | 以 Playwright 執行端對端測試                      |
-| `pnpm test:package`     | 建置套件並驗證安裝後的結果                        |
-| `pnpm generate:favicon` | 重新產生 favicon                                  |
-
-瀏覽器測試需要 Playwright 的 Chromium。第一次使用時執行 `pnpm exec playwright install --with-deps chromium`。
-
-專案結構：
-
-- `src/`：套件原始碼（元件、播放器、簡報者與閱讀版）
-- `bin/`：`immerslides` CLI，提供 `create`
-- `starter/`：CLI 複製的專案範本，也是 `pnpm dev` 的範例應用
-- `skills/immerslides/` 與 `skills/immerslides-en/`：agent skill 與參考文件
-- `tests/`：Vitest 單元測試與 Playwright 瀏覽器測試
-- `scripts/`：建置、套件 smoke test 與 favicon 產生
-
-### 持續整合
-
-Pull request 與推送至 `main` 會執行 [`verify.yml`](.github/workflows/verify.yml)，包含 lint、型別、單元測試、套件驗證與 Chromium 播放測試。CodeQL 分析 JavaScript 與 TypeScript。私人 repository 需先啟用 GitHub Code Security。Dependabot 每週檢查主專案、starter 與 GitHub Actions 的依賴。
-
-Lint 規則保留明確的 effect 生命週期觸發、非空斷言、動畫索引與既有 CSS 優先序，仍會阻擋遺漏的 effect 依賴。原生 dialog 取消、子控制項冒泡的焦點、按鈕群組與 React 測試 fixture 採檔案範圍的例外。產生的 favicon 不納入檢查。
-
-### 發佈套件
-
-發佈使用 [Release GitHub & NPM](https://github.com/marketplace/actions/release-github-npm)。流程僅能從 `main` 手動啟動，先執行共用檢查，再依序發佈 npm、GitHub Packages 與 GitHub Release。
-
-npm 名稱維持 `immerslides`。GitHub Packages 名稱為 `@<repository-owner>/immerslides`，scope 自動使用 repository 擁有者的小寫名稱。兩個 registry 使用同一份建置內容。
-
-1. 在 GitHub repository 建立 `npm` environment，限制僅允許 `main` 部署；需要人工核准時設定 required reviewers。
-2. 在該 environment 新增 `NPM_TOKEN` secret，使用有權發佈 `immerslides` 的 npm token。
-3. 確認 repository 的 `GITHUB_TOKEN` 可寫入 GitHub Packages。組織仍須允許建立該 scope 的套件。
-4. 提交要發佈的 `package.json` 版本。首次發佈前先確認 npm 套件名稱與授權。
-5. 開啟 Actions 的 **Release** workflow，選擇 `main` 並執行。
-
-版本取自 `package.json`，對應標籤為 `v<version>`。同名標籤若已指向其他 commit，流程會停止。GitHub Release 包含 commit notes，穩定版會將 `v<major>` 標籤移到本次發佈的 commit。
+本機開發、測試、Pull request 流程與發佈步驟見 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
 ## 授權
 
