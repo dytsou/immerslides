@@ -196,7 +196,7 @@ export function PresentationStage() {
           {view.previous && (
             <div
               className="page-outgoing"
-              key={'out-' + view.serial}
+              key={`out-${view.serial}`}
               aria-hidden
               inert
             >

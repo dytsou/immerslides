@@ -25,7 +25,7 @@ it('creates a standalone starter with the exact packaged project skill', () => {
     readFileSync(path.join(target, 'package.json'), 'utf8'),
   );
   expect(project.name).toBe('my-talk');
-  expect(project.dependencies['immerslides']).toBe(`^${version}`);
+  expect(project.dependencies.immerslides).toBe(`^${version}`);
   expect(project.engines.node).toBe('>=26.0.0');
   expect(readFileSync(path.join(target, '.nvmrc'), 'utf8')).toBe('26\n');
   expect(
@@ -140,7 +140,7 @@ it('prints shell-safe instructions for directories containing shell syntax', () 
     encoding: 'utf8',
   });
   const line = output.split('\n').find((line) => line.startsWith('  cd '))!;
-  const resolved = execFileSync('/bin/sh', ['-c', line.trim() + ' && pwd'], {
+  const resolved = execFileSync('/bin/sh', ['-c', `${line.trim()} && pwd`], {
     encoding: 'utf8',
   }).trim();
   expect(resolved).toBe(target);

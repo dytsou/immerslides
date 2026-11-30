@@ -77,12 +77,12 @@ try {
       metadata.name === 'immerslides'
         ? `^${metadata.version}`
         : `npm:${metadata.name}@^${metadata.version}`;
-    await writeFile(projectPath, JSON.stringify(project, null, 2) + '\n');
+    await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
     await writeFile(
       path.join(destination, '.gitignore'),
       'node_modules/\ndist/\n.DS_Store\n',
     );
-    const shellDirectory = "'" + destination.replaceAll("'", "'\\''") + "'";
+    const shellDirectory = `'${destination.replaceAll("'", "'\\''")}'`;
     console.log(
       `Created ${destination}\n\nRun:\n  cd ${shellDirectory}\n  pnpm install\n  pnpm dev\n\nUse $immerslides (Chinese) or $immerslides-en (English) to create or revise the presentation.`,
     );
