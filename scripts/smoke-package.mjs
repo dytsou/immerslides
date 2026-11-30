@@ -130,7 +130,6 @@ const projectPath = path.join(consumer, 'package.json');
 const project = JSON.parse(await readFile(projectPath, 'utf8'));
 project.dependencies.immerslides = `file:${tarball}`;
 await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
-await writeFile(path.join(consumer, 'pnpm-workspace.yaml'), nativeTargets);
 run('pnpm', ['install', '--ignore-scripts'], consumer);
 await writeFile(
   path.join(consumer, 'src/component-imports.ts'),

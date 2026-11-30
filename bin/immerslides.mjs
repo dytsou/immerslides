@@ -85,6 +85,13 @@ try {
       path.join(destination, '.gitignore'),
       'node_modules/\ndist/\n.DS_Store\n',
     );
+    // TypeScript 7 ships its compiler as a per-architecture package. A pnpm that runs under
+    // emulation (an x64 pnpm on an Apple Silicon Mac, for example) would install only its own
+    // architecture, and `pnpm build` would then fail. Ask for every architecture.
+    await writeFile(
+      path.join(destination, 'pnpm-workspace.yaml'),
+      'supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n',
+    );
     const shellDirectory = `'${destination.replaceAll("'", "'\\''")}'`;
     console.log(
       `Created ${destination}\n\nRun:\n  cd ${shellDirectory}\n  pnpm install\n  pnpm dev\n\nUse $immerslides (Chinese) or $immerslides-en (English) to create or revise the presentation.`,

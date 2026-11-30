@@ -148,6 +148,18 @@ it('prints shell-safe instructions for directories containing shell syntax', () 
   expect(resolved).toBe(target);
 });
 
+it('asks pnpm for every architecture so TypeScript 7 installs on emulated pnpm too', () => {
+  const parent = mkdtempSync(path.join(tmpdir(), 'immerslides-arch-'));
+  const target = path.join(parent, 'my-talk');
+  execFileSync(process.execPath, [cli, 'create', target]);
+  const workspace = readFileSync(
+    path.join(target, 'pnpm-workspace.yaml'),
+    'utf8',
+  );
+  expect(workspace).toContain('supportedArchitectures:');
+  expect(workspace).toMatch(/cpu:\n\s+- current\n\s+- x64\n\s+- arm64/);
+});
+
 it('leaves macOS Finder metadata out of the new project', () => {
   // The CLI copies from a checkout, where Finder can leave .DS_Store files behind. Add
   // them for this test only, and remove only the files this test created.
