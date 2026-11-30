@@ -100,6 +100,7 @@
     "bin",
     "starter/.nvmrc",
     "starter/index.html",
+    "starter/presenter",
     "starter/package.json",
     "starter/public",
     "starter/site",

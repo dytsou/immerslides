@@ -53,6 +53,7 @@ for (const required of [
   'starter/src/deck.tsx',
   'starter/src/config.ts',
   'starter/slides/index.html',
+  'starter/presenter/index.html',
   'starter/site/index.html',
   'skills/immerslides/SKILL.md',
 ])
