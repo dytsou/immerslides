@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { type Connect, defineConfig, type Plugin } from 'vite';
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const pages = ['slides', 'site'];
+const pages = ['slides', 'site', 'presenter'];
 
 /** Sends `/slides` to `/slides/` so the page and its relative URLs load from its own directory. */
 export const pageRedirects = (): Plugin => {

@@ -117,12 +117,12 @@ test('keeps the chapter rail mounted and smoothly retargets chapter movement', a
     (element) => getComputedStyle(element).transform,
   );
   expect(middle).not.toBe(start);
-  expect(middle).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  // The unnumbered first chapter adds a row above the playback chapter, so the rail rests one row lower there.
   await expect
     .poll(() =>
       track.evaluate((element) => getComputedStyle(element).transform),
     )
-    .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    .toBe('matrix(1, 0, 0, 1, 0, -80)');
   await expect(track).toHaveAttribute('data-persistent-check', identity!);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowRight');
@@ -131,7 +131,7 @@ test('keeps the chapter rail mounted and smoothly retargets chapter movement', a
     .poll(() =>
       track.evaluate((element) => getComputedStyle(element).transform),
     )
-    .toBe('matrix(1, 0, 0, 1, 0, 0)');
+    .toBe('matrix(1, 0, 0, 1, 0, -80)');
   await page
     .locator('.immerslides-guide-overlay')
     .getByRole('button', { name: '03 擴充與重用' })

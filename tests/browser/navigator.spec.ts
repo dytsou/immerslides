@@ -29,10 +29,10 @@ test('shows a chapter hierarchy, preserves every page, and collapses with native
   await expect(dialog.locator('.slide-list [data-target]')).toHaveCount(16);
   await expect(
     dialog
-      .getByRole('list', { name: '投影片', exact: true })
+      .getByRole('list', { name: '開始之前', exact: true })
       .locator('[data-target]'),
   ).toHaveCount(1);
-  await expect(dialog.locator('summary')).toHaveCount(3);
+  await expect(dialog.locator('summary')).toHaveCount(4);
   await expect(dialog.getByText('未分章', { exact: true })).toHaveCount(0);
   const basics = dialog.getByRole('list', { name: '版型與內容', exact: true });
   expect(

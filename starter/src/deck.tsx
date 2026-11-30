@@ -23,6 +23,7 @@ import {
   usePlayback,
   useReducedMotion,
 } from 'immerslides';
+import { PresenterSync } from 'immerslides/presenter';
 import {
   type ComponentType,
   createContext,
@@ -31,6 +32,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { presenterChannel } from './config';
 import {
   codeSteps,
   flowItems,
@@ -58,10 +60,21 @@ function DemoProvider({ children }: { children: ReactNode; fresh: boolean }) {
   return <Marks.Provider value={{ marked, toggle }}>{children}</Marks.Provider>;
 }
 
-function DemoControls({ slide, openNavigator }: PlayerControlsProps) {
+function DemoControls({
+  deck,
+  slide,
+  state,
+  openNavigator,
+}: PlayerControlsProps) {
   const { marked, toggle } = useContext(Marks)!;
   return (
     <div className="demo-mark-controls">
+      <PresenterSync
+        deck={deck}
+        channel={presenterChannel}
+        slideId={slide.id}
+        step={state.step}
+      />
       <button
         type="button"
         className="demo-mark"
@@ -732,6 +745,7 @@ export const deck = defineDeck({
     slug,
   })),
   chapters: [
+    { id: 'start', title: '開始之前', slideId: 'cover', numbered: false },
     { id: 'basics', title: '版型與內容', slug: 'content', slideId: 'overview' },
     { id: 'playback', title: '播放與動態', slideId: 'steps' },
     { id: 'extend', title: '擴充與重用', slideId: 'extensions' },
@@ -745,6 +759,7 @@ export const deck = defineDeck({
   Provider: DemoProvider,
   Controls: DemoControls,
   Navigator: DemoNavigator,
+  chapterRail: { toggle: true },
   handout: {
     title: '功能速查講義',
     href: new URL(/* @vite-ignore */ '../handout.html', import.meta.url).href,
@@ -754,7 +769,7 @@ export const deck = defineDeck({
       工具列的 ☆
       可以標記目前頁面。點星號旁的數字，會在章節與投影片選單開啟「已標記」篩選，可切換文字與縮圖查看。標記由示範
       Provider
-      保存在記憶體，重新整理或從頭開始會清除。播放進度則由播放器獨立保存在本分頁。
+      保存在記憶體，重新整理或從頭開始會清除。播放進度則由播放器獨立保存在本分頁。章節列可以從工具列收合，選擇會記在這個瀏覽器。
     </p>
   ),
 });
