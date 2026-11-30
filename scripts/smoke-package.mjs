@@ -68,12 +68,19 @@ assert(
   ),
   'Packed archive excludes development and reference files',
 );
+// TypeScript 7 ships its compiler as a per-architecture optional package. A pnpm that runs under
+// emulation (for example an x64 pnpm on an arm64 Mac) installs only its own architecture, while Node
+// looks for the native one. Asking for both keeps the consumer build independent of the installer.
+// pnpm 12 reads this from pnpm-workspace.yaml; the package.json "pnpm" field is no longer read.
+const nativeTargets =
+  'supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n';
 const host = path.join(temporary, 'host');
 await mkdir(host);
 await writeFile(
   path.join(host, 'package.json'),
   JSON.stringify({ private: true, packageManager: 'pnpm@12.20.0' }),
 );
+await writeFile(path.join(host, 'pnpm-workspace.yaml'), nativeTargets);
 run('pnpm', ['add', '--ignore-scripts', tarball], host);
 run(
   process.execPath,
@@ -117,17 +124,18 @@ assert.equal(
 );
 const projectPath = path.join(consumer, 'package.json');
 const project = JSON.parse(await readFile(projectPath, 'utf8'));
-project.dependencies['immerslides'] = `file:${tarball}`;
-await writeFile(projectPath, JSON.stringify(project, null, 2) + '\n');
+project.dependencies.immerslides = `file:${tarball}`;
+await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
+await writeFile(path.join(consumer, 'pnpm-workspace.yaml'), nativeTargets);
 run('pnpm', ['install', '--ignore-scripts'], consumer);
 await writeFile(
   path.join(consumer, 'src/component-imports.ts'),
-  moduleEntries
+  `${moduleEntries
     .map(
       ([entry], index) =>
-        `export * as component${index} from '${entry === '.' ? 'immerslides' : 'immerslides' + entry.slice(1)}';`,
+        `export * as component${index} from '${entry === '.' ? 'immerslides' : `immerslides${entry.slice(1)}`}';`,
     )
-    .join('\n') + '\n',
+    .join('\n')}\n`,
 );
 run('pnpm', ['build'], consumer);
 const built = await readdir(path.join(consumer, 'dist'), { recursive: true });
