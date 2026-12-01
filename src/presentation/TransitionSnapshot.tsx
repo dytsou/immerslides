@@ -1,11 +1,10 @@
 import { Component, type ReactNode, type RefObject } from 'react';
-import type { TransitionDefinition } from './types.js';
 
 export type CapturedTransition = { serial: number; value: unknown };
 type Props = {
   serial: number;
   root: RefObject<HTMLElement | null>;
-  capture?: TransitionDefinition['capture'];
+  capture?: (current: HTMLElement) => unknown;
   onCapture: (snapshot: CapturedTransition | null) => void;
   children: ReactNode;
 };

@@ -184,9 +184,9 @@ export async function preloadCodeLanguages(
   languages: readonly string[],
 ): Promise<void> {
   await Promise.all(
-    languages.map((language) => {
+    languages.flatMap((language) => {
       const entry = entryFor(language);
-      return entry ? loadEntry(entry) : undefined;
+      return entry ? [loadEntry(entry)] : [];
     }),
   );
 }

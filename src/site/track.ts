@@ -47,7 +47,7 @@ export function createTrack(
     start += range + viewport;
     return segment;
   });
-  const last = segments[segments.length - 1];
+  const last = segments.at(-1)!;
   return { viewport, segments, height: last.start + last.range + viewport };
 }
 
