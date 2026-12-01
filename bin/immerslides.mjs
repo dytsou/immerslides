@@ -16,6 +16,14 @@ const metadata = JSON.parse(
 );
 const args = process.argv.slice(2);
 
+function trimHyphens(value) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '-') start += 1;
+  while (end > start && value[end - 1] === '-') end -= 1;
+  return value.slice(start, end);
+}
+
 try {
   if (
     args.length === 0 ||
@@ -46,36 +54,50 @@ try {
         'The destination must be a new or empty directory. Existing files were not changed.',
       );
     const skills = ['immerslides', 'immerslides-en'];
-    for (const name of skills)
-      await readFile(path.join(root, 'skills', name, 'SKILL.md'));
+    await Promise.all(
+      skills.map((name) =>
+        readFile(path.join(root, 'skills', name, 'SKILL.md')),
+      ),
+    );
     await mkdir(destination, { recursive: true });
     // Build output, installed dependencies, and macOS Finder metadata belong to the
     // machine that made them. They are copied from a checkout, so skip them explicitly.
     const skipped = (source) =>
       !['node_modules', 'dist', '.DS_Store'].includes(path.basename(source));
     const starter = path.join(root, 'starter');
-    for (const entry of await readdir(starter)) {
-      await cp(path.join(starter, entry), path.join(destination, entry), {
-        recursive: true,
-        force: false,
-        errorOnExist: true,
-        filter: skipped,
-      });
-    }
-    for (const name of skills)
-      await cp(
-        path.join(root, 'skills', name),
-        path.join(destination, '.agents/skills', name),
-        { recursive: true, force: false, errorOnExist: true, filter: skipped },
-      );
+    await Promise.all(
+      (await readdir(starter)).map((entry) =>
+        cp(path.join(starter, entry), path.join(destination, entry), {
+          recursive: true,
+          force: false,
+          errorOnExist: true,
+          filter: skipped,
+        }),
+      ),
+    );
+    await Promise.all(
+      skills.map((name) =>
+        cp(
+          path.join(root, 'skills', name),
+          path.join(destination, '.agents/skills', name),
+          {
+            recursive: true,
+            force: false,
+            errorOnExist: true,
+            filter: skipped,
+          },
+        ),
+      ),
+    );
     const projectPath = path.join(destination, 'package.json');
     const project = JSON.parse(await readFile(projectPath, 'utf8'));
     project.name =
-      path
-        .basename(destination)
-        .toLowerCase()
-        .replace(/[^a-z0-9-]/g, '-')
-        .replace(/^-+|-+$/g, '') || 'my-immerslides';
+      trimHyphens(
+        path
+          .basename(destination)
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '-'),
+      ) || 'my-immerslides';
     // Pin the exact version. A caret range over pre-releases such as 1.0.0-beta-10 also
     // matches older betas, because semver orders "beta-9" above "beta-10".
     project.dependencies.immerslides =
@@ -94,7 +116,7 @@ try {
       path.join(destination, 'pnpm-workspace.yaml'),
       'supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n',
     );
-    const shellDirectory = `'${destination.replaceAll("'", "'\\''")}'`;
+    const shellDirectory = `'${destination.replaceAll("'", String.raw`'\''`)}'`;
     console.log(
       `Created ${destination}\n\nRun:\n  cd ${shellDirectory}\n  pnpm install\n  pnpm dev\n\nUse $immerslides (Chinese) or $immerslides-en (English) to create or revise the presentation.`,
     );

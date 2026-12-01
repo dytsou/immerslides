@@ -21,12 +21,14 @@ execFileSync(
 );
 const sourceStyles = new URL('../src/styles/', import.meta.url);
 await mkdir(new URL('styles/', output), { recursive: true });
-let styles = '';
-for (const part of styleParts) {
-  const text = await readFile(new URL(part, sourceStyles), 'utf8');
-  await writeFile(new URL(`styles/${part}`, output), text);
-  styles += text;
-}
-await writeFile(new URL('styles.css', output), styles);
+const texts = await Promise.all(
+  styleParts.map((part) => readFile(new URL(part, sourceStyles), 'utf8')),
+);
+await Promise.all(
+  styleParts.map((part, index) =>
+    writeFile(new URL(`styles/${part}`, output), texts[index]),
+  ),
+);
+await writeFile(new URL('styles.css', output), texts.join(''));
 await access(new URL('index.js', output));
 await access(new URL('index.d.ts', output));

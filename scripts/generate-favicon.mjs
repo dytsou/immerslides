@@ -24,7 +24,11 @@ assert.match(
   'Official shape retains its coordinate system',
 );
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>immerslides</title><circle cx="32" cy="32" r="32" fill="#${background}"/>${shape.replace('<svg ', '<svg x="16" y="16" height="32" ').replaceAll('currentColor', `#${foreground}`)}</svg>\n`;
+const foregroundColor = `#${foreground}`;
+const iconShape = shape
+  .replace('<svg ', '<svg x="16" y="16" height="32" ')
+  .replaceAll('currentColor', foregroundColor);
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>immerslides</title><circle cx="32" cy="32" r="32" fill="#${background}"/>${iconShape}</svg>\n`;
 assert(
   !/<(?:script|foreignObject|image|style|text)\b|\son\w+\s*=|(?:href|font-family)\s*=|url\(\s*[^#]/i.test(
     svg,

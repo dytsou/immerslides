@@ -91,7 +91,7 @@ run(
   [
     '--input-type=module',
     '--eval',
-    `
+    String.raw`
   import assert from 'node:assert/strict';
   import { registerHooks } from 'node:module';
   const loaded = new Set();
@@ -104,7 +104,7 @@ run(
     await import('immerslides/' + name);
   }
   assert(loaded.size, 'Dependency tracing observes actual module resolutions');
-  assert(![...loaded].some(url => /highlight\\.js|presentation\\/(?:Player|Presenter|Stage|context|TransitionSnapshot)\\.js/.test(url)), 'Leaf components do not load highlighting or playback modules');
+  assert(![...loaded].some(url => /highlight\.js|presentation\/(?:Player|Presenter|Stage|context|TransitionSnapshot)\.js/.test(url)), 'Leaf components do not load highlighting or playback modules');
   const root = await import('immerslides');
   for (const name of ${JSON.stringify(moduleEntries.map(([entry]) => entry))}) {
     const entry = await import(name === '.' ? 'immerslides' : 'immerslides' + name.slice(1));
@@ -135,10 +135,11 @@ run('pnpm', ['install', '--ignore-scripts'], consumer);
 await writeFile(
   path.join(consumer, 'src/component-imports.ts'),
   `${moduleEntries
-    .map(
-      ([entry], index) =>
-        `export * as component${index} from '${entry === '.' ? 'immerslides' : `immerslides${entry.slice(1)}`}';`,
-    )
+    .map(([entry], index) => {
+      const specifier =
+        entry === '.' ? 'immerslides' : `immerslides${entry.slice(1)}`;
+      return `export * as component${index} from '${specifier}';`;
+    })
     .join('\n')}\n`,
 );
 run('pnpm', ['build'], consumer);
