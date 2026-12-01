@@ -16,58 +16,51 @@ const normalizeSlug = (value: string) =>
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
     .replace(/^-|-$/g, '');
 
-export function createSlideRoutes(input: RouteDeck): SlideRoutes {
-  // Slugs come from the authored titles, so every language shares the same links.
-  const deck = sourceDeck(input);
-  const slides = new Map<SlideId, { slug: string; steps: number }>();
-  const targets = new Map<string, SlideId>();
-  const bases = deck.slides.map((slide) => {
-    const base =
-      normalizeSlug(slide.title) || normalizeSlug(String(slide.id)) || 'slide';
-    return /^\d+$/.test(base) ? `slide-${base}` : base;
-  });
-  const counts = new Map<string, number>();
-  for (const base of bases) counts.set(base, (counts.get(base) ?? 0) + 1);
-  const explicit = (value: string, id: SlideId) => {
-    const slug = normalizeSlug(value);
-    if (!slug) throw new Error('Slugs need at least one letter or number.');
-    if (/^\d+$/.test(slug))
-      throw new Error(
-        'Numeric slugs are reserved for slide page numbers. Add a word to the slug.',
-      );
-    if (targets.has(slug) && targets.get(slug) !== id)
-      throw new Error(`Duplicate slide or chapter slug: ${slug}`);
-    targets.set(slug, id);
-    return slug;
-  };
-  for (const slide of deck.slides)
-    if (slide.slug !== undefined)
-      slides.set(slide.id, {
-        slug: explicit(slide.slug, slide.id),
-        steps: slide.steps,
-      });
-  for (const chapter of deck.chapters ?? [])
-    if (chapter.slug !== undefined) explicit(chapter.slug, chapter.slideId);
+type SlideTargets = Map<string, SlideId>;
 
-  const defaults = deck.slides
-    .map((slide, index) => ({ slide, base: bases[index] }))
-    .filter(({ slide }) => slide.slug === undefined)
-    .sort((a, b) => (String(a.slide.id) < String(b.slide.id) ? -1 : 1));
-  for (const { slide, base } of defaults) {
-    let slug =
-      counts.get(base)! > 1 ||
-      (targets.has(base) && targets.get(base) !== slide.id)
-        ? `${base}-${normalizeSlug(String(slide.id)) || 'slide'}`
-        : base;
-    const idSuffix = Array.from(String(slide.id), (char) =>
-      char.codePointAt(0)!.toString(16),
-    ).join('-');
-    while (targets.has(slug) && targets.get(slug) !== slide.id)
-      slug += `-${idSuffix}`;
-    targets.set(slug, slide.id);
-    slides.set(slide.id, { slug, steps: slide.steps });
-  }
+function baseSlugOf(slide: { id: SlideId; title: string }): string {
+  const base =
+    normalizeSlug(slide.title) || normalizeSlug(String(slide.id)) || 'slide';
+  return /^\d+$/.test(base) ? `slide-${base}` : base;
+}
 
+function claimExplicitSlug(
+  targets: SlideTargets,
+  value: string,
+  id: SlideId,
+): string {
+  const slug = normalizeSlug(value);
+  if (!slug) throw new Error('Slugs need at least one letter or number.');
+  if (/^\d+$/.test(slug))
+    throw new Error(
+      'Numeric slugs are reserved for slide page numbers. Add a word to the slug.',
+    );
+  if (targets.has(slug) && targets.get(slug) !== id)
+    throw new Error(`Duplicate slide or chapter slug: ${slug}`);
+  targets.set(slug, id);
+  return slug;
+}
+
+function defaultSlugOf(
+  slide: { id: SlideId },
+  base: string,
+  counts: ReadonlyMap<string, number>,
+  targets: SlideTargets,
+): string {
+  let slug =
+    counts.get(base)! > 1 ||
+    (targets.has(base) && targets.get(base) !== slide.id)
+      ? `${base}-${normalizeSlug(String(slide.id)) || 'slide'}`
+      : base;
+  const idSuffix = Array.from(String(slide.id), (char) =>
+    char.codePointAt(0)!.toString(16),
+  ).join('-');
+  while (targets.has(slug) && targets.get(slug) !== slide.id)
+    slug += `-${idSuffix}`;
+  return slug;
+}
+
+function addAliases(deck: RouteDeck, targets: SlideTargets): void {
   const aliases = new Map<string, Set<SlideId>>();
   const alias = (value: string, id: SlideId) => {
     const slug = normalizeSlug(value);
@@ -87,7 +80,47 @@ export function createSlideRoutes(input: RouteDeck): SlideRoutes {
   for (const [slug, owners] of aliases)
     if (!targets.has(slug) && owners.size === 1)
       targets.set(slug, owners.values().next().value!);
+}
+
+export function createSlideRoutes(input: RouteDeck): SlideRoutes {
+  // Slugs come from the authored titles, so every language shares the same links.
+  const deck = sourceDeck(input);
+  const slides = new Map<SlideId, { slug: string; steps: number }>();
+  const targets: SlideTargets = new Map();
+  const bases = deck.slides.map(baseSlugOf);
+  const counts = new Map<string, number>();
+  for (const base of bases) counts.set(base, (counts.get(base) ?? 0) + 1);
+  for (const slide of deck.slides)
+    if (slide.slug !== undefined)
+      slides.set(slide.id, {
+        slug: claimExplicitSlug(targets, slide.slug, slide.id),
+        steps: slide.steps,
+      });
+  for (const chapter of deck.chapters ?? [])
+    if (chapter.slug !== undefined)
+      claimExplicitSlug(targets, chapter.slug, chapter.slideId);
+
+  const defaults = deck.slides
+    .map((slide, index) => ({ slide, base: bases[index] }))
+    .filter(({ slide }) => slide.slug === undefined)
+    .sort((a, b) => (String(a.slide.id) < String(b.slide.id) ? -1 : 1));
+  for (const { slide, base } of defaults) {
+    const slug = defaultSlugOf(slide, base, counts, targets);
+    targets.set(slug, slide.id);
+    slides.set(slide.id, { slug, steps: slide.steps });
+  }
+
+  addAliases(deck, targets);
   return { slides, targets, pages: deck.slides.map((slide) => slide.id) };
+}
+
+function slideIdForPage(
+  routes: SlideRoutes,
+  page: number,
+): SlideId | undefined {
+  return Number.isSafeInteger(page) && page > 0
+    ? routes.pages[page - 1]
+    : undefined;
 }
 
 export function parseSlideHash(
@@ -109,9 +142,7 @@ export function parseSlideHash(
   const numeric = /^\d+$/.test(token);
   const page = Number(token);
   const slideId = numeric
-    ? Number.isSafeInteger(page) && page > 0
-      ? routes.pages[page - 1]
-      : undefined
+    ? slideIdForPage(routes, page)
     : routes.targets.get(normalizeSlug(token));
   if (slideId === undefined) return null;
   const values = new URLSearchParams(
@@ -131,7 +162,8 @@ export function slideHref(routes: SlideRoutes, id: SlideId, step = 0): string {
   if (!Number.isSafeInteger(step) || step < 0)
     throw new Error('Slide link steps must be nonnegative integers.');
   const bounded = Math.min(slide.steps - 1, step);
-  return `#/${encodeURIComponent(slide.slug)}${bounded > 0 ? `?step=${bounded + 1}` : ''}`;
+  const query = bounded > 0 ? `?step=${bounded + 1}` : '';
+  return `#/${encodeURIComponent(slide.slug)}${query}`;
 }
 
 export function getSlideHref(deck: RouteDeck, id: SlideId, step = 0): string {
