@@ -15,7 +15,7 @@ export function Modal({
   children,
   onClose,
   className = '',
-}: ModalProps) {
+}: Readonly<ModalProps>) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -32,10 +32,14 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
     >
+      <button
+        type="button"
+        className="presentation-modal-backdrop"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={onClose}
+      />
       <header>
         <h2>{title}</h2>
         <IconButton label={t('modal.close')} onClick={onClose}>
