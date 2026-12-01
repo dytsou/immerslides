@@ -306,8 +306,7 @@ test('stacks complete, static pages under reduced motion', async ({ page }) => {
   const top = await pageTop(page, 'code');
   expect(await scrollY(page)).toBe(top);
   await scrollTo(page, top + 300);
-  await page.waitForTimeout(300);
-  expect(await scrollY(page)).toBe(top + 300);
+  await expect.poll(() => scrollY(page)).toBe(top + 300);
   await page.screenshot({ path: 'artifacts/site-reduced-desktop.png' });
 });
 

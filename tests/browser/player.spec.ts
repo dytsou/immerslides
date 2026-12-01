@@ -112,7 +112,11 @@ test('keeps the chapter rail mounted and smoothly retargets chapter movement', a
   );
   await page.keyboard.press('ArrowRight');
   await expect(current(page)).toHaveAttribute('data-slide', 'steps');
-  await page.waitForTimeout(100);
+  await expect
+    .poll(() =>
+      track.evaluate((element) => getComputedStyle(element).transform),
+    )
+    .not.toBe(start);
   const middle = await track.evaluate(
     (element) => getComputedStyle(element).transform,
   );
