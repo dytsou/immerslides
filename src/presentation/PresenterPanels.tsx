@@ -14,13 +14,13 @@ export function CurrentPanel({
   index,
   total,
   cue,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   slide: SlideDefinition;
   index: number;
   total: number;
   cue: PanelCue;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <section
@@ -51,13 +51,13 @@ export function NextPanel({
   nextIndex,
   nextSlide,
   finished,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   next: PanelCue;
   nextIndex: number;
   nextSlide: SlideDefinition;
   finished: boolean;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <section
@@ -92,7 +92,7 @@ export function NextPanel({
 }
 
 /* The speaker notes for the slide on screen. */
-export function NotesPanel({ slide }: { slide: SlideDefinition }) {
+export function NotesPanel({ slide }: Readonly<{ slide: SlideDefinition }>) {
   const { t } = useI18n();
   return (
     <section

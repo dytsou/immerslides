@@ -11,7 +11,11 @@ export type SlidePreviewProps = {
 };
 
 /** Shares the slide renderer, never a playback store, provider, or timer. */
-export function SlidePreview({ deck, slideId, step }: SlidePreviewProps) {
+export function SlidePreview({
+  deck,
+  slideId,
+  step,
+}: Readonly<SlidePreviewProps>) {
   const slide = deck.slides.find((slide) => slide.id === slideId)!;
   const { locale } = useI18n();
   const frame = useRef<HTMLDivElement>(null);

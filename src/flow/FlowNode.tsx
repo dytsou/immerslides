@@ -9,7 +9,12 @@ export type FlowNodeProps = {
   children?: ReactNode;
 };
 
-export function FlowNode({ title, children, tone, status }: FlowNodeProps) {
+export function FlowNode({
+  title,
+  children,
+  tone,
+  status,
+}: Readonly<FlowNodeProps>) {
   return (
     <div
       className="immerslides-flow-node"

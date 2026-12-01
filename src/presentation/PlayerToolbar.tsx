@@ -52,7 +52,7 @@ export function PlayerToolbar({
   onOpenPresenter,
   railHidden = false,
   onToggleRail,
-}: PlayerToolbarProps) {
+}: Readonly<PlayerToolbarProps>) {
   const { deck, state, slide, index, actions } = runtime;
   const { t } = useI18n();
   return (

@@ -12,7 +12,7 @@ export function StepDescription({
   children,
   step,
   count,
-}: StepDescriptionProps) {
+}: Readonly<StepDescriptionProps>) {
   if (
     !Number.isInteger(count) ||
     count < 1 ||

@@ -2,7 +2,7 @@ import { useI18n } from '../i18n/context.js';
 import type { ConsoleTimer } from '../presentation/useTimer.js';
 
 /* Elapsed time with pause and reset. */
-export function Clock({ timer }: { timer: ConsoleTimer }) {
+export function Clock({ timer }: Readonly<{ timer: ConsoleTimer }>) {
   const { t } = useI18n();
   return (
     <div className="presenter-clock">

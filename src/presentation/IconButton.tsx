@@ -14,7 +14,7 @@ export function IconButton({
   onClick,
   disabled,
   secondary = false,
-}: IconButtonProps) {
+}: Readonly<IconButtonProps>) {
   return (
     <button
       type="button"

@@ -6,11 +6,11 @@ export function JumpSelect({
   slides,
   value,
   onPick,
-}: {
+}: Readonly<{
   slides: readonly SlideDefinition[];
   value: string;
   onPick: (slide: SlideDefinition) => void;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <label className="presenter-jump">

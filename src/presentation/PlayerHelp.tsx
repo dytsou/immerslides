@@ -7,7 +7,7 @@ type PlayerHelpProps = {
   onRestart: () => void;
 };
 
-export function PlayerHelp({ deck, onRestart }: PlayerHelpProps) {
+export function PlayerHelp({ deck, onRestart }: Readonly<PlayerHelpProps>) {
   const { t } = useI18n();
   return (
     <>

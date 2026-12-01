@@ -23,11 +23,11 @@ export function PlaybackProvider({
   deck,
   fresh,
   children,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   fresh: boolean;
   children: ReactNode;
-}) {
+}>) {
   const routes = useMemo(() => createSlideRoutes(deck), [deck]);
   const { locale } = useI18n();
   const localized = useMemo(() => localizeDeck(deck, locale), [deck, locale]);

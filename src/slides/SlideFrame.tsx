@@ -33,7 +33,7 @@ export function SlideFrame({
   mode = 'playback',
   actions,
   children,
-}: SlideFrameProps) {
+}: Readonly<SlideFrameProps>) {
   const { locale } = useI18n();
   const deck = localizeDeck(source, locale);
   const index = deck.slides.findIndex((item) => item.id === slide.id);

@@ -41,7 +41,9 @@ export function useSlideMarks(): SlideMarkState {
 }
 
 /** Use as the deck's `Provider`. It holds the marks for one playback. */
-export function SlideMarksProvider({ children }: { children: ReactNode }) {
+export function SlideMarksProvider({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   const { state } = usePlayback();
   const [marked, setMarked] = useState<ReadonlySet<SlideId>>(() => new Set());
 
@@ -108,7 +110,7 @@ export function SlideMarkControls({
 }
 
 /** Use as the deck's `Navigator`. It is SlideNavigator wired to the marks. */
-export function SlideMarkNavigator(props: SlideNavigatorProps) {
+export function SlideMarkNavigator(props: Readonly<SlideNavigatorProps>) {
   const { marked, toggle } = useSlideMarks();
   return (
     <SlideNavigator {...props} markedSlides={marked} onToggleMark={toggle} />

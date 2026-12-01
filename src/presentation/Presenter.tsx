@@ -92,7 +92,7 @@ export function usePresenter(onFeedback: (message: string) => void) {
   };
 }
 
-function PresenterConsole({ popup }: { popup: Window }) {
+function PresenterConsole({ popup }: Readonly<{ popup: Window }>) {
   const { deck, slide, state, index, actions } = usePlayback();
   const { t } = useI18n();
   const timer = useTimer();

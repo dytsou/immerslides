@@ -22,10 +22,10 @@ const I18nContext = createContext<Locale>(defaultLocale);
 export function I18nProvider({
   locale,
   children,
-}: {
+}: Readonly<{
   locale?: Locale;
   children?: ReactNode;
-}) {
+}>) {
   const inherited = useContext(I18nContext);
   const value = isLocale(locale) ? locale : inherited;
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

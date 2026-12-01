@@ -21,7 +21,7 @@ export function ConsoleLayout({
   onPrevious,
   onNext,
   onJump,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   view: PresenterConsoleState;
   timer: ConsoleTimer;
@@ -31,7 +31,7 @@ export function ConsoleLayout({
   onPrevious: () => void;
   onNext: () => void;
   onJump: (slide: SlideDefinition) => void;
-}) {
+}>) {
   const {
     cue,
     linked,

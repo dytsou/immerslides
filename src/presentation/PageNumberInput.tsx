@@ -14,7 +14,7 @@ export function PageNumberInput({
   index,
   onJump,
   inputRef,
-}: PageNumberInputProps) {
+}: Readonly<PageNumberInputProps>) {
   const { t } = useI18n();
   return (
     <form

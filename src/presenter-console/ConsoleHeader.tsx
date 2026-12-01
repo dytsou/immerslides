@@ -11,13 +11,13 @@ export function ConsoleHeader({
   audienceHref,
   onOpenAudience,
   header,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   timer: ConsoleTimer;
   audienceHref?: string;
   onOpenAudience: () => void;
   header?: ReactNode;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <header className="presenter-header">

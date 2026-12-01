@@ -23,7 +23,10 @@ export type PresenterConsoleProps = {
 
    Layers, outside in: the locale provider, then the screen (state and timer), then the layout, then
    the parts. Each part can be used on its own. */
-export function PresenterConsole({ locale, ...props }: PresenterConsoleProps) {
+export function PresenterConsole({
+  locale,
+  ...props
+}: Readonly<PresenterConsoleProps>) {
   return (
     <I18nProvider locale={locale}>
       <ConsoleScreen {...props} />
@@ -36,7 +39,7 @@ function ConsoleScreen({
   channel,
   audienceHref,
   header,
-}: Omit<PresenterConsoleProps, 'locale'>) {
+}: Readonly<Omit<PresenterConsoleProps, 'locale'>>) {
   const view = usePresenterConsole({ deck, channel });
   const timer = useTimer();
 
