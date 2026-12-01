@@ -61,11 +61,9 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           tag="refs/tags/v${version}"
-          if git show-ref --verify --quiet "$tag"; then
-            if [ "$(git rev-parse "${tag}^{commit}")" != "$(git rev-parse HEAD)" ]; then
-              echo "::error::The package version tag already points to another commit."
-              exit 1
-            fi
+          if git show-ref --verify --quiet "$tag" && [ "$(git rev-parse "${tag}^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::The package version tag already points to another commit."
+            exit 1
           fi
           printf 'node-version=%s\n' "$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile --ignore-scripts
