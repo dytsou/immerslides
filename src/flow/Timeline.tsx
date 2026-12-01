@@ -2,7 +2,7 @@ import { StepDescription } from '../walkthrough/StepDescription.js';
 import { selectedStep } from '../walkthrough/selectedStep.js';
 import { FlowConnector } from './FlowConnector.js';
 import { FlowNode } from './FlowNode.js';
-import type { FlowTone } from './types.js';
+import type { FlowStatus, FlowTone } from './types.js';
 
 export type TimelineItem = {
   id?: string;
@@ -21,6 +21,10 @@ export type TimelineProps = {
   step?: number;
   still?: boolean;
 };
+
+function nodeStatus(focused: boolean): FlowStatus {
+  return focused ? 'active' : 'idle';
+}
 
 export function Timeline({
   items,
@@ -74,11 +78,7 @@ export function Timeline({
             title={item.title}
             tone={item.tone}
             status={
-              focus
-                ? focus.nodes.includes(item.id!)
-                  ? 'active'
-                  : 'idle'
-                : undefined
+              focus ? nodeStatus(focus.nodes.includes(item.id!)) : undefined
             }
           >
             {item.detail}

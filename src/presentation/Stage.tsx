@@ -6,7 +6,12 @@ import {
   type CapturedTransition,
   TransitionSnapshot,
 } from './TransitionSnapshot.js';
-import type { DeckDefinition, PresentationActions, SlideId } from './types.js';
+import type {
+  DeckDefinition,
+  PresentationActions,
+  SlideId,
+  TransitionDefinition,
+} from './types.js';
 import { useReducedMotion } from './useReducedMotion.js';
 
 type Point = { id: SlideId; step: number };
@@ -17,19 +22,35 @@ type View = {
   direction: -1 | 1;
 };
 
+function transitionAnimations(
+  transition: TransitionDefinition | false | undefined,
+  previous: Point | null,
+  direction: -1 | 1,
+  incoming: HTMLElement,
+  outgoing: HTMLElement | null,
+  snapshot: unknown,
+): Animation | Animation[] {
+  if (!transition) return [];
+  if (previous && outgoing)
+    return transition.animate({ incoming, outgoing, snapshot }, direction);
+  if (snapshot !== undefined && transition.animateStep)
+    return transition.animateStep({ current: incoming, snapshot });
+  return [];
+}
+
 function LiveSlide({
   deck,
   point,
   frozen,
   active,
   actions,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   point: Point;
   frozen: boolean;
   active: boolean;
   actions: PresentationActions;
-}) {
+}>) {
   const reducedMotion = useReducedMotion();
   const { locale } = useI18n();
   const [entrance, setEntrance] = useState({ step: point.step, frozen });
@@ -106,17 +127,16 @@ export function PresentationStage() {
         ? captured.current.value
         : undefined;
     captured.current = null;
-    const result =
-      deck.transition && !reduced
-        ? view.previous && outgoing
-          ? deck.transition.animate(
-              { incoming, outgoing, snapshot },
-              view.direction,
-            )
-          : snapshot !== undefined && deck.transition.animateStep
-            ? deck.transition.animateStep({ current: incoming, snapshot })
-            : []
-        : [];
+    const result = reduced
+      ? []
+      : transitionAnimations(
+          deck.transition,
+          view.previous,
+          view.direction,
+          incoming,
+          outgoing,
+          snapshot,
+        );
     const animations = Array.isArray(result) ? result : [result];
     const finish = () => {
       if (!alive) return;

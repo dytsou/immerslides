@@ -35,7 +35,7 @@ export type SiteProps = {
   locale?: Locale;
 };
 
-export function Site({ locale, ...props }: SiteProps) {
+export function Site({ locale, ...props }: Readonly<SiteProps>) {
   return (
     <I18nProvider locale={locale}>
       <SiteView key={props.deck.id} {...props} />
@@ -46,7 +46,7 @@ export function Site({ locale, ...props }: SiteProps) {
 function SiteView({
   deck: source,
   presentationHref,
-}: Omit<SiteProps, 'locale'>) {
+}: Readonly<Omit<SiteProps, 'locale'>>) {
   const reduced = useReducedMotion();
   const { locale, t } = useI18n();
   // Links come from the source deck so they stay the same in every language.
@@ -203,7 +203,8 @@ function SiteView({
     [deck, routes, scrollToPage, update],
   );
 
-  const geometry = reduced ? (measured ? layouts : null) : track;
+  const reducedGeometry = measured ? layouts : null;
+  const geometry = reduced ? reducedGeometry : track;
   useLayoutEffect(() => {
     if (!geometry) return;
     if (!started.current) {

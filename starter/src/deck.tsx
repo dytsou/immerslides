@@ -205,6 +205,14 @@ function Languages() {
   );
 }
 
+function stepStatus(
+  index: number,
+  step: number,
+): 'active' | 'complete' | 'idle' {
+  if (index === step) return 'active';
+  return index < step ? 'complete' : 'idle';
+}
+
 function Composition({ step, still }: SlideRenderProps) {
   const current = codeSteps[step];
   return (
@@ -227,24 +235,11 @@ function Composition({ step, still }: SlideRenderProps) {
         <ol className="demo-vertical-flow" aria-label="程式碼對應流程">
           {flowItems.map((item, index) => (
             <li key={item.id}>
-              <FlowNode
-                title={item.title}
-                status={
-                  index === step ? 'active' : index < step ? 'complete' : 'idle'
-                }
-              >
+              <FlowNode title={item.title} status={stepStatus(index, step)}>
                 {item.detail}
               </FlowNode>
               {index < flowItems.length - 1 && (
-                <FlowConnector
-                  status={
-                    index < step
-                      ? 'complete'
-                      : index === step
-                        ? 'active'
-                        : 'idle'
-                  }
-                />
+                <FlowConnector status={stepStatus(index, step)} />
               )}
             </li>
           ))}

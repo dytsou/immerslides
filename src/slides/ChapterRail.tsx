@@ -13,15 +13,20 @@ export function chapterPosition(deck: DeckDefinition, slide: SlideDefinition) {
   );
 }
 
+function railOpacity(index: number, current: number): number {
+  if (index === current) return 1;
+  return Math.abs(index - current) <= 1 ? 0.5 : 0.2;
+}
+
 export function ChapterRail({
   deck,
   slide,
   onJump,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   slide: SlideDefinition;
   onJump?: StageOverlayProps['actions']['jump'];
-}) {
+}>) {
   const { t } = useI18n();
   const chapters = deck.chapters ?? [];
   const current = chapterPosition(deck, slide);
@@ -48,12 +53,7 @@ export function ChapterRail({
                   className="immerslides-rail-label"
                   style={{
                     transform: `scale(${index === current ? 1 : 0.78})`,
-                    opacity:
-                      index === current
-                        ? 1
-                        : Math.abs(index - current) <= 1
-                          ? 0.5
-                          : 0.2,
+                    opacity: railOpacity(index, current),
                   }}
                 >
                   {numbers[index] !== null && (
