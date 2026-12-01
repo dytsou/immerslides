@@ -116,7 +116,8 @@ try {
       path.join(destination, 'pnpm-workspace.yaml'),
       'supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n',
     );
-    const shellDirectory = `'${destination.replaceAll("'", String.raw`'\''`)}'`;
+    const shellQuoteEscape = String.raw`'\''`;
+    const shellDirectory = `'${destination.replaceAll("'", shellQuoteEscape)}'`;
     console.log(
       `Created ${destination}\n\nRun:\n  cd ${shellDirectory}\n  pnpm install\n  pnpm dev\n\nUse $immerslides (Chinese) or $immerslides-en (English) to create or revise the presentation.`,
     );
