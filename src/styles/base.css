@@ -633,17 +633,13 @@
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
-.immerslides-slide.with-rail {
-  padding-left: 288px;
-}
-.immerslides-slide.with-rail .immerslides-footer {
-  left: 288px;
-}
 /* Chapter rail collapsed from the toolbar (chapterRail.toggle). The slide reclaims the space. */
 .immerslides-slide.with-rail {
+  padding-left: 288px;
   transition: padding-left 0.3s ease;
 }
 .immerslides-slide.with-rail .immerslides-footer {
+  left: 288px;
   transition: left 0.3s ease;
 }
 html[data-rail="hidden"] .immerslides-slide.with-rail {
@@ -943,15 +939,13 @@ html[data-rail="hidden"] .immerslides-player .immerslides-guide-overlay {
 }
 .immerslides-slide .immerslides-code-content code {
   display: block;
+  position: relative;
   font:
     23px / 1.6 "SFMono-Regular",
     Consolas,
     "Liberation Mono",
     monospace;
   white-space: pre;
-}
-.immerslides-slide .immerslides-code-content code {
-  position: relative;
 }
 .immerslides-slide .immerslides-code-line {
   display: inline-block;
@@ -1054,6 +1048,11 @@ html[data-rail="hidden"] .immerslides-player .immerslides-guide-overlay {
 }
 .immerslides-slide .immerslides-step-copy {
   animation: immerslides-enter 0.35s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .immerslides-slide .immerslides-step-copy {
+    animation: none;
+  }
 }
 .immerslides-slide .immerslides-flow-walkthrough {
   grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
