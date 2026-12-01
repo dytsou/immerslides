@@ -27,12 +27,21 @@ export type HighlightedCodeProps = {
   still?: boolean;
 };
 
+function withOffsets<T extends { text: string }>(tokens: readonly T[]) {
+  let offset = 0;
+  return tokens.map((token) => {
+    const entry = { offset, token };
+    offset += token.text.length;
+    return entry;
+  });
+}
+
 export function HighlightedCode({
   children,
   language,
   focus,
   still = false,
-}: HighlightedCodeProps) {
+}: Readonly<HighlightedCodeProps>) {
   // Plain text until the language is loaded; the same text and layout either way.
   // Server rendering uses the languages preloaded in that process. For hydration to match,
   // preload the same languages on the client before hydrating.
@@ -70,51 +79,66 @@ export function HighlightedCode({
       behavior: still || reducedMotion ? 'instant' : 'smooth',
     });
   }, [focus, still, reducedMotion, children]);
+  useEffect(() => {
+    const element = pre.current;
+    if (!element) return;
+    const sync = () => {
+      const overflows =
+        element.scrollHeight > element.clientHeight ||
+        element.scrollWidth > element.clientWidth;
+      if (overflows) element.tabIndex = 0;
+      else element.removeAttribute('tabindex');
+    };
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [lines]);
   return (
-    <pre
-      role="region"
-      className="immerslides-code-content"
-      data-language={language}
-      data-still={still || undefined}
-      ref={pre}
-      tabIndex={0}
-      aria-label={t('code.label')}
-    >
-      <code>
-        {focus?.map(([start, end], index) => (
-          <span
-            key={index}
-            className="immerslides-code-focus"
-            aria-hidden
-            style={{
-              transform: `translateY(${(start - 1) * 1.6}em)`,
-              height: `${(end - start + 1) * 1.6}em`,
-            }}
-          />
-        ))}
-        {lines.map((tokens, lineIndex) => {
-          const number = lineIndex + 1;
-          const focused = focus?.some(
-            ([start, end]) => number >= start && number <= end,
-          );
-          return (
-            <Fragment key={number}>
-              <span
-                className="immerslides-code-line"
-                data-line={number}
-                data-focused={focused}
-              >
-                {tokens.map((token, tokenIndex) => (
-                  <span key={tokenIndex} className={token.className}>
-                    {token.text}
-                  </span>
-                ))}
-              </span>
-              {lineIndex < lines.length - 1 ? '\n' : null}
-            </Fragment>
-          );
-        })}
-      </code>
-    </pre>
+    <section aria-label={t('code.label')}>
+      <pre
+        className="immerslides-code-content"
+        data-language={language}
+        data-still={still || undefined}
+        ref={pre}
+      >
+        <code>
+          {focus?.map(([start, end]) => (
+            <span
+              key={`${start}-${end}`}
+              className="immerslides-code-focus"
+              aria-hidden
+              style={{
+                transform: `translateY(${(start - 1) * 1.6}em)`,
+                height: `${(end - start + 1) * 1.6}em`,
+              }}
+            />
+          ))}
+          {lines.map((tokens, lineIndex) => {
+            const number = lineIndex + 1;
+            const focused = focus?.some(
+              ([start, end]) => number >= start && number <= end,
+            );
+            return (
+              <Fragment key={number}>
+                <span
+                  className="immerslides-code-line"
+                  data-line={number}
+                  data-focused={focused}
+                >
+                  {withOffsets(tokens).map(({ offset, token }) => (
+                    <span key={offset} className={token.className}>
+                      {token.text}
+                    </span>
+                  ))}
+                </span>
+                {lineIndex < lines.length - 1 ? '\n' : null}
+              </Fragment>
+            );
+          })}
+        </code>
+      </pre>
+    </section>
   );
 }
