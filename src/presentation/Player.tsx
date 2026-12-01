@@ -28,13 +28,13 @@ export function Player({
   fresh = false,
   homeHref,
   locale,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   fresh?: boolean;
   homeHref?: string;
   /** Interface language. Defaults to the nearest provider, then `zh-Hant`. */
   locale?: Locale;
-}) {
+}>) {
   const Provider = deck.Provider;
   return (
     <I18nProvider locale={locale}>
@@ -51,7 +51,7 @@ export function Player({
   );
 }
 
-function PlayerView({ homeHref }: { homeHref?: string }) {
+function PlayerView({ homeHref }: Readonly<{ homeHref?: string }>) {
   const player = useRef<HTMLDivElement>(null);
   const runtime = usePlayback();
   const { t } = useI18n();
@@ -232,7 +232,7 @@ function PlayerView({ homeHref }: { homeHref?: string }) {
             aria-label={t('feedback.dismiss')}
             onClick={() => setFeedback('')}
           >
-            <span role="status">{feedback}</span>
+            <output>{feedback}</output>
           </button>
         )}
         {menu && (

@@ -245,6 +245,8 @@
     flex-shrink: 0;
     gap: 4px;
     width: fit-content;
+    min-inline-size: 0;
+    margin: 0;
     padding: 4px;
     border: 1px solid #e8e8ed;
     border-radius: 9px;
@@ -264,6 +266,7 @@
     box-shadow: 0 1px 4px #00000012;
   }
   .slide-navigator .navigator-empty {
+    display: block;
     margin: 0;
     padding: 20px 3px;
     color: #6e6e73;

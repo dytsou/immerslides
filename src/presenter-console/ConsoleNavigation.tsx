@@ -13,7 +13,7 @@ export function ConsoleNavigation({
   onPrevious,
   onNext,
   onJump,
-}: {
+}: Readonly<{
   linked: boolean;
   slides: readonly SlideDefinition[];
   slide: SlideDefinition;
@@ -23,13 +23,11 @@ export function ConsoleNavigation({
   onPrevious: () => void;
   onNext: () => void;
   onJump: (slide: SlideDefinition) => void;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <footer className="presenter-navigation">
-      <span role="status">
-        {linked ? t('console.linked') : t('console.notLinked')}
-      </span>
+      <output>{linked ? t('console.linked') : t('console.notLinked')}</output>
       <div className="presenter-navigation-actions">
         <button
           type="button"

@@ -47,7 +47,7 @@ export function SlideNavigator({
   onFilterChange,
   markedSlides,
   onToggleMark,
-}: SlideNavigatorProps) {
+}: Readonly<SlideNavigatorProps>) {
   const selected = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const markedFilter = useRef<HTMLButtonElement>(null);
@@ -140,11 +140,7 @@ export function SlideNavigator({
       aria-label={t('navigator.label')}
     >
       <div className="navigator-toolbar">
-        <div
-          className="navigator-view"
-          role="group"
-          aria-label={t('navigator.view')}
-        >
+        <fieldset className="navigator-view" aria-label={t('navigator.view')}>
           <button
             type="button"
             aria-pressed={view === 'outline'}
@@ -159,11 +155,10 @@ export function SlideNavigator({
           >
             {t('navigator.thumbnails')}
           </button>
-        </div>
+        </fieldset>
         {markedSlides && (
-          <div
+          <fieldset
             className="navigator-view"
-            role="group"
             aria-label={t('navigator.filter')}
           >
             <button
@@ -181,7 +176,7 @@ export function SlideNavigator({
             >
               {t('navigator.marked')}
             </button>
-          </div>
+          </fieldset>
         )}
       </div>
       <ol
@@ -208,9 +203,7 @@ export function SlideNavigator({
         ))}
       </ol>
       {!groups.length && (
-        <p role="status" className="navigator-empty">
-          {t('navigator.empty')}
-        </p>
+        <output className="navigator-empty">{t('navigator.empty')}</output>
       )}
     </nav>
   );

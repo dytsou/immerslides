@@ -141,7 +141,7 @@
   border-top: 1px solid #dddfe3;
   background: white;
 }
-.immerslides-presenter .presenter-navigation > span {
+.immerslides-presenter .presenter-navigation > output {
   color: #6e6e73;
   font-size: 13px;
 }
