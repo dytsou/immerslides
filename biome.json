@@ -44,39 +44,15 @@
       }
     },
     {
-      "includes": ["src/code/HighlightedCode.tsx"],
-      "linter": {
-        "rules": {
-          "suspicious": { "noArrayIndexKey": "off" },
-          "a11y": {
-            "noNoninteractiveTabindex": "off",
-            "useSemanticElements": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["tests/**/*.ts"],
       "linter": {
         "rules": { "correctness": { "noChildrenProp": "off" } }
       }
     },
     {
-      "includes": ["src/presentation/Modal.tsx"],
-      "linter": {
-        "rules": { "a11y": { "useKeyWithClickEvents": "off" } }
-      }
-    },
-    {
       "includes": ["src/presentation/PlayerToolbar.tsx"],
       "linter": {
         "rules": { "a11y": { "noStaticElementInteractions": "off" } }
-      }
-    },
-    {
-      "includes": ["src/presentation/SlideNavigator.tsx"],
-      "linter": {
-        "rules": { "a11y": { "useSemanticElements": "off" } }
       }
     }
   ],
