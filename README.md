@@ -84,13 +84,13 @@ To install from GitHub Packages instead, set the registry for the `@<repository-
 
 Start with these files:
 
-| File              | What to change                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| `src/deck.tsx`    | Your slides, their order, the chapters, and the speaker notes. It holds the demo content now. |
+| File              | What to change                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/deck.tsx`    | Your slides, their order, the chapters, and the speaker notes. It holds the demo content now.                             |
 | `src/config.ts`   | `defaultView` (what `/` shows), `locale` (`zh-Hant` or `en`), and `presenterChannel` (links `/slides/` to `/presenter/`). |
-| `src/site.tsx`    | The reading view. Usually no change is needed.                                                |
-| `src/styles.css`  | Styles for the demo only. Replace them with your own, or delete them.                         |
-| `src/examples.ts` | Sample code and timeline data for the demo. Delete it when your deck no longer uses it.       |
+| `src/site.tsx`    | The reading view. Usually no change is needed.                                                                            |
+| `src/styles.css`  | Styles for the demo only. Replace them with your own, or delete them.                                                     |
+| `src/examples.ts` | Sample code and timeline data for the demo. Delete it when your deck no longer uses it.                                   |
 
 ## Use in your React project
 
@@ -151,7 +151,7 @@ Slide and deck options:
 Pass `cue` to `Player` to show a given slide and step:
 
 ```tsx
-<Player deck={deck} cue={{ slideId: 'pipeline', step: 0 }} />
+<Player deck={deck} cue={{ slideId: 'pipeline', step: 0 }} />;
 ```
 
 A player with a `cue` shows that position and nothing else. It does not move by itself, its keys and buttons do nothing, and it does not read or write the URL or the saved progress, so the viewer's own progress is kept. Give it a new `cue` to move it. Remove the `cue` to return to a player the viewer controls, which resumes from the cue's position.
