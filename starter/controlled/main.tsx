@@ -1,7 +1,7 @@
 import { Player } from 'immerslides/player';
 import { createRoot } from 'react-dom/client';
 import 'immerslides/styles.css';
-import { PresenterFollow } from '../../durable-objects/client';
+import { PresenterFollow } from '../../durable-objects/client/index.js';
 import { deck } from '../src/deck';
 
 const mode = new URLSearchParams(location.search).get('mode') ?? 'controlled';

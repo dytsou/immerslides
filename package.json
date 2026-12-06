@@ -47,48 +47,48 @@
       "import": "./dist/site/index.js"
     },
     "./slide-navigator": {
-      "types": "./dist/presentation/SlideNavigator.d.ts",
-      "import": "./dist/presentation/SlideNavigator.js"
+      "types": "./dist/presentation/SlideNavigator/index.d.ts",
+      "import": "./dist/presentation/SlideNavigator/index.js"
     },
     "./slide-preview": {
-      "types": "./dist/presentation/SlidePreview.d.ts",
-      "import": "./dist/presentation/SlidePreview.js"
+      "types": "./dist/presentation/SlidePreview/index.d.ts",
+      "import": "./dist/presentation/SlidePreview/index.js"
     },
     "./slide-frame": {
-      "types": "./dist/slides/SlideFrame.d.ts",
-      "import": "./dist/slides/SlideFrame.js"
+      "types": "./dist/slides/SlideFrame/index.d.ts",
+      "import": "./dist/slides/SlideFrame/index.js"
     },
     "./chapter-guide": {
       "types": "./dist/slides/ChapterGuide.d.ts",
       "import": "./dist/slides/ChapterGuide.js"
     },
     "./code-block": {
-      "types": "./dist/code/CodeBlock.d.ts",
-      "import": "./dist/code/CodeBlock.js"
+      "types": "./dist/code/CodeBlock/index.d.ts",
+      "import": "./dist/code/CodeBlock/index.js"
     },
     "./code-window": {
-      "types": "./dist/code/CodeWindow.d.ts",
-      "import": "./dist/code/CodeWindow.js"
+      "types": "./dist/code/CodeWindow/index.d.ts",
+      "import": "./dist/code/CodeWindow/index.js"
     },
     "./highlighted-code": {
-      "types": "./dist/code/HighlightedCode.d.ts",
-      "import": "./dist/code/HighlightedCode.js"
+      "types": "./dist/code/HighlightedCode/index.d.ts",
+      "import": "./dist/code/HighlightedCode/index.js"
     },
     "./timeline": {
-      "types": "./dist/flow/Timeline.d.ts",
-      "import": "./dist/flow/Timeline.js"
+      "types": "./dist/flow/Timeline/index.d.ts",
+      "import": "./dist/flow/Timeline/index.js"
     },
     "./flow-node": {
-      "types": "./dist/flow/FlowNode.d.ts",
-      "import": "./dist/flow/FlowNode.js"
+      "types": "./dist/flow/FlowNode/index.d.ts",
+      "import": "./dist/flow/FlowNode/index.js"
     },
     "./flow-connector": {
-      "types": "./dist/flow/FlowConnector.d.ts",
-      "import": "./dist/flow/FlowConnector.js"
+      "types": "./dist/flow/FlowConnector/index.d.ts",
+      "import": "./dist/flow/FlowConnector/index.js"
     },
     "./step-description": {
-      "types": "./dist/walkthrough/StepDescription.d.ts",
-      "import": "./dist/walkthrough/StepDescription.js"
+      "types": "./dist/walkthrough/StepDescription/index.d.ts",
+      "import": "./dist/walkthrough/StepDescription/index.js"
     },
     "./deck": {
       "types": "./dist/presentation/define.d.ts",
@@ -148,7 +148,7 @@
   ],
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
-    "build": "node scripts/build.mjs",
+    "build": "tsdown",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "lint": "biome check . --error-on-warnings",
     "lint:fix": "biome check --write . --error-on-warnings",
@@ -159,11 +159,11 @@
     "prepack": "pnpm build"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@dytsou/pattern": "^2.0.1",
     "@cloudflare/workers-types": "^5.20261203.1",
-    "hono": "^4.13.23"
+    "@dytsou/pattern": "^2.0.2",
+    "hono": "^4.13.23",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@dytsou/pattern": {
@@ -181,9 +181,10 @@
     "lucide-react": "^1.84.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "0.18.5",
     "@biomejs/biome": "^2.6.9",
     "@cloudflare/workers-types": "^5.20261203.1",
-    "@dytsou/pattern": "2.0.1",
+    "@dytsou/pattern": "2.0.2",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -192,8 +193,10 @@
     "archunit": "^2.5.5",
     "avvvatars-react": "0.4.2",
     "hono": "^4.13.23",
+    "publint": "0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tsdown": "0.23.7",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

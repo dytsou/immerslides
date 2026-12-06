@@ -50,7 +50,7 @@
       }
     },
     {
-      "includes": ["src/presentation/PlayerToolbar.tsx"],
+      "includes": ["src/presentation/PlayerToolbar/**"],
       "linter": {
         "rules": { "a11y": { "noStaticElementInteractions": "off" } }
       }

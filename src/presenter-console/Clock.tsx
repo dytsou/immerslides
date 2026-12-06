@@ -1,4 +1,4 @@
-import { useI18n } from '../i18n/context.js';
+import { useI18n } from '../i18n/context/index.js';
 import type { ConsoleTimer } from '../presentation/useTimer.js';
 
 /* Elapsed time with pause and reset. */

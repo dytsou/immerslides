@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useState } from 'react';
+import { observeResize } from '../resize.js';
 import type { Viewport } from './model.js';
 import { snapTarget, type Track } from './track.js';
 
@@ -20,11 +21,7 @@ export function useViewport(
           : { width, height },
       );
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(probe.current!);
-    observer.observe(trackElement.current!);
-    return () => observer.disconnect();
+    return observeResize([probe.current!, trackElement.current!], measure);
   }, [probe, trackElement]);
   return viewport;
 }

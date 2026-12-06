@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { defineDeck } from '../src/presentation/define.js';
-import { Player } from '../src/presentation/Player.js';
+import { Player } from '../src/presentation/Player/index.js';
 import { cueFromHash, getSlideHref } from '../src/presentation/routing.js';
 import { cueState } from '../src/presentation/state.js';
 import type { DeckDefinition } from '../src/presentation/types.js';

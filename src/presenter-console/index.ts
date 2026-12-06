@@ -5,5 +5,5 @@ export { type Cue, type PresenterMessage, stepCue } from './channel.js';
 export {
   PresenterConsole,
   type PresenterConsoleProps,
-} from './PresenterConsole.js';
+} from './PresenterConsole/index.js';
 export { PresenterSync } from './sync.js';
