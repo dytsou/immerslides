@@ -1,24 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { INTEGRATION, numberOfSlide, outlineSlideIds } from './pages';
 
-const slides = [
-  'cover',
-  'overview',
-  'layouts',
-  'timeline',
-  'code',
-  'languages',
-  'composition',
-  'previews',
-  'steps',
-  'navigation',
-  'motion',
-  'extensions',
-  'presenter',
-  'urls',
-  'integration',
-  'closing',
-];
 const section = (page: Page, id: string) =>
   page.locator(`.immersite-page[data-page="${id}"]`);
 const front = (page: Page) => page.locator('.immersite-page[data-front]');
@@ -42,14 +25,15 @@ test('renders every slide of the deck in order without the player', async ({
   page,
 }) => {
   await open(page);
+  const expected = await outlineSlideIds(page);
   expect(
     await page
       .locator('.immersite-page')
       .evaluateAll((pages) =>
         pages.map((page) => (page as HTMLElement).dataset.page),
       ),
-  ).toEqual(slides);
-  for (const id of slides)
+  ).toEqual(expected);
+  for (const id of expected)
     await expect(
       section(page, id).locator(`.immerslides-slide[data-slide="${id}"]`),
     ).toBeAttached();
@@ -182,9 +166,12 @@ test('opens sections directly, survives reloads, and follows hash navigation', a
   await expect(page.locator('.immersite[data-ready]')).toBeAttached();
   await expect(front(page)).toHaveAttribute('data-page', 'code');
   expect(await scrollY(page)).toBe(await pageTop(page, 'code'));
-  await page.evaluate(() => {
-    window.location.hash = '#15';
-  });
+  await page.evaluate(
+    (hash) => {
+      window.location.hash = hash;
+    },
+    `#${await numberOfSlide(page, INTEGRATION)}`,
+  );
   await expect(front(page)).toHaveAttribute('data-page', 'integration');
   await expect.poll(() => fragment(page)).toBe('#把套件與製作流程一起帶走');
   await page.goBack();

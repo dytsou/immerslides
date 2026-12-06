@@ -1,4 +1,10 @@
 import { expect, type Page, test } from '@playwright/test';
+import {
+  INTEGRATION,
+  numberOfSlide,
+  pagesFromGroupStart,
+  totalPages,
+} from './pages';
 
 const current = (page: Page) =>
   page.locator('.page-incoming > .stage-viewport > .immerslides-slide');
@@ -26,7 +32,9 @@ test('shows a chapter hierarchy, preserves every page, and collapses with native
   await expect(
     dialog.getByRole('button', { name: '文字大綱', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.locator('.slide-list [data-target]')).toHaveCount(16);
+  await expect(dialog.locator('.slide-list [data-target]')).toHaveCount(
+    await totalPages(page),
+  );
   await expect(
     dialog
       .getByRole('list', { name: '開始之前', exact: true })
@@ -59,7 +67,7 @@ test('shows a chapter hierarchy, preserves every page, and collapses with native
     dialog
       .getByRole('list', { name: '擴充與重用', exact: true })
       .locator('[data-target]'),
-  ).toHaveCount(5);
+  ).toHaveCount(await pagesFromGroupStart(dialog, '擴充與重用'));
   await expect(basics.locator('[data-target="code"]')).toHaveAttribute(
     'aria-current',
     'page',
@@ -98,7 +106,7 @@ test('previews still thumbnails and selects a page by clicking its image', async
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(
     dialog.locator('.slide-list > li > .immerslides-preview'),
-  ).toHaveCount(16);
+  ).toHaveCount(await totalPages(page));
   const code = dialog.locator('[data-target="code"]');
   await expect(code).toHaveAttribute('aria-current', 'page');
   await expect(code.locator('button, a, input')).toHaveCount(0);
@@ -141,7 +149,7 @@ test('keeps thumbnail navigation within a narrow viewport', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/15');
+  await page.goto(`/#/${await numberOfSlide(page, INTEGRATION)}`);
   const dialog = await openNavigator(page);
   await dialog.getByRole('button', { name: '縮圖預覽', exact: true }).click();
   await expect(dialog.locator('[data-target="integration"]')).toHaveAttribute(
@@ -171,7 +179,7 @@ test('keeps thumbnail navigation within a narrow viewport', async ({
 test('opens at the current page while keeping view controls and the close button visible', async ({
   page,
 }) => {
-  await page.goto('/#/15');
+  await page.goto(`/#/${await numberOfSlide(page, INTEGRATION)}`);
   await expect(current(page)).toHaveAttribute('data-slide', 'integration');
   const url = page.url();
   let dialog = await openNavigator(page);
@@ -226,7 +234,7 @@ test('remembers each view choice after closing, reopening, and reloading', async
     ).toHaveAttribute('aria-pressed', 'true');
     await expect(
       dialog.locator('.slide-list > li > .immerslides-preview'),
-    ).toHaveCount(name === '縮圖預覽' ? 16 : 0);
+    ).toHaveCount(name === '縮圖預覽' ? await totalPages(page) : 0);
     await page.keyboard.press('Escape');
   }
   await expect(
@@ -257,7 +265,7 @@ test('keeps the view after reopening even when local storage is unavailable', as
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(
     dialog.locator('.slide-list > li > .immerslides-preview'),
-  ).toHaveCount(16);
+  ).toHaveCount(await totalPages(page));
   await page.keyboard.press('Escape');
   await expect(
     current(page).locator('.immerslides-code-walkthrough'),

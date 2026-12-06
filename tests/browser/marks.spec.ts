@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { INTEGRATION, numberOfSlide, totalPages } from './pages';
 
 const current = (page: Page) =>
   page.locator('.page-incoming > .stage-viewport > .immerslides-slide');
@@ -55,7 +56,9 @@ test('opens the shared navigator with an empty marked filter and isolates playba
   expect(page.context().pages()).toHaveLength(1);
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await panel.getByRole('button', { name: '全部', exact: true }).click();
-  await expect(panel.locator('.slide-list [data-target]')).toHaveCount(16);
+  await expect(panel.locator('.slide-list [data-target]')).toHaveCount(
+    await totalPages(page),
+  );
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(marks(page)).toBeFocused();
@@ -103,7 +106,7 @@ test('filters both views in original page order, jumps, removes marks, and clear
   ]);
   await page.screenshot({ path: 'artifacts/marked-pages-desktop.png' });
   await panel.getByRole('button', { name: '全部', exact: true }).click();
-  await expect(entries).toHaveCount(16);
+  await expect(entries).toHaveCount(await totalPages(page));
   await panel.getByRole('button', { name: '已標記', exact: true }).click();
   await expect(entries).toHaveCount(2);
   await entries
@@ -141,7 +144,8 @@ test('resets filtered scrolling when the current page is unmarked and centers it
     'data-ready',
     'true',
   );
-  for (const number of [9, 10, 11, 12, 13, 14, 15, 16]) {
+  const last = await totalPages(page);
+  for (let number = 9; number <= last; number += 1) {
     await goToPage(page, number);
     await star(page).click();
   }
@@ -157,7 +161,9 @@ test('resets filtered scrolling when the current page is unmarked and centers it
     )
     .toBeGreaterThan(0);
   await panel.getByRole('button', { name: '已標記', exact: true }).click();
-  await expect(panel.locator('.slide-list [data-target]')).toHaveCount(8);
+  await expect(panel.locator('.slide-list [data-target]')).toHaveCount(
+    last - 8,
+  );
   await expect(
     panel.locator('.slide-list [data-target][aria-current="page"]'),
   ).toHaveCount(0);
@@ -192,7 +198,7 @@ test('resets filtered scrolling when the current page is unmarked and centers it
 test('marks from the corner star in both all-page views without moving or closing the navigator', async ({
   page,
 }) => {
-  await page.goto('/#/15');
+  await page.goto(`/#/${await numberOfSlide(page, INTEGRATION)}`);
   await expect(page.locator('.presentation-player')).toHaveAttribute(
     'data-ready',
     'true',
@@ -237,7 +243,9 @@ test('marks from the corner star in both all-page views without moving or closin
         .locator('.navigator-groups')
         .evaluate((element) => element.scrollTop),
     ).toBeCloseTo(scroll, 1);
-    await expect(panel.locator('.slide-list [data-target]')).toHaveCount(16);
+    await expect(panel.locator('.slide-list [data-target]')).toHaveCount(
+      await totalPages(page),
+    );
     await expect(page).toHaveURL(url);
   }
   expect(await page.evaluate(() => history.length)).toBe(historyLength);

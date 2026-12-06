@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { INTEGRATION, numberOfSlide, totalPages } from './pages';
 
 const current = (page: Page) =>
   page.locator('.page-incoming > .stage-viewport > .immerslides-slide');
@@ -17,9 +18,12 @@ test('opens numeric page URLs and phases and canonicalizes them to stable slugs'
   await expect(
     page.getByRole('spinbutton', { name: '投影片頁數' }),
   ).toHaveValue('05');
-  await page.evaluate(() => {
-    location.hash = '#/15';
-  });
+  await page.evaluate(
+    (hash) => {
+      location.hash = hash;
+    },
+    `#/${await numberOfSlide(page, INTEGRATION)}`,
+  );
   await expect(current(page)).toHaveAttribute('data-slide', 'integration');
   await fragment(page, '#/把套件與製作流程一起帶走');
   await page.goBack();
@@ -46,7 +50,12 @@ test('edits the current page number, validates on Enter, and cancels drafts on b
   await input.fill('15');
   await current(page).click({ position: { x: 10, y: 10 } });
   await expect(input).toHaveValue('05');
-  for (const invalid of ['', '0', '17', '1.5']) {
+  for (const invalid of [
+    '',
+    '0',
+    String((await totalPages(page)) + 1),
+    '1.5',
+  ]) {
     await input.fill(invalid);
     await input.press('Enter');
     await expect(current(page)).toHaveAttribute('data-slide', 'code');
@@ -66,10 +75,12 @@ test('edits the current page number, validates on Enter, and cancels drafts on b
   await expect(current(page)).toHaveAttribute('data-slide', 'code');
   await expect(phase(page)).toHaveAttribute('data-step', '1');
   await input.press('Escape');
-  await input.fill('15');
+  await input.fill(String(await numberOfSlide(page, INTEGRATION)));
   await input.press('Enter');
   await expect(current(page)).toHaveAttribute('data-slide', 'integration');
-  await expect(input).toHaveValue('15');
+  await expect(input).toHaveValue(
+    String(await numberOfSlide(page, INTEGRATION)),
+  );
   await expect(input).not.toBeFocused();
   await fragment(page, '#/把套件與製作流程一起帶走');
 });
@@ -85,9 +96,11 @@ test('types digits into the page input from the canvas while preserving editable
     'true',
   );
   const input = page.getByRole('spinbutton', { name: '投影片頁數' });
-  await page.keyboard.type('15');
+  await page.keyboard.type(String(await numberOfSlide(page, INTEGRATION)));
   await expect(input).toBeFocused();
-  await expect(input).toHaveValue('15');
+  await expect(input).toHaveValue(
+    String(await numberOfSlide(page, INTEGRATION)),
+  );
   await expect(phase(page)).toHaveAttribute('data-step', '1');
   await page.keyboard.press('Enter');
   await expect(current(page)).toHaveAttribute('data-slide', 'integration');
