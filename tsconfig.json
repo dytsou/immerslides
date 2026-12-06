@@ -34,6 +34,8 @@
     "starter/src",
     "tests",
     "flagship",
+    "kit",
+    "phone",
     "durable-objects",
     "admin",
     "vite.config.ts",

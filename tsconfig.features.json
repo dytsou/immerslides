@@ -6,6 +6,6 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["flagship", "durable-objects", "admin"],
+  "include": ["flagship", "durable-objects", "admin", "kit", "phone"],
   "exclude": ["**/room.ts", "**/*.test.ts"]
 }
