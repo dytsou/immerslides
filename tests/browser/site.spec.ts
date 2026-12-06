@@ -16,6 +16,35 @@ const pageTop = (page: Page, id: string) =>
 const scrollTo = (page: Page, top: number) =>
   page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top);
 
+type Scrolls = Window & { scrolledAt?: number };
+
+/* One wheel step, then the wait until its smooth scroll and any snap have come to rest: the page has
+   scrolled since the step, and has then stayed still for a while. */
+async function wheel(page: Page, deltaY: number) {
+  await page.evaluate(() => {
+    const scrolls = window as Scrolls;
+    if (scrolls.scrolledAt !== undefined) return;
+    scrolls.scrolledAt = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        scrolls.scrolledAt = performance.now();
+      },
+      { passive: true },
+    );
+  });
+  const sent = await page.evaluate(() => performance.now());
+  await page.mouse.wheel(0, deltaY);
+  await page.waitForFunction(
+    (sent) => {
+      const at = (window as Scrolls).scrolledAt ?? 0;
+      return at > sent && performance.now() - at > 600;
+    },
+    sent,
+    { timeout: 10_000 },
+  );
+}
+
 async function open(page: Page, path = '/site/') {
   await page.goto(path);
   await expect(page.locator('.immersite[data-ready]')).toBeAttached();
@@ -118,24 +147,21 @@ test('snaps a stopped transition to the nearer complete page and keeps later scr
   expect(languages).toBe(end + 1000);
   await scrollTo(page, end);
   await page.mouse.move(500, 500);
-  await page.mouse.wheel(0, 350);
-  await expect.poll(() => scrollY(page)).toBe(end);
-  await page.mouse.wheel(0, 700);
-  await expect.poll(() => scrollY(page)).toBe(languages);
+  await wheel(page, 350);
+  expect(await scrollY(page)).toBe(end);
+  await wheel(page, 700);
+  expect(await scrollY(page)).toBe(languages);
   await expect(front(page)).toHaveAttribute('data-page', 'languages');
   await expect.poll(() => fragment(page)).toBe('#熟悉的語言-保留語法色彩');
   await scrollTo(page, end);
-  await page.mouse.wheel(0, 700);
-  await expect.poll(() => scrollY(page)).toBeGreaterThan(end + 700);
-  await page.mouse.wheel(0, 1700);
+  await wheel(page, 700);
+  expect(await scrollY(page)).toBe(languages);
+  await wheel(page, 1700);
   await expect(front(page)).toHaveAttribute('data-page', 'composition');
   const composition = await pageTop(page, 'composition');
-  await expect
-    .poll(async () => {
-      const y = await scrollY(page);
-      return y >= composition && y <= composition + 600;
-    })
-    .toBe(true);
+  const y = await scrollY(page);
+  expect(y).toBeGreaterThanOrEqual(composition);
+  expect(y).toBeLessThanOrEqual(composition + 600);
 });
 
 test('jumps from the chapter rail and returns with browser history', async ({
