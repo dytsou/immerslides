@@ -1,11 +1,11 @@
 import type { DeckDefinition, SlideId } from 'immerslides';
 import { useEffect, useRef, useState } from 'react';
-import { type ChapterFlags, chapterOfSlides } from '../flagship/chapters.js';
+import {
+  type ChapterFlags,
+  chapterOfSlides,
+  isShown,
+} from '../flagship/chapters.js';
 import { openChapterChannel } from '../flagship/client.js';
-
-/* ───────── Chapter switches (console panel) ─────────
-   One switch per chapter, and the follow switch for owners. Each change goes to the console's API
-   and is announced to every audience tab of this browser at once. */
 
 export type ChapterSwitchesProps = {
   deck: DeckDefinition;
@@ -167,7 +167,7 @@ export function ChapterSwitches({
             <h2>Chapters</h2>
             <span role="status">
               {ready
-                ? `${chapterIds.filter((id) => flags?.[id] !== false).length} / ${chapterIds.length} shown`
+                ? `${chapterIds.filter((id) => isShown(flags ?? {}, id)).length} / ${chapterIds.length} shown`
                 : 'Loading…'}
             </span>
             <div>
@@ -208,7 +208,7 @@ export function ChapterSwitches({
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={value !== false}
+                    aria-checked={isShown(flags ?? {}, chapter.id)}
                     disabled={!ready || busy.has(chapter.id)}
                     onClick={() =>
                       void setChapters([chapter.id], value === false)

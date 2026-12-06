@@ -20,14 +20,6 @@ import {
   setChapterFlag,
 } from '../flagship/server.js';
 
-/* ───────── Presenter console (server) ─────────
-   The console's Worker side: login, owner bootstrap, token management and the grant check come
-   from @dytsou/pattern (patternAdmin). Behind the grant check, this app answers the console's own
-   API (the chapter switches, the follow switch, the cue, the room snapshot) and hands everything
-   else to the static assets.
-
-   Presenter tokens may open the console and use its API. The follow switch is owner-only. */
-
 export type PresenterAdminEnv = FlagshipEnv &
   RoomEnv & {
     /** The Worker's static assets: the console's page and the audience's files. */
@@ -57,6 +49,9 @@ const noStore = { 'Cache-Control': 'no-store' };
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: noStore });
 
+/** Owner tokens are the grant roots of @dytsou/pattern (kind "delegation"). Presenter tokens are access tokens. */
+const isOwner = (claims: TokenClaims) => claims.kind === 'delegation';
+
 /** The Hono app for the console. Mount it at the root of the Worker. */
 export function presenterAdmin(options: PresenterAdminOptions): Hono<AdminApp> {
   const base = options.basePath.replace(/\/+$/, '');
@@ -83,7 +78,6 @@ export function presenterAdmin(options: PresenterAdminOptions): Hono<AdminApp> {
       },
       secret: (c) => c.env.PATTERN_SECRET,
       store: (c) => new KvTokenStore(c.env.TOKENS, { requireRecord: true }),
-      /* Requests reach here only after the token passed the grant check. */
       fallback: async (c, claims) =>
         (await consoleApi(c, claims, settings)) ??
         c.env.ASSETS.fetch(c.req.raw),
@@ -128,8 +122,7 @@ async function consoleApi(
   const shown = input.shown;
 
   if (id === 'follow') {
-    /* Owner tokens are the grant roots (delegation); presenter tokens are access tokens. */
-    if (claims.kind !== 'delegation') return json({ error: 'owner-only' }, 403);
+    if (!isOwner(claims)) return json({ error: 'owner-only' }, 403);
     await setFollow(c.env, shown, room);
     return json({ id, shown });
   }

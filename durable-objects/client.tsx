@@ -4,6 +4,7 @@ import {
   type Locale,
   Player,
   type PlayerControlsProps,
+  type SlideId,
 } from 'immerslides';
 import {
   createContext,
@@ -14,10 +15,6 @@ import {
   useState,
 } from 'react';
 import type { RoomCue, RoomState } from './state.js';
-
-/* ───────── Presenter room on the audience page ─────────
-   usePresenterRoom keeps one WebSocket to the room (roomRequest in server.ts) and returns its state.
-   PresenterFollow shows the audience the console's slide, locked, while the follow switch is on. */
 
 const PING_MS = 30000;
 
@@ -49,9 +46,7 @@ export function usePresenterRoom(url: string): RoomState | null {
         if (event.data === 'pong') return;
         try {
           setState(JSON.parse(String(event.data)) as RoomState);
-        } catch {
-          /* not a state message: ignore it */
-        }
+        } catch {}
       };
       socket.onclose = () => {
         window.clearInterval(ping);
@@ -116,23 +111,28 @@ function FollowingPlayer({
   );
 }
 
-/* The following player's controls: they move the player back to the console's slide whenever it
-   moves on its own, and they swallow keys (except Escape and F, for fullscreen). */
-function LockedControls({ deck, state }: PlayerControlsProps) {
-  const cue = useContext(CueContext);
+/* Puts the player back on the console's slide when the player has moved off it. The write is
+   deferred: the player writes its own position to the URL in the same commit (immerslides' Player). */
+function useHoldAt(
+  deck: DeckDefinition,
+  cue: RoomCue,
+  player: { slideId: SlideId; step: number },
+) {
   useEffect(() => {
-    if (
-      !deck.slides.some((slide) => String(slide.id) === String(cue.slideId))
-    ) {
+    if (!deck.slides.some((slide) => String(slide.id) === String(cue.slideId)))
       return;
-    }
     const href = getSlideHref(deck, cue.slideId, cue.step);
-    /* After this commit: the player writes its own position to the URL in the same commit. */
+    if (getSlideHref(deck, player.slideId, player.step) === href) return;
     const timer = window.setTimeout(() => {
       if (location.hash !== href) location.hash = href;
     });
     return () => window.clearTimeout(timer);
-  }, [cue, deck, state.slideId, state.step]);
+  }, [cue, deck, player.slideId, player.step]);
+}
+
+function LockedControls({ deck, state }: PlayerControlsProps) {
+  const cue = useContext(CueContext);
+  useHoldAt(deck, cue, state);
   useEffect(() => {
     document.documentElement.dataset.follow = '';
     const swallow = (event: KeyboardEvent) => {

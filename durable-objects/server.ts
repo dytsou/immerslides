@@ -1,12 +1,5 @@
 import { parseCue, type RoomChange, type RoomState } from './state.js';
 
-/* ───────── Presenter room (server) ─────────
-   Framework-free helpers over the Durable Object binding. The app routes requests to them: the
-   audience's WebSocket and snapshot, and the console's cue and follow switch.
-
-   The namespace is typed by shape, not by Cloudflare's types, so this file needs no Workers types.
-   Only room.ts (the Durable Object class itself) imports them. */
-
 export type RoomStub = {
   fetch(request: Request): Promise<Response>;
   update(change: RoomChange): Promise<void>;

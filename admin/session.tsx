@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/* ───────── Presenter session on the audience page ─────────
-   The login cookie is scoped to the console, so the audience page cannot read it. The console's
-   session endpoint answers instead: a same-origin request still sends the cookie there. */
-
 export type PresenterSession = { authenticated: boolean; name?: string };
 
 /** Whether this browser holds a valid presenter session. Rechecked when the tab regains focus. */

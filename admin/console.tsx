@@ -3,11 +3,6 @@ import { type Cue, PresenterConsole } from 'immerslides/presenter';
 import { type ReactNode, useCallback, useState } from 'react';
 import { ChapterSwitches } from './chapters.js';
 
-/* ───────── Presenter console (page) ─────────
-   The library's presenter console, with two panels added: the chapter switches (flagship) and the
-   room's cue. Every cue change is published to the room, so the audience's follow mode can show
-   the presenter's slide. The page itself is served by the Worker's assets (see server.ts). */
-
 export type PresenterAdminConsoleProps = {
   deck: DeckDefinition;
   /** The console's API, e.g. `/talk/admin`. */

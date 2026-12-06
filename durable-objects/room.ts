@@ -6,11 +6,6 @@ import {
   type RoomState,
 } from './state.js';
 
-/* The presenter room: one Durable Object holds the console's slide and the follow switch, and
-   pushes both to every audience page over WebSocket. Sockets hibernate, so idle audiences cost
-   nothing. Address it through `roomStub` in server.ts; export it from the Worker entry, because
-   Cloudflare loads Durable Object classes from there. */
-
 const noStore = { 'Cache-Control': 'no-store' };
 
 export class PresenterRoom extends DurableObject {
@@ -50,15 +45,11 @@ export class PresenterRoom extends DurableObject {
     for (const socket of this.ctx.getWebSockets()) {
       try {
         socket.send(message);
-      } catch {
-        /* closed in the meantime */
-      }
+      } catch {}
     }
   }
 
-  async webSocketMessage() {
-    /* Audiences only listen. */
-  }
+  async webSocketMessage() {}
 
   async webSocketClose(socket: WebSocket, code: number) {
     socket.close(code, 'closed');
