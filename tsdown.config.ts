@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'tsdown';
 
 /* Style parts in cascade order. styles.css is their concatenation; each part is also published on its
@@ -45,6 +45,8 @@ export default defineConfig([
         const texts = await Promise.all(
           styleParts.map((part) => readFile(`src/styles/${part}`, 'utf8')),
         );
+        /* A clean checkout has no dist folder yet, so create it before writing the combined stylesheet. */
+        await mkdir('dist', { recursive: true });
         await writeFile('dist/styles.css', texts.join(''));
       },
     },
