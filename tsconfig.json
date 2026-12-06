@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -11,30 +15,68 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "paths": {
-      "immerslides": ["./src/index.ts"],
-      "immerslides/player": ["./src/player/index.ts"],
-      "immerslides/presenter": ["./src/presenter-console/index.ts"],
-      "immerslides/site": ["./src/site/index.ts"],
-      "immerslides/slide-navigator": ["./src/presentation/SlideNavigator.tsx"],
-      "immerslides/slide-preview": ["./src/presentation/SlidePreview.tsx"],
-      "immerslides/slide-frame": ["./src/slides/SlideFrame.tsx"],
-      "immerslides/chapter-guide": ["./src/slides/ChapterGuide.tsx"],
-      "immerslides/code-block": ["./src/code/CodeBlock.tsx"],
-      "immerslides/code-window": ["./src/code/CodeWindow.tsx"],
-      "immerslides/highlighted-code": ["./src/code/HighlightedCode.tsx"],
-      "immerslides/timeline": ["./src/flow/Timeline.tsx"],
-      "immerslides/flow-node": ["./src/flow/FlowNode.tsx"],
-      "immerslides/flow-connector": ["./src/flow/FlowConnector.tsx"],
-      "immerslides/step-description": ["./src/walkthrough/StepDescription.tsx"],
-      "immerslides/deck": ["./src/presentation/types.ts"]
+      "immerslides": [
+        "./src/index.ts"
+      ],
+      "immerslides/player": [
+        "./src/player/index.ts"
+      ],
+      "immerslides/presenter": [
+        "./src/presenter-console/index.ts"
+      ],
+      "immerslides/site": [
+        "./src/site/index.ts"
+      ],
+      "immerslides/slide-navigator": [
+        "./src/presentation/SlideNavigator.tsx"
+      ],
+      "immerslides/slide-preview": [
+        "./src/presentation/SlidePreview.tsx"
+      ],
+      "immerslides/slide-frame": [
+        "./src/slides/SlideFrame.tsx"
+      ],
+      "immerslides/chapter-guide": [
+        "./src/slides/ChapterGuide.tsx"
+      ],
+      "immerslides/code-block": [
+        "./src/code/CodeBlock.tsx"
+      ],
+      "immerslides/code-window": [
+        "./src/code/CodeWindow.tsx"
+      ],
+      "immerslides/highlighted-code": [
+        "./src/code/HighlightedCode.tsx"
+      ],
+      "immerslides/timeline": [
+        "./src/flow/Timeline.tsx"
+      ],
+      "immerslides/flow-node": [
+        "./src/flow/FlowNode.tsx"
+      ],
+      "immerslides/flow-connector": [
+        "./src/flow/FlowConnector.tsx"
+      ],
+      "immerslides/step-description": [
+        "./src/walkthrough/StepDescription.tsx"
+      ],
+      "immerslides/deck": [
+        "./src/presentation/types.ts"
+      ]
     }
   },
   "include": [
     "src",
     "starter/src",
     "tests",
+    "flagship",
+    "durable-objects",
+    "admin",
     "vite.config.ts",
     "playwright.config.ts",
     "vitest.config.ts"
+  ],
+  "exclude": [
+    "**/room.ts"
   ]
 }
