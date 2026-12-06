@@ -7,11 +7,11 @@ export function FrameFooter({
   footer,
   deck,
   index,
-}: {
+}: Readonly<{
   footer: ReactNode | undefined;
   deck: DeckDefinition;
   index: number;
-}) {
+}>) {
   return (
     <footer className="immerslides-footer">
       <span>{footer === undefined ? deck.title : footer}</span>

@@ -3,15 +3,17 @@ import { CodeContent } from './CodeContent.js';
 import type { CodeBlockProps, CodeStep } from './types.js';
 
 /* The code as a walkthrough: the step's lines are focused, and its explanation sits below. */
-export function CodeWalkthrough(props: {
-  filename: CodeBlockProps['filename'];
-  language: CodeBlockProps['language'];
-  children: string;
-  focus: CodeStep;
-  step: number;
-  count: number;
-  still: boolean;
-}) {
+export function CodeWalkthrough(
+  props: Readonly<{
+    filename: CodeBlockProps['filename'];
+    language: CodeBlockProps['language'];
+    children: string;
+    focus: CodeStep;
+    step: number;
+    count: number;
+    still: boolean;
+  }>,
+) {
   const { filename, language, children, focus, step, count, still } = props;
   return (
     <div

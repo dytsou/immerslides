@@ -1,7 +1,7 @@
 import { ChapterItem } from './ChapterItem.js';
 import type { ItemsProps } from './types.js';
 
-export function ChapterItems(props: ItemsProps) {
+export function ChapterItems(props: Readonly<ItemsProps>) {
   const { deck, flags, ready, busy, onSet } = props;
   return (
     <ol>

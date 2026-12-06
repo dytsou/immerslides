@@ -5,7 +5,9 @@ import { useI18n } from '../../i18n/context/index.js';
 import { IconButton } from '../IconButton/index.js';
 import type { PlaybackRuntime } from '../types.js';
 
-export function StepForward({ runtime }: { runtime: PlaybackRuntime }) {
+export function StepForward({
+  runtime,
+}: Readonly<{ runtime: PlaybackRuntime }>) {
   const { deck, state, slide, index, actions } = runtime;
   const { t } = useI18n();
   return (

@@ -3,7 +3,7 @@ import { EntryButton } from './EntryButton.js';
 import { MarkButton } from './MarkButton.js';
 import type { EntryProps } from './types.js';
 
-export function SlideEntry(props: EntryProps) {
+export function SlideEntry(props: Readonly<EntryProps>) {
   const { slide, index, context } = props;
   const { deck, selectedId, view, markedSlides, onToggleMark } = context;
   return (

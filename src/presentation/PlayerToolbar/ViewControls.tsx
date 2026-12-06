@@ -7,7 +7,7 @@ import { RailButton } from './RailButton.js';
 import type { PlayerToolbarProps } from './types.js';
 
 /* Fullscreen, the chapter rail, and the presenter window. */
-export function ViewControls(props: PlayerToolbarProps) {
+export function ViewControls(props: Readonly<PlayerToolbarProps>) {
   const { t } = useI18n();
   return (
     <>

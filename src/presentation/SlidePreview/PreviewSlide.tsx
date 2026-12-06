@@ -8,11 +8,11 @@ export function PreviewSlide({
   deck,
   slide,
   step,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   slide: SlideDefinition;
   step: number;
-}) {
+}>) {
   const { locale } = useI18n();
   return (
     <SiteContext.Provider value={null}>

@@ -4,7 +4,7 @@ import { MenuIcon } from './MenuIcon.js';
 import { NoteIcon } from './NoteIcon.js';
 import { SearchIcon } from './SearchIcon.js';
 
-export function LineHead({ title }: { title: string }) {
+export function LineHead({ title }: Readonly<{ title: string }>) {
   return (
     <div className="line-head">
       <BackIcon />

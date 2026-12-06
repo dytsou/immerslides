@@ -10,11 +10,11 @@ export function OutgoingPage({
   deck,
   size,
   point,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   size: Size | null;
   point: Point;
-}) {
+}>) {
   return (
     <div className="page-outgoing" aria-hidden inert>
       <div

@@ -52,9 +52,16 @@ const json = (body: unknown, status = 200) =>
 /** Owner tokens are the grant roots of @dytsou/pattern (kind "delegation"). Presenter tokens are access tokens. */
 const isOwner = (claims: TokenClaims) => claims.kind === 'delegation';
 
+/** The path without its trailing slashes. A loop, not a regex, so a long run of slashes stays linear. */
+function trimTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path[end - 1] === '/') end--;
+  return path.slice(0, end);
+}
+
 /** The Hono app for the console. Mount it at the root of the Worker. */
 export function presenterAdmin(options: PresenterAdminOptions): Hono<AdminApp> {
-  const base = options.basePath.replace(/\/+$/, '');
+  const base = trimTrailingSlashes(options.basePath);
   const settings = {
     base,
     flags: options.flags,

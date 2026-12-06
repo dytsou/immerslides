@@ -8,11 +8,11 @@ export function HelpDialog({
   deck,
   actions,
   dialogs,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   actions: PresentationActions;
   dialogs: Dialogs;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <Modal title={t('help.title')} onClose={dialogs.closeHelp}>

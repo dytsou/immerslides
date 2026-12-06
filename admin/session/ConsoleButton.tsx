@@ -1,7 +1,7 @@
 import { consoleLabel } from './consoleLabel.js';
 
 /* The button that opens the presenter console in its own window. */
-export function ConsoleButton(props: { api: string; name?: string }) {
+export function ConsoleButton(props: Readonly<{ api: string; name?: string }>) {
   const { api, name } = props;
   return (
     <button

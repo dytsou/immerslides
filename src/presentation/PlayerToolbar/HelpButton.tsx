@@ -3,7 +3,10 @@ import { HelpCircle } from 'lucide-react';
 import { useI18n } from '../../i18n/context/index.js';
 import type { PlayerToolbarProps } from './types.js';
 
-export function HelpButton({ helpButton, onOpenHelp }: PlayerToolbarProps) {
+export function HelpButton({
+  helpButton,
+  onOpenHelp,
+}: Readonly<PlayerToolbarProps>) {
   const { t } = useI18n();
   return (
     <button

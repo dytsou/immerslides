@@ -4,7 +4,7 @@ import { PlayerFeedback } from './PlayerFeedback.js';
 import { PlayerToolbarSlot } from './PlayerToolbarSlot.js';
 import type { SurfaceProps } from './usePlayerShell.js';
 
-export function PlayerSurface(props: SurfaceProps) {
+export function PlayerSurface(props: Readonly<SurfaceProps>) {
   const { runtime, homeHref, shell } = props;
   return (
     <div

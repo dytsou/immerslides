@@ -7,10 +7,10 @@ import type { Lines } from './types.js';
 export function CodeLines({
   lines,
   focus,
-}: {
+}: Readonly<{
   lines: Lines;
   focus: readonly CodeLineRange[] | undefined;
-}) {
+}>) {
   return (
     <>
       <FocusBands focus={focus} />

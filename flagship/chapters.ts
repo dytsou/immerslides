@@ -57,7 +57,7 @@ export function visibleDeck(
   const slides: SlideDefinition[] = deck.slides
     .filter((slide) => shown(slide.id))
     .map((slide) => ({ ...slide, slug: slugOf(deck, slide.id) }));
-  const last = deck.slides[deck.slides.length - 1];
+  const last = deck.slides.at(-1);
   if (options.comingSoon && last && !shown(last.id)) {
     slides.push(options.comingSoon);
   }

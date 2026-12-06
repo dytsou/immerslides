@@ -45,9 +45,7 @@ export async function outlineSlideIds(page: Page): Promise<string[]> {
     await dialog.getByRole('button', { name: '文字大綱', exact: true }).click();
     return await dialog
       .locator('.slide-list [data-target]')
-      .evaluateAll((items) =>
-        items.map((item) => item.getAttribute('data-target') ?? ''),
-      );
+      .evaluateAll((items) => items.map((item) => item.dataset.target ?? ''));
   } finally {
     await probe.close();
   }
@@ -66,8 +64,6 @@ export async function pagesFromGroupStart(
   const firstId = await first.getAttribute('data-target');
   const ids = await dialog
     .locator('.slide-list [data-target]')
-    .evaluateAll((items) =>
-      items.map((item) => item.getAttribute('data-target') ?? ''),
-    );
+    .evaluateAll((items) => items.map((item) => item.dataset.target ?? ''));
   return ids.length - ids.indexOf(firstId ?? '');
 }

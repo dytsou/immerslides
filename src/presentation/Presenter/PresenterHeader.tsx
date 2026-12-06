@@ -7,10 +7,10 @@ import { PresenterClock } from './PresenterClock.js';
 export function PresenterHeader({
   deck,
   popup,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   popup: Window;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <header className="presenter-header">

@@ -104,8 +104,8 @@ test('keeps the chapter rail mounted and smoothly retargets chapter movement', a
   await jump(page, 'previews');
   const track = page.locator('.immerslides-guide-overlay .immerslides-rail ol');
   const identity = await track.evaluate((element) => {
-    element.setAttribute('data-persistent-check', 'same');
-    return element.getAttribute('data-persistent-check');
+    element.dataset.persistentCheck = 'same';
+    return element.dataset.persistentCheck;
   });
   const start = await track.evaluate(
     (element) => getComputedStyle(element).transform,
@@ -226,7 +226,7 @@ test('keeps every feature page above the footer', async ({ page }) => {
   const ids = await page
     .locator('.slide-list [data-target]')
     .evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute('data-target')!),
+      elements.map((element) => element.dataset.target!),
     );
   await page.keyboard.press('Escape');
   expect(ids.length).toBeGreaterThan(0);

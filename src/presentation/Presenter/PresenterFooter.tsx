@@ -9,13 +9,13 @@ export function PresenterFooter({
   state,
   finished,
   actions,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   index: number;
   state: PlaybackState;
   finished: boolean;
   actions: PresentationActions;
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <footer className="presenter-navigation">

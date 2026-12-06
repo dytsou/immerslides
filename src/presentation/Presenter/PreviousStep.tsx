@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../../i18n/context/index.js';
 import type { StepProps } from './types.js';
 
-export function PreviousStep({ index, state, actions }: StepProps) {
+export function PreviousStep({ index, state, actions }: Readonly<StepProps>) {
   const { t } = useI18n();
   return (
     <button

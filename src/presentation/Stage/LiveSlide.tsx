@@ -3,7 +3,7 @@ import { useReducedMotion } from '../useReducedMotion.js';
 import type { LiveSlideProps } from './types.js';
 import { useLiveSlide } from './useLiveSlide.js';
 
-export function LiveSlide(props: LiveSlideProps) {
+export function LiveSlide(props: Readonly<LiveSlideProps>) {
   const { deck, point, frozen, active, actions } = props;
   const reducedMotion = useReducedMotion();
   const { locale } = useI18n();

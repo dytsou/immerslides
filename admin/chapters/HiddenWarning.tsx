@@ -1,4 +1,4 @@
-export function HiddenWarning({ onShow }: { onShow: () => void }) {
+export function HiddenWarning({ onShow }: Readonly<{ onShow: () => void }>) {
   return (
     <div role="alert">
       <span>The audience cannot see this slide: its chapter is hidden.</span>

@@ -6,17 +6,17 @@ import { useRollView } from './useRollView.js';
 export function Flow({
   vertical = false,
   children,
-}: {
+}: Readonly<{
   vertical?: boolean;
   children: ReactNode;
-}) {
+}>) {
   return (
     <div className={join('kit-flow', vertical && 'is-vertical')}>
       {children}
     </div>
   );
 }
-export function Arrow({ children = '→' }: { children?: ReactNode }) {
+export function Arrow({ children = '→' }: Readonly<{ children?: ReactNode }>) {
   return (
     <span className={'kit-arrow'} data-role="arrow" aria-hidden="true">
       {children}
@@ -28,12 +28,12 @@ export function Node({
   sub,
   tone = 'plain',
   className,
-}: {
+}: Readonly<{
   title: ReactNode;
   sub?: ReactNode;
   tone?: Tone;
   className?: string;
-}) {
+}>) {
   return (
     <div
       className={join(
@@ -52,12 +52,12 @@ export function Card({
   tone = 'plain',
   className,
   children,
-}: {
+}: Readonly<{
   title?: ReactNode;
   tone?: Tone;
   className?: string;
   children: ReactNode;
-}) {
+}>) {
   return (
     <div
       className={join(
@@ -71,15 +71,18 @@ export function Card({
     </div>
   );
 }
-export function Tag({ children }: { children: ReactNode }) {
+export function Tag({ children }: Readonly<{ children: ReactNode }>) {
   return <span className={'kit-tag'}>{children}</span>;
 }
-export function Caption({ children }: { children: ReactNode }) {
+export function Caption({ children }: Readonly<{ children: ReactNode }>) {
   return <p className={'kit-caption'}>{children}</p>;
 }
 /** External link that keeps the surrounding text color. Clicks open a new tab
  *  and do not reach the player, so they never advance the slide. */
-export function Ext({ href, children }: { href: string; children: ReactNode }) {
+export function Ext({
+  href,
+  children,
+}: Readonly<{ href: string; children: ReactNode }>) {
   return (
     <a
       className={'kit-link'}
@@ -93,7 +96,9 @@ export function Ext({ href, children }: { href: string; children: ReactNode }) {
     </a>
   );
 }
-export function Roll(props: { rollKey: number; children: ReactNode }) {
+export function Roll(
+  props: Readonly<{ rollKey: number; children: ReactNode }>,
+) {
   const { rollKey, children } = props;
   const view = useRollView(rollKey, children);
   return (

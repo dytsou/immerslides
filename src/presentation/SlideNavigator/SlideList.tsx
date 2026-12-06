@@ -4,10 +4,10 @@ import type { NavigatorContext, SlideGroup } from './types.js';
 export function SlideList({
   group,
   context,
-}: {
+}: Readonly<{
   group: SlideGroup;
   context: NavigatorContext;
-}) {
+}>) {
   return (
     <ol
       className={`slide-list${group.id === null ? ' ungrouped' : ''}`}

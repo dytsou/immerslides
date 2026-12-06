@@ -4,11 +4,11 @@ export function FollowToggle({
   follow,
   busy,
   onToggle,
-}: {
+}: Readonly<{
   follow: boolean | null;
   busy: Busy;
   onToggle: () => void;
-}) {
+}>) {
   return (
     <button
       type="button"

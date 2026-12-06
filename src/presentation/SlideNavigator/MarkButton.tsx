@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { useI18n } from '../../i18n/context/index.js';
 import type { MarkProps } from './types.js';
 
-export function MarkButton(props: MarkProps) {
+export function MarkButton(props: Readonly<MarkProps>) {
   const { slide, index, marked, filter, markedFilter, onToggle } = props;
   const { t } = useI18n();
   return (

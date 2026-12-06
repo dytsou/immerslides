@@ -3,7 +3,7 @@ import { Modal } from '../Modal/index.js';
 import { SlideNavigator } from '../SlideNavigator/index.js';
 import type { NavigatorDialogProps } from './useDialogs.js';
 
-export function NavigatorDialog(props: NavigatorDialogProps) {
+export function NavigatorDialog(props: Readonly<NavigatorDialogProps>) {
   const { deck, slideId, actions, dialogs } = props;
   const { t } = useI18n();
   const Navigator = deck.Navigator ?? SlideNavigator;

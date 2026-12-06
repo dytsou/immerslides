@@ -3,7 +3,7 @@ import { blurOnEscape, showCurrentPage } from './helpers.js';
 import type { PageFieldProps } from './types.js';
 
 /* The number field itself. It shows the current page and returns to it when the viewer leaves it. */
-export function PageField(props: PageFieldProps) {
+export function PageField(props: Readonly<PageFieldProps>) {
   const { deck, index, inputRef } = props;
   const { t } = useI18n();
   return (

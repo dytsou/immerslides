@@ -7,12 +7,12 @@ export function CodeLine({
   tokens,
   focused,
   newline,
-}: {
+}: Readonly<{
   number: number;
   tokens: Line;
   focused: boolean | undefined;
   newline: boolean;
-}) {
+}>) {
   return (
     <Fragment>
       <span

@@ -1,6 +1,9 @@
 import { classes } from './helpers.js';
 
-export function OutgoingRow({ text, first }: { text: string; first: boolean }) {
+export function OutgoingRow({
+  text,
+  first,
+}: Readonly<{ text: string; first: boolean }>) {
   return (
     <div
       className={classes(

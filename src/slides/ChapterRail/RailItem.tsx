@@ -2,13 +2,15 @@ import { railOpacity } from './helpers.js';
 import type { Chapter, Jump } from './types.js';
 
 /* One chapter on the rail: its number, and its title. Chapters far from the current one are dimmed. */
-export function RailItem(props: {
-  chapter: Chapter;
-  index: number;
-  current: number;
-  number: number | null;
-  onJump?: Jump;
-}) {
+export function RailItem(
+  props: Readonly<{
+    chapter: Chapter;
+    index: number;
+    current: number;
+    number: number | null;
+    onJump?: Jump;
+  }>,
+) {
   const { chapter, index, current, number, onJump } = props;
   return (
     <li aria-current={index === current ? 'step' : undefined}>

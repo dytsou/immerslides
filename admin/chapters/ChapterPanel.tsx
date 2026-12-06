@@ -5,7 +5,7 @@ import type { PanelProps } from './types.js';
 import { useChapterView } from './useChapterView.js';
 
 /* The heading, the warning for a hidden chapter, and the chapter switches. */
-export function ChapterPanel(props: PanelProps) {
+export function ChapterPanel(props: Readonly<PanelProps>) {
   const { deck, slideId, flags, busy, setSome } = props;
   const { chapterIds, hiddenChapter, ready } = useChapterView(
     deck,

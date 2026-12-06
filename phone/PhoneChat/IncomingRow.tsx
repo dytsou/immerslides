@@ -1,7 +1,10 @@
 import { Avatar } from './Avatar.js';
 import { classes } from './helpers.js';
 
-export function IncomingRow({ text, first }: { text: string; first: boolean }) {
+export function IncomingRow({
+  text,
+  first,
+}: Readonly<{ text: string; first: boolean }>) {
   return (
     <div
       className={classes(

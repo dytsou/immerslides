@@ -4,9 +4,9 @@ import type { DeckDefinition } from '../types.js';
 /* The handout link that a deck provides, which opens in a new tab. */
 export function HandoutLink({
   handout,
-}: {
+}: Readonly<{
   handout: NonNullable<DeckDefinition['handout']>;
-}) {
+}>) {
   return (
     <a
       className="handout-link"

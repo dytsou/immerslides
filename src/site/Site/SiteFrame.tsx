@@ -5,7 +5,7 @@ import { SiteTrack } from './SiteTrack.js';
 import type { FrameProps } from './types.js';
 import { useFrameState } from './useFrameState.js';
 
-export function SiteFrame(props: FrameProps) {
+export function SiteFrame(props: Readonly<FrameProps>) {
   const { site, presentationHref } = props;
   const { deck, routes, ready, refs } = site;
   const { front, frontStep, motion } = useFrameState(site);

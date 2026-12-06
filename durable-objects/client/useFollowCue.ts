@@ -7,7 +7,7 @@ export function useFollowCue(
   deck: DeckDefinition,
   room: RoomState | null,
 ): RoomCue | null {
-  if (room === null || !room.follow) return null;
+  if (!room?.follow) return null;
   return (
     room.cue ??
     cueFromHash(deck, location.hash) ?? { slideId: deck.slides[0].id, step: 0 }

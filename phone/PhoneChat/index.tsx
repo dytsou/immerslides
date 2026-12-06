@@ -5,7 +5,7 @@ import { OutgoingRows } from './OutgoingRows.js';
 import type { PhoneChatProps } from './types.js';
 import { useStackOffset } from './useStackOffset.js';
 
-export function PhoneChat(props: PhoneChatProps) {
+export function PhoneChat(props: Readonly<PhoneChatProps>) {
   const { title, incoming, outgoing, revealed } = props;
   const { body, stack } = useStackOffset(revealed);
   return (
@@ -32,12 +32,12 @@ export function DiscussionChat({
   questions,
   answers,
   step,
-}: {
+}: Readonly<{
   title: string;
   questions: readonly string[];
   answers: readonly string[];
   step: number;
-}) {
+}>) {
   const n = questions.length;
   return (
     <PhoneChat

@@ -49,9 +49,11 @@ export class PresenterRoom extends DurableObject {
     }
   }
 
-  async webSocketMessage() {}
+  webSocketMessage(): void {
+    /* Audiences only listen: anything they send is ignored. */
+  }
 
-  async webSocketClose(socket: WebSocket, code: number) {
+  webSocketClose(socket: WebSocket, code: number): void {
     socket.close(code, 'closed');
   }
 }

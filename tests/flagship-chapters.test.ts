@@ -93,7 +93,7 @@ describe('visibleDeck', () => {
   });
 
   it('treats a chapter without a flag as shown', () => {
-    expect(visibleDeck(deck, { one: true }).slides.length).toBe(5);
+    expect(visibleDeck(deck, { one: true }).slides).toHaveLength(5);
   });
 });
 

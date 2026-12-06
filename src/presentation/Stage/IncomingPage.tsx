@@ -9,13 +9,13 @@ export function IncomingPage({
   point,
   frozen,
   actions,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   size: Size | null;
   point: Point;
   frozen: boolean;
   actions: PresentationActions;
-}) {
+}>) {
   return (
     <div className="page-incoming">
       <div

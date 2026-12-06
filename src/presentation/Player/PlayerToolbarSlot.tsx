@@ -6,11 +6,11 @@ export function PlayerToolbarSlot({
   runtime,
   homeHref,
   shell,
-}: {
+}: Readonly<{
   runtime: Runtime;
   homeHref?: string;
   shell: PlayerShell;
-}) {
+}>) {
   return (
     <PlayerToolbar
       runtime={runtime}

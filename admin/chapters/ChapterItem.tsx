@@ -17,6 +17,7 @@ export function ChapterItem({
   title: string;
   value: boolean | undefined;
 }) {
+  const visibility = value === false ? 'hidden' : 'shown';
   return (
     <li>
       <button
@@ -27,7 +28,7 @@ export function ChapterItem({
         onClick={() => onSet(id, value === false)}
       >
         {String(index + 1).padStart(2, '0')} {title}{' '}
-        {busy.has(id) ? 'switching…' : value === false ? 'hidden' : 'shown'}
+        {busy.has(id) ? 'switching…' : visibility}
       </button>
     </li>
   );

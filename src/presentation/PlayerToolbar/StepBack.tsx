@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/context/index.js';
 import { IconButton } from '../IconButton/index.js';
 import type { PlaybackRuntime } from '../types.js';
 
-export function StepBack({ runtime }: { runtime: PlaybackRuntime }) {
+export function StepBack({ runtime }: Readonly<{ runtime: PlaybackRuntime }>) {
   const { index, state, actions } = runtime;
   const { t } = useI18n();
   return (

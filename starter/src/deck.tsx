@@ -225,7 +225,7 @@ function stepStatus(
   return index < step ? 'complete' : 'idle';
 }
 
-function CompositionFlow({ step }: { step: number }) {
+function CompositionFlow({ step }: Readonly<{ step: number }>) {
   return (
     <ol className="demo-vertical-flow" aria-label="程式碼對應流程">
       {flowItems.map((item, index) => (
@@ -356,7 +356,7 @@ function Navigation() {
   );
 }
 
-function MotionTrack({ paused }: { paused: boolean }) {
+function MotionTrack({ paused }: Readonly<{ paused: boolean }>) {
   return (
     <div className="demo-motion-track" aria-hidden>
       <span style={{ animation: paused ? 'none' : undefined }} />
@@ -617,7 +617,7 @@ const slide = {
 };`;
 }
 
-function PageLinkIntro({ href }: { href: string }) {
+function PageLinkIntro({ href }: Readonly<{ href: string }>) {
   return (
     <SlideColumn
       label="直接連到一個畫面"
@@ -645,7 +645,7 @@ function PageLinkIntro({ href }: { href: string }) {
   );
 }
 
-function PageLinkSnippet({ href }: { href: string }) {
+function PageLinkSnippet({ href }: Readonly<{ href: string }>) {
   return (
     <SlideColumn label="getSlideHref">
       <CodeBlock filename="頁面連結 · ts" language="ts">

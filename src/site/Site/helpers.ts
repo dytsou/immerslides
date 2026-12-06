@@ -44,7 +44,7 @@ export function mergeLayout(
   const layout: Layout = {
     ...measured,
     stage:
-      previous && previous.viewport === measured.viewport
+      previous?.viewport === measured.viewport
         ? Math.max(previous.stage, measured.stage)
         : measured.stage,
   };

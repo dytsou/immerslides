@@ -6,10 +6,10 @@ import type { PlayerControlsProps } from '../types.js';
 export function MarkCount({
   count,
   openNavigator,
-}: {
+}: Readonly<{
   count: number;
   openNavigator: PlayerControlsProps['openNavigator'];
-}) {
+}>) {
   const { t } = useI18n();
   return (
     <button

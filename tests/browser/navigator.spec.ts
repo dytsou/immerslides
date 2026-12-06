@@ -47,7 +47,7 @@ test('shows a chapter hierarchy, preserves every page, and collapses with native
     await basics
       .locator('[data-target]')
       .evaluateAll((elements) =>
-        elements.map((element) => element.getAttribute('data-target')),
+        elements.map((element) => element.dataset.target),
       ),
   ).toEqual([
     'overview',

@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 export function FrameHeading({
   label,
   title,
-}: {
+}: Readonly<{
   label: ReactNode;
   title: string;
-}) {
+}>) {
   return (
     <header className="immerslides-heading">
       <p>{label}</p>

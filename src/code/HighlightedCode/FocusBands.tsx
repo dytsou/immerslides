@@ -2,9 +2,9 @@ import type { CodeLineRange } from '../highlighting.js';
 
 export function FocusBands({
   focus,
-}: {
+}: Readonly<{
   focus: readonly CodeLineRange[] | undefined;
-}) {
+}>) {
   return (
     <>
       {focus?.map(([start, end]) => (

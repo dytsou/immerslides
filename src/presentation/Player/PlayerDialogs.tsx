@@ -7,10 +7,10 @@ import type { Dialogs } from './useDialogs.js';
 export function PlayerDialogs({
   runtime,
   dialogs,
-}: {
+}: Readonly<{
   runtime: Runtime;
   dialogs: Dialogs;
-}) {
+}>) {
   const { deck, slide, actions } = runtime;
   return (
     <>

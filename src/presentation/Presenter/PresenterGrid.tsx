@@ -6,7 +6,7 @@ import {
 import type { GridProps } from './types.js';
 
 /* The current slide, the next one, and the notes. */
-export function PresenterGrid(props: GridProps) {
+export function PresenterGrid(props: Readonly<GridProps>) {
   const { deck, slide, index, state, next, nextIndex, nextSlide, finished } =
     props;
   return (

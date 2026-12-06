@@ -9,11 +9,11 @@ export function FollowingPlayer({
   deck,
   cue,
   locale,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   cue: RoomCue;
   locale?: Locale;
-}) {
+}>) {
   useAddressFollowsCue(deck, cue);
   useQuietKeys();
   const quiet = useQuietDeck(deck);

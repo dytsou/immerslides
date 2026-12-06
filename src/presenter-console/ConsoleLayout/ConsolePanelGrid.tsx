@@ -12,11 +12,11 @@ export function ConsolePanelGrid({
   deck,
   view,
   panels,
-}: {
+}: Readonly<{
   deck: DeckDefinition;
   view: PresenterConsoleState;
   panels?: ReactNode;
-}) {
+}>) {
   return (
     <main className="presenter-grid">
       <CurrentPanel

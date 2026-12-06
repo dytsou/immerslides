@@ -4,7 +4,7 @@ import { nodeStatus } from './helpers.js';
 import type { NodeProps } from './types.js';
 
 /* One node of the timeline, with the connector that leads to the next node. */
-export function TimelineNode(props: NodeProps) {
+export function TimelineNode(props: Readonly<NodeProps>) {
   const { item, index, count, focus, focusedNodes } = props;
   return (
     <li

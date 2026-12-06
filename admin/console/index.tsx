@@ -5,7 +5,9 @@ import { usePublishCue } from './usePublishCue.js';
 
 /* The presenter console for this deck: cue changes are saved to the server, and the chapter switches sit
    beside the panels. */
-export function PresenterAdminConsole(props: PresenterAdminConsoleProps) {
+export function PresenterAdminConsole(
+  props: Readonly<PresenterAdminConsoleProps>,
+) {
   const { deck, api, channel, audienceHref, header, locale } = props;
   const { cue, publish } = usePublishCue(api);
   return (

@@ -5,7 +5,7 @@ import { OutgoingPage } from './OutgoingPage.js';
 import type { LayerProps } from './types.js';
 
 /* The outgoing and incoming pages, inside the element that transitions between them. */
-export function PageTransition(props: LayerProps) {
+export function PageTransition(props: Readonly<LayerProps>) {
   const { runtime, size, view, reduced, root } = props;
   const { deck } = runtime;
   return (

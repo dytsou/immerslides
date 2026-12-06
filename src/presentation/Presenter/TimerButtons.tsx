@@ -3,7 +3,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useI18n } from '../../i18n/context/index.js';
 import type { Timer } from './types.js';
 
-export function TimerButtons({ timer }: { timer: Timer }) {
+export function TimerButtons({ timer }: Readonly<{ timer: Timer }>) {
   const { t } = useI18n();
   return (
     <>

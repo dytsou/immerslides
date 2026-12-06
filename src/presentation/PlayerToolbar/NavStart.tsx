@@ -6,7 +6,7 @@ import { HomeLink } from './HomeLink.js';
 import type { PlayerToolbarProps } from './types.js';
 
 /* Home, the navigator, and the divider after them. */
-export function NavStart(props: PlayerToolbarProps) {
+export function NavStart(props: Readonly<PlayerToolbarProps>) {
   const { homeHref, menuButton, onOpenNavigator } = props;
   const { t } = useI18n();
   return (

@@ -14,7 +14,8 @@ export function useEntryScroll({
   update,
   setReady,
 }: EntryArgs) {
-  const geometry = reduced ? (measured ? layouts : null) : track;
+  const reducedGeometry = measured ? layouts : null;
+  const geometry = reduced ? reducedGeometry : track;
   useLayoutEffect(() => {
     if (!geometry) return;
     if (!refs.started.current) {

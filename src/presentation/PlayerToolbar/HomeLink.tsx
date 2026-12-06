@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n/context/index.js';
 
 /* Home, the navigator, and the divider after them. */
 /* A link back to the home page. */
-export function HomeLink({ href }: { href: string }) {
+export function HomeLink({ href }: Readonly<{ href: string }>) {
   const { t } = useI18n();
   return (
     <a

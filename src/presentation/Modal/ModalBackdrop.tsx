@@ -1,5 +1,5 @@
 /* The click-away area behind the dialog. */
-export function ModalBackdrop({ onClose }: { onClose: () => void }) {
+export function ModalBackdrop({ onClose }: Readonly<{ onClose: () => void }>) {
   return (
     <button
       type="button"
