@@ -158,6 +158,7 @@
     "test:browser": "playwright test",
     "test:package": "node scripts/smoke-package.mjs",
     "generate:favicon": "node scripts/generate-favicon.mjs",
+    "deploy:starter": "node scripts/deploy-starter.mjs",
     "prepack": "pnpm build"
   },
   "peerDependencies": {
