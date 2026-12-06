@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { I18nProvider } from '../i18n/context.js';
 import type { Locale } from '../i18n/messages.js';
 import { getSlideHref } from '../presentation/routing.js';
 import type { DeckDefinition, SlideDefinition } from '../presentation/types.js';
 import { useTimer } from '../presentation/useTimer.js';
 import { ConsoleLayout } from './ConsoleLayout.js';
+import type { Cue } from './channel.js';
 import { usePresenterConsole } from './usePresenterConsole.js';
 
 export type PresenterConsoleProps = {
@@ -15,6 +16,10 @@ export type PresenterConsoleProps = {
   audienceHref?: string;
   /** Extra controls from the host app, such as a sign-out form. The package adds none. */
   header?: ReactNode;
+  /** Extra panels from the host app, placed after the notes (for example chapter switches). */
+  panels?: ReactNode;
+  /** Called after the console's cue changes, for example to publish it to a live room. */
+  onCueChange?: (cue: Cue) => void;
   locale?: Locale;
 };
 
@@ -39,9 +44,17 @@ function ConsoleScreen({
   channel,
   audienceHref,
   header,
+  panels,
+  onCueChange,
 }: Readonly<Omit<PresenterConsoleProps, 'locale'>>) {
   const view = usePresenterConsole({ deck, channel });
   const timer = useTimer();
+  const { cue } = view;
+  const report = useRef(onCueChange);
+  report.current = onCueChange;
+  useEffect(() => {
+    report.current?.(cue);
+  }, [cue]);
 
   const openAudience = () => {
     if (!audienceHref) return;
@@ -57,6 +70,7 @@ function ConsoleScreen({
       timer={timer}
       audienceHref={audienceHref}
       header={header}
+      panels={panels}
       onOpenAudience={openAudience}
       onPrevious={() => view.go(view.previous)}
       onNext={() => view.go(view.next)}

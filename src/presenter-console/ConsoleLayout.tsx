@@ -17,6 +17,7 @@ export function ConsoleLayout({
   timer,
   audienceHref,
   header,
+  panels,
   onOpenAudience,
   onPrevious,
   onNext,
@@ -27,6 +28,7 @@ export function ConsoleLayout({
   timer: ConsoleTimer;
   audienceHref?: string;
   header?: ReactNode;
+  panels?: ReactNode;
   onOpenAudience: () => void;
   onPrevious: () => void;
   onNext: () => void;
@@ -68,6 +70,7 @@ export function ConsoleLayout({
           finished={finished}
         />
         <NotesPanel slide={slide} />
+        {panels}
       </main>
       <ConsoleNavigation
         linked={linked}
