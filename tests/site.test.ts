@@ -188,8 +188,9 @@ describe('site links', () => {
 });
 
 describe('site column geometry (portrait screens)', () => {
-  // Pages of 300, 200 and 400 px. The middle one has three steps.
-  const heights = [300, 200, 400];
+  // Pages of 300, 200 and 400 px on an 844 px screen: the line is a third of the way down, 281 px.
+  // The first page holds at the top, the others on the line. The middle page has three steps, so it
+  // holds for three more step distances (180 px) after its last step.
   const column = createColumnTrack(
     [
       { steps: 1, content: 300, height: 300 },
@@ -203,38 +204,54 @@ describe('site column geometry (portrait screens)', () => {
   it('stacks the pages with no gap, the column being their heights in order', () => {
     expect(column.segments.map((s) => s.top)).toEqual([0, 300, 500]);
     expect(column.column?.height).toBe(900);
-    expect(column.segments.map((s) => s.viewport)).toEqual(heights);
+    expect(column.column?.line).toBe(281);
+    expect(column.segments.map((s) => s.viewport)).toEqual([300, 200, 400]);
   });
 
-  it("holds the column still during a page's steps and moves it on afterwards", () => {
-    const second = column.segments[1];
-    expect(columnOffset(column, second.start)).toBe(300);
-    expect(columnOffset(column, second.start + second.range)).toBe(300);
-    expect(columnOffset(column, second.start + second.range + 100)).toBe(400);
-    expect(columnOffset(column, second.start + second.range + 200)).toBe(500);
+  it('holds the first page at the top and the others on the line', () => {
+    expect(column.segments.map((s) => s.hold)).toEqual([0, 281, 281]);
+    expect(at(0, 0).offset).toBe(0);
   });
 
-  it('keeps the next page directly below the page being stepped through', () => {
+  it('holds only animated pages for a tail, after their last step', () => {
+    expect(column.segments.map((s) => s.tail)).toEqual([0, 180, 0]);
+  });
+
+  it('holds the column still through the steps and the tail, then moves it on', () => {
     const second = column.segments[1];
+    expect(second.start).toBe(19);
+    expect(second.range).toBe(120);
+    const held = second.start + second.range + second.tail;
+    expect(columnOffset(column, second.start)).toBe(19);
+    expect(columnOffset(column, second.start + second.range)).toBe(19);
+    expect(columnOffset(column, held)).toBe(19);
+    expect(columnOffset(column, held + 100)).toBe(119);
+    expect(columnOffset(column, held + 200)).toBe(219);
+  });
+
+  it('brings the page to the line during its steps, with the next page directly below', () => {
+    const second = column.segments[1];
+    const held = second.start + second.range + second.tail;
     for (const y of [
       second.start,
       second.start + second.range / 2,
       second.start + second.range,
+      held,
     ]) {
-      expect(at(1, y).offset).toBe(0);
-      expect(at(2, y).offset).toBe(200);
+      expect(at(1, y).offset).toBe(281);
+      expect(at(2, y).offset).toBe(481);
     }
   });
 
   it('moves the two pages of a transition together, one page height apart', () => {
     const first = column.segments[0];
-    for (let d = 0; d <= first.viewport; d += 50) {
-      const y = first.start + first.range + d;
+    for (let d = 0; d <= first.transition; d += 1) {
+      const y = first.start + first.range + first.tail + d;
       expect(at(1, y).offset - at(0, y).offset).toBe(300);
     }
   });
 
-  it('has one front page at a time, and it is the page on top', () => {
+  it('has one front page at a time, and it is the page on the line', () => {
     expect(at(0, 0).front).toBe(true);
     expect(at(1, 0).front).toBe(false);
     const second = column.segments[1];
@@ -242,16 +259,19 @@ describe('site column geometry (portrait screens)', () => {
     expect(at(0, second.start + 10).front).toBe(false);
   });
 
-  it('ends with the last page on top, after its steps', () => {
+  it('ends with the last page on the line, after its steps', () => {
     const last = column.segments.at(-1)!;
-    expect(column.height).toBe(last.start + last.range + 844);
-    expect(at(2, last.start + last.range).offset).toBe(0);
+    expect(column.height).toBe(last.start + last.range + last.tail + 844);
+    expect(at(2, last.start + last.range + last.tail).offset).toBe(
+      column.column?.line,
+    );
   });
 
-  it('steps forward as the scroll passes through a page', () => {
+  it('steps forward as the scroll passes through a page, then stays on the last step during the tail', () => {
     const second = column.segments[1];
     expect(at(1, second.start).step).toBe(0);
     expect(at(1, second.start + second.range).step).toBe(2);
+    expect(at(1, second.start + second.range + second.tail).step).toBe(2);
   });
 
   it('keeps the landscape track unchanged when no heights are given', () => {
@@ -260,10 +280,10 @@ describe('site column geometry (portrait screens)', () => {
     expect(plain.segments[0].height).toBe(500 + 0 + 0 + 500);
   });
 
-  it('snaps a stopped transition to a complete page', () => {
-    const first = column.segments[0];
-    const y = first.start + first.range + 40;
-    expect(snapTarget(column, y)).toBe(first.start + first.range);
-    expect(positionOf(column, 1, 0)).toBe(column.segments[1].start);
+  it('snaps a stopped transition to the nearer complete page, after the tail', () => {
+    const second = column.segments[1];
+    const from = second.start + second.range + second.tail;
+    expect(snapTarget(column, from + 40)).toBe(from);
+    expect(positionOf(column, 1, 0)).toBe(second.start);
   });
 });
