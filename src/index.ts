@@ -24,6 +24,7 @@ export { I18nProvider, useI18n } from './i18n/context.js';
 export type { Locale } from './i18n/messages.js';
 export { defaultLocale, locales } from './i18n/messages.js';
 export { usePlayback } from './presentation/context.js';
+export { defineDeck } from './presentation/define.js';
 export { Player } from './presentation/Player.js';
 export { getSlideHref } from './presentation/routing.js';
 export type { SlideMarkState } from './presentation/SlideMarks.js';
@@ -52,7 +53,6 @@ export type {
   StageOverlayProps,
   TransitionDefinition,
 } from './presentation/types.js';
-export { defineDeck } from './presentation/types.js';
 export { useReducedMotion } from './presentation/useReducedMotion.js';
 export type { SiteProps, SiteStoryProps } from './site/index.js';
 export { getSiteHref, Site, SiteStory } from './site/index.js';

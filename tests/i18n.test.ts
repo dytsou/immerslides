@@ -5,10 +5,11 @@ import { I18nProvider, useI18n } from '../src/i18n/context';
 import { localizeDeck } from '../src/i18n/deck';
 import { format, type MessageKey, messages } from '../src/i18n/messages';
 import { Player } from '../src/index';
+import { defineDeck } from '../src/presentation/define';
 import { PlayerHelp } from '../src/presentation/PlayerHelp';
 import { getSlideHref } from '../src/presentation/routing';
 import { SlideNavigator } from '../src/presentation/SlideNavigator';
-import { defineDeck, type SlideRenderProps } from '../src/presentation/types';
+import type { SlideRenderProps } from '../src/presentation/types';
 import { SlideFrame } from '../src/slides/SlideFrame';
 
 function Opening({ slide, locale }: SlideRenderProps) {

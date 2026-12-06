@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { defineDeck } from '../src/presentation/define';
 import {
   initialState,
   progressKey,
   reduce,
   restore,
 } from '../src/presentation/state';
-import { defineDeck } from '../src/presentation/types';
 
 const deck = defineDeck({
   id: 'test',

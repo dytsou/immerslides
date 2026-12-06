@@ -58,10 +58,7 @@ describe('no cycles', () => {
     });
   }
 
-  /* Known, and pre-existing in the core: src/presentation/routing.ts, src/presentation/types.ts and
-     src/i18n/deck.ts import each other. it.fails keeps the suite green while the cycle exists. Once
-     the cycle is gone this test fails, so remove the .fails then. */
-  it.fails('src/** has no dependency cycles (known: presentation/routing, types, i18n/deck)', async () => {
+  it('src/** has no dependency cycles', async () => {
     const rule = projectFiles().inFolder('src/**').should().haveNoCycles();
     await passes(rule);
   });

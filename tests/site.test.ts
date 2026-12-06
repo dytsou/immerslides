@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { defineDeck } from '../src/presentation/define';
 import { createSlideRoutes, getSlideHref } from '../src/presentation/routing';
-import { defineDeck } from '../src/presentation/types';
 import { getSiteHref, parseSiteHash } from '../src/site/href';
 import {
   columnOffset,

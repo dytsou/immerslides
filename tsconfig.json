@@ -61,7 +61,7 @@
         "./src/walkthrough/StepDescription.tsx"
       ],
       "immerslides/deck": [
-        "./src/presentation/types.ts"
+        "./src/presentation/define.ts"
       ]
     }
   },

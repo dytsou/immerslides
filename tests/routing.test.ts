@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineDeck } from '../src/presentation/define';
 import {
   createSlideRoutes,
   getSlideHref,
   parseSlideHash,
 } from '../src/presentation/routing';
 import { initialState, readProgress, reduce } from '../src/presentation/state';
-import { type DeckDefinition, defineDeck } from '../src/presentation/types';
+import type { DeckDefinition } from '../src/presentation/types';
 
 const deck = defineDeck({
   id: 'routes',

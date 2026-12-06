@@ -91,8 +91,8 @@
       "import": "./dist/walkthrough/StepDescription.js"
     },
     "./deck": {
-      "types": "./dist/presentation/types.d.ts",
-      "import": "./dist/presentation/types.js"
+      "types": "./dist/presentation/define.d.ts",
+      "import": "./dist/presentation/define.js"
     }
   },
   "files": [

@@ -1,15 +1,12 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { defineDeck } from '../src/presentation/define';
 import {
   groupSlides,
   SlideNavigator,
 } from '../src/presentation/SlideNavigator';
-import {
-  defineDeck,
-  type SlideId,
-  type SlideNavigatorProps,
-} from '../src/presentation/types';
+import type { SlideId, SlideNavigatorProps } from '../src/presentation/types';
 
 const deck = defineDeck({
   id: 'navigator',
