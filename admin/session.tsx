@@ -28,6 +28,31 @@ export function usePresenterSession(api: string): PresenterSession {
   return session;
 }
 
+/* While a session is held, `P` opens the console in its window, unless the viewer is typing. */
+function useConsoleShortcut(api: string, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key.toLowerCase() !== 'p' ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      if (
+        (event.target as Element | null)?.closest?.(
+          'input,textarea,select,[contenteditable]',
+        )
+      )
+        return;
+      window.open(`${api}/`, 'presenter-console');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [api, enabled]);
+}
+
 /** Opens the console in its own window. Renders nothing without a presenter session. With a
     session, `P` opens the console too, as the built-in presenter did. Turn the built-in presenter
     off with `presenter: false` on the deck, or its `P` shortcut stays. */
@@ -40,29 +65,7 @@ export function PresenterConsoleButton({
 }) {
   const session = usePresenterSession(api);
   const enabled = session.authenticated;
-  useEffect(() => {
-    if (!enabled) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        event.key.toLowerCase() !== 'p' ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      ) {
-        return;
-      }
-      if (
-        (event.target as Element | null)?.closest?.(
-          'input,textarea,select,[contenteditable]',
-        )
-      ) {
-        return;
-      }
-      window.open(`${api}/`, 'presenter-console');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [api, enabled]);
+  useConsoleShortcut(api, enabled);
   if (!enabled) return null;
   const label = name
     ? `Presenter console (${name}, P)`

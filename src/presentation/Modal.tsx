@@ -10,19 +10,34 @@ type ModalProps = {
   className?: string;
 };
 
-export function Modal({
-  title,
-  children,
-  onClose,
-  className = '',
-}: Readonly<ModalProps>) {
-  const { t } = useI18n();
+/* Shows the dialog as a modal while it is mounted, and closes it when it unmounts. */
+function useModalDialog() {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  return ref;
+}
+
+/* The click-away area behind the dialog. */
+function ModalBackdrop({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="presentation-modal-backdrop"
+      tabIndex={-1}
+      aria-hidden="true"
+      onClick={onClose}
+    />
+  );
+}
+
+export function Modal(props: Readonly<ModalProps>) {
+  const { title, children, onClose, className = '' } = props;
+  const { t } = useI18n();
+  const ref = useModalDialog();
   return (
     <dialog
       ref={ref}
@@ -33,13 +48,7 @@ export function Modal({
         onClose();
       }}
     >
-      <button
-        type="button"
-        className="presentation-modal-backdrop"
-        tabIndex={-1}
-        aria-hidden="true"
-        onClick={onClose}
-      />
+      <ModalBackdrop onClose={onClose} />
       <header>
         <h2>{title}</h2>
         <IconButton label={t('modal.close')} onClick={onClose}>

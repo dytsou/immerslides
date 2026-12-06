@@ -10,19 +10,7 @@ import { ConsoleHeader } from './ConsoleHeader.js';
 import { ConsoleNavigation } from './ConsoleNavigation.js';
 import type { PresenterConsoleState } from './usePresenterConsole.js';
 
-/* Places the header, the three panels, and the navigation bar. It holds no state of its own. */
-export function ConsoleLayout({
-  deck,
-  view,
-  timer,
-  audienceHref,
-  header,
-  panels,
-  onOpenAudience,
-  onPrevious,
-  onNext,
-  onJump,
-}: Readonly<{
+type ConsoleLayoutProps = Readonly<{
   deck: DeckDefinition;
   view: PresenterConsoleState;
   timer: ConsoleTimer;
@@ -33,18 +21,43 @@ export function ConsoleLayout({
   onPrevious: () => void;
   onNext: () => void;
   onJump: (slide: SlideDefinition) => void;
-}>) {
-  const {
-    cue,
-    linked,
-    index,
-    slide,
-    next,
-    nextIndex,
-    nextSlide,
-    finished,
-    atStart,
-  } = view;
+}>;
+
+/* The current, next, and notes panels, followed by any extra panels. */
+function ConsolePanelGrid({
+  deck,
+  view,
+  panels,
+}: {
+  deck: DeckDefinition;
+  view: PresenterConsoleState;
+  panels?: ReactNode;
+}) {
+  return (
+    <main className="presenter-grid">
+      <CurrentPanel
+        deck={deck}
+        slide={view.slide}
+        index={view.index}
+        total={deck.slides.length}
+        cue={view.cue}
+      />
+      <NextPanel
+        deck={deck}
+        next={view.next}
+        nextIndex={view.nextIndex}
+        nextSlide={view.nextSlide}
+        finished={view.finished}
+      />
+      <NotesPanel slide={view.slide} />
+      {panels}
+    </main>
+  );
+}
+
+/* Places the header, the three panels, and the navigation bar. It holds no state of its own. */
+export function ConsoleLayout(props: ConsoleLayoutProps) {
+  const { deck, view, timer, audienceHref, header, onOpenAudience } = props;
   return (
     <div className="immerslides-presenter">
       <ConsoleHeader
@@ -54,34 +67,17 @@ export function ConsoleLayout({
         onOpenAudience={onOpenAudience}
         header={header}
       />
-      <main className="presenter-grid">
-        <CurrentPanel
-          deck={deck}
-          slide={slide}
-          index={index}
-          total={deck.slides.length}
-          cue={cue}
-        />
-        <NextPanel
-          deck={deck}
-          next={next}
-          nextIndex={nextIndex}
-          nextSlide={nextSlide}
-          finished={finished}
-        />
-        <NotesPanel slide={slide} />
-        {panels}
-      </main>
+      <ConsolePanelGrid deck={deck} view={view} panels={props.panels} />
       <ConsoleNavigation
-        linked={linked}
+        linked={view.linked}
         slides={deck.slides}
-        slide={slide}
-        index={index}
-        atStart={atStart}
-        finished={finished}
-        onPrevious={onPrevious}
-        onNext={onNext}
-        onJump={onJump}
+        slide={view.slide}
+        index={view.index}
+        atStart={view.atStart}
+        finished={view.finished}
+        onPrevious={props.onPrevious}
+        onNext={props.onNext}
+        onJump={props.onJump}
       />
     </div>
   );

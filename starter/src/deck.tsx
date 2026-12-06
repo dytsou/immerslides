@@ -24,7 +24,7 @@ import {
   useReducedMotion,
 } from 'immerslides';
 import { PresenterSync } from 'immerslides/presenter';
-import type { ComponentType } from 'react';
+import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from 'react';
 import { presenterChannel } from './config';
 import {
   codeSteps,
@@ -72,6 +72,22 @@ function DemoOverlay(props: StageOverlayProps) {
   );
 }
 
+/* A label, an optional heading, and body content. Used by the two-column feature slides. */
+type SlideColumnProps = ComponentPropsWithoutRef<'div'> & {
+  label: ReactNode;
+  heading?: ReactNode;
+};
+
+function SlideColumn({ label, heading, children, ...rest }: SlideColumnProps) {
+  return (
+    <div {...rest}>
+      <span className="immerslides-label">{label}</span>
+      {heading !== undefined && <h2>{heading}</h2>}
+      {children}
+    </div>
+  );
+}
+
 function Cover() {
   return (
     <>
@@ -113,24 +129,20 @@ function Layouts() {
         封面建立主題，內容頁展開，收尾頁留下下一步。
       </p>
       <div className="immerslides-columns">
-        <div>
-          <span className="immerslides-label">清楚的主從關係</span>
-          <h2>把重點留給內容。</h2>
+        <SlideColumn label="清楚的主從關係" heading="把重點留給內容。">
           <p>
             藍色章節標籤、48px 標題，
             <br />
             底部保留署名與頁碼。
           </p>
-        </div>
-        <div>
-          <span className="immerslides-label">兩欄與分隔線</span>
-          <h2>比較兩個觀點。</h2>
+        </SlideColumn>
+        <SlideColumn label="兩欄與分隔線" heading="比較兩個觀點。">
           <p>
             主要內容以留白區分。
             <br />
             補充說明再使用淡藍提示框。
           </p>
-        </div>
+        </SlideColumn>
       </div>
       <p className="immerslides-note">
         版型來自 SlideFrame。欄位與提示框使用公開的 immerslides-* CSS 類別。
@@ -213,6 +225,23 @@ function stepStatus(
   return index < step ? 'complete' : 'idle';
 }
 
+function CompositionFlow({ step }: { step: number }) {
+  return (
+    <ol className="demo-vertical-flow" aria-label="程式碼對應流程">
+      {flowItems.map((item, index) => (
+        <li key={item.id}>
+          <FlowNode title={item.title} status={stepStatus(index, step)}>
+            {item.detail}
+          </FlowNode>
+          {index < flowItems.length - 1 && (
+            <FlowConnector status={stepStatus(index, step)} />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Composition({ step, still }: SlideRenderProps) {
   const current = codeSteps[step];
   return (
@@ -232,18 +261,7 @@ function Composition({ step, still }: SlideRenderProps) {
             </HighlightedCode>
           </CodeWindow>
         </div>
-        <ol className="demo-vertical-flow" aria-label="程式碼對應流程">
-          {flowItems.map((item, index) => (
-            <li key={item.id}>
-              <FlowNode title={item.title} status={stepStatus(index, step)}>
-                {item.detail}
-              </FlowNode>
-              {index < flowItems.length - 1 && (
-                <FlowConnector status={stepStatus(index, step)} />
-              )}
-            </li>
-          ))}
-        </ol>
+        <CompositionFlow step={step} />
       </div>
     </SiteStory>
   );
@@ -255,13 +273,16 @@ function Previews() {
       <div className="demo-preview">
         <SlidePreview deck={deck} slideId="code" step={1} />
       </div>
-      <div>
-        <span className="immerslides-label">SlidePreview</span>
-        <h2>
-          放映前，
-          <br />
-          先看一眼。
-        </h2>
+      <SlideColumn
+        label="SlidePreview"
+        heading={
+          <>
+            放映前，
+            <br />
+            先看一眼。
+          </>
+        }
+      >
         <p>
           共用相同 renderer。
           <br />
@@ -270,7 +291,7 @@ function Previews() {
         <p className="immerslides-note">
           左側是真正的靜態預覽，停在程式碼第二段。聚焦與語法上色保留，動態效果停止。
         </p>
-      </div>
+      </SlideColumn>
     </div>
   );
 }
@@ -280,26 +301,24 @@ function Steps({ step }: SlideRenderProps) {
     <>
       <p className="immerslides-lead">大部分頁面，按一次就前往下一頁。</p>
       <div className="immerslides-columns">
-        <div>
-          <span className="immerslides-label">STEP 1 OF 2</span>
-          <h2>先交代完整概念。</h2>
+        <SlideColumn label="STEP 1 OF 2" heading="先交代完整概念。">
           <p>
             這一頁刻意保留一個補充步驟。
             <br />按 → 或 Space，揭露右側重點。
           </p>
-        </div>
-        <div
+        </SlideColumn>
+        <SlideColumn
+          label="STEP 2 OF 2"
+          heading="再補一個重點。"
           className={`demo-reveal ${step >= 1 ? 'visible' : ''}`}
           aria-hidden={step < 1}
         >
-          <span className="immerslides-label">STEP 2 OF 2</span>
-          <h2>再補一個重點。</h2>
           <p>
             只有需要引導注意力時才分段。
             <br />
             再按一次，就會換頁。
           </p>
-        </div>
+        </SlideColumn>
       </div>
       <p className="immerslides-note">
         steps 包含初始狀態。一般頁面設為 1，這個示範設為 2。
@@ -337,49 +356,44 @@ function Navigation() {
   );
 }
 
+function MotionTrack({ paused }: { paused: boolean }) {
+  return (
+    <div className="demo-motion-track" aria-hidden>
+      <span style={{ animation: paused ? 'none' : undefined }} />
+    </div>
+  );
+}
+
 function Motion({ still, active }: SlideRenderProps) {
   const reduced = useReducedMotion();
   return (
     <>
       <p className="immerslides-lead">轉場承接內容，動畫不增加操作負擔。</p>
-      <div className="demo-motion-track" aria-hidden>
-        <span
-          style={{
-            animation: reduced || still || !active ? 'none' : undefined,
-          }}
-        />
-      </div>
+      <MotionTrack paused={reduced || still || !active} />
       <div className="immerslides-columns">
-        <div>
-          <span className="immerslides-label">fadeTransition(.25)</span>
-          <h2>原生淡化轉場。</h2>
+        <SlideColumn label="fadeTransition(.25)" heading="原生淡化轉場。">
           <p>
             快速前進或後退會取消舊動畫。
             <br />
             也可提供自己的 Web Animations 轉場。
           </p>
-        </div>
-        <div>
-          <span className="immerslides-label">useReducedMotion()</span>
-          <h2>{reduced ? '目前已減少動態效果。' : '尊重系統偏好。'}</h2>
+        </SlideColumn>
+        <SlideColumn
+          label="useReducedMotion()"
+          heading={reduced ? '目前已減少動態效果。' : '尊重系統偏好。'}
+        >
           <p>
             啟用減少動態效果後，
             <br />
             轉場與這裡的圓點動畫都會停止。
           </p>
-        </div>
+        </SlideColumn>
       </div>
     </>
   );
 }
 
-function Extensions() {
-  return (
-    <div className="immerslides-columns wide-left">
-      <CodeBlock
-        filename="自訂播放器介面 · js"
-        language="js"
-      >{`const extensions = {
+const extensionsSnippet = `const extensions = {
   Provider: SlideMarksProvider,
   Controls: DemoControls,
   Navigator: SlideMarkNavigator,
@@ -387,10 +401,15 @@ function Extensions() {
   Overlay: DemoOverlay,
   reserveWidth: (slide, viewport) =>
     hasReservedNote(slide, viewport) ? 320 : 0,
-};`}</CodeBlock>
-      <div>
-        <span className="immerslides-label">LIVE EXTENSIONS</span>
-        <h2>加上你的操作。</h2>
+};`;
+
+function Extensions() {
+  return (
+    <div className="immerslides-columns wide-left">
+      <CodeBlock filename="自訂播放器介面 · js" language="js">
+        {extensionsSnippet}
+      </CodeBlock>
+      <SlideColumn label="LIVE EXTENSIONS" heading="加上你的操作。">
         <p>
           按 ☆ 標記本頁，點數字查看。
           <br />
@@ -402,26 +421,26 @@ function Extensions() {
           Navigator 共用 Provider 的標記資料。右側是以 reserveWidth 預留空間的
           Overlay，操作說明使用自訂 Help 與講義連結。
         </p>
-      </div>
+      </SlideColumn>
     </div>
   );
 }
 
-function Integration() {
-  return (
-    <div className="immerslides-columns">
-      <div>
-        <span className="immerslides-label">可獨立安裝</span>
-        <h2>套件帶走播放能力。</h2>
-        <CodeBlock filename="src/main.tsx" language="tsx">{`import { Player }
+const integrationSnippet = `import { Player }
   from 'immerslides';
 import 'immerslides/styles.css';
 
-<Player deck={deck} />`}</CodeBlock>
-      </div>
-      <div>
-        <span className="immerslides-label">可重用的製作流程</span>
-        <h2>Skill 帶走製作方式。</h2>
+<Player deck={deck} />`;
+
+function Integration() {
+  return (
+    <div className="immerslides-columns">
+      <SlideColumn label="可獨立安裝" heading="套件帶走播放能力。">
+        <CodeBlock filename="src/main.tsx" language="tsx">
+          {integrationSnippet}
+        </CodeBlock>
+      </SlideColumn>
+      <SlideColumn label="可重用的製作流程" heading="Skill 帶走製作方式。">
         <p>
           create 指令同時建立 Vite 專案與
           <br />
@@ -430,108 +449,213 @@ import 'immerslides/styles.css';
         <p className="immerslides-note">
           defineDeck 驗證頁面與章節。穩定的 id 與 version 支援修改後的進度恢復。
         </p>
-      </div>
+      </SlideColumn>
     </div>
+  );
+}
+
+function ConsoleAdminColumn() {
+  return (
+    <SlideColumn
+      label="主控台（admin）"
+      heading={
+        <>
+          講到哪一章，
+          <br />
+          就開放哪一章。
+        </>
+      }
+    >
+      <p>章節開關在主控台上，觀眾頁的章節即時出現或隱藏，不必重新部署。</p>
+      <p className="immerslides-note">
+        章節開關由 Cloudflare Flagship 的 flag 提供，每一章一個 flag。
+      </p>
+    </SlideColumn>
+  );
+}
+
+function ConsoleTokenColumn() {
+  return (
+    <SlideColumn
+      label="權限與 token"
+      heading={
+        <>
+          講者拿 token，
+          <br />
+          撤銷就立即生效。
+        </>
+      }
+    >
+      <p>
+        擁有者簽發講者 token，只能開啟主控台與切換章節。撤銷後，該 token
+        不再能登入。
+      </p>
+      <p className="immerslides-note">
+        登入與權限由 @dytsou/pattern 處理，主控台只要設定路徑與儲存空間。
+      </p>
+    </SlideColumn>
   );
 }
 
 function ConsoleFeatures() {
   return (
     <div className="immerslides-columns">
-      <div>
-        <span className="immerslides-label">主控台（admin）</span>
-        <h2>
-          講到哪一章，
-          <br />
-          就開放哪一章。
-        </h2>
-        <p>章節開關在主控台上，觀眾頁的章節即時出現或隱藏，不必重新部署。</p>
-        <p className="immerslides-note">
-          章節開關由 Cloudflare Flagship 的 flag 提供，每一章一個 flag。
-        </p>
-      </div>
-      <div>
-        <span className="immerslides-label">權限與 token</span>
-        <h2>
-          講者拿 token，
-          <br />
-          撤銷就立即生效。
-        </h2>
-        <p>
-          擁有者簽發講者 token，只能開啟主控台與切換章節。撤銷後，該 token
-          不再能登入。
-        </p>
-        <p className="immerslides-note">
-          登入與權限由 @dytsou/pattern 處理，主控台只要設定路徑與儲存空間。
-        </p>
-      </div>
+      <ConsoleAdminColumn />
+      <ConsoleTokenColumn />
     </div>
+  );
+}
+
+function FollowLiveColumn() {
+  return (
+    <SlideColumn
+      label="跟隨（follow）"
+      heading={
+        <>
+          講者翻到哪，
+          <br />
+          觀眾就到哪。
+        </>
+      }
+    >
+      <p>打開跟隨後，觀眾畫面鎖定在主控台目前的投影片，觀眾不能自己翻頁。</p>
+      <p className="immerslides-note">
+        講者的位置經由 Durable Object 房間即時送到每個觀眾頁。
+      </p>
+    </SlideColumn>
+  );
+}
+
+function FollowResumeColumn() {
+  return (
+    <SlideColumn
+      label="離開與回來"
+      heading={
+        <>
+          關掉跟隨，
+          <br />
+          觀眾回到自己的位置。
+        </>
+      }
+    >
+      <p>
+        觀眾重新整理或分享網址，仍會回到講者目前的那一頁，直到房間送出位置。
+      </p>
+      <p className="immerslides-note">
+        關掉跟隨後，播放器從它離開的那一頁接著讓觀眾自己翻。
+      </p>
+    </SlideColumn>
   );
 }
 
 function FollowFeatures() {
   return (
     <div className="immerslides-columns">
-      <div>
-        <span className="immerslides-label">跟隨（follow）</span>
-        <h2>
-          講者翻到哪，
-          <br />
-          觀眾就到哪。
-        </h2>
-        <p>打開跟隨後，觀眾畫面鎖定在主控台目前的投影片，觀眾不能自己翻頁。</p>
-        <p className="immerslides-note">
-          講者的位置經由 Durable Object 房間即時送到每個觀眾頁。
-        </p>
-      </div>
-      <div>
-        <span className="immerslides-label">離開與回來</span>
-        <h2>
-          關掉跟隨，
-          <br />
-          觀眾回到自己的位置。
-        </h2>
-        <p>
-          觀眾重新整理或分享網址，仍會回到講者目前的那一頁，直到房間送出位置。
-        </p>
-        <p className="immerslides-note">
-          關掉跟隨後，播放器從它離開的那一頁接著讓觀眾自己翻。
-        </p>
-      </div>
+      <FollowLiveColumn />
+      <FollowResumeColumn />
     </div>
+  );
+}
+
+function PresenterCueColumn() {
+  return (
+    <SlideColumn
+      label="按 P 開啟"
+      heading={
+        <>
+          觀眾看簡報，
+          <br />
+          你掌握下一步。
+        </>
+      }
+    >
+      <p>獨立視窗顯示目前畫面、下一個畫面、講稿與計時。</p>
+      <p className="immerslides-note">
+        也可使用工具列的簡報者模式按鈕。開啟後將觀眾畫面移到投影螢幕。
+      </p>
+    </SlideColumn>
+  );
+}
+
+function PresenterSyncColumn() {
+  return (
+    <SlideColumn
+      label="同步播放"
+      heading={
+        <>
+          分段講解，
+          <br />
+          也接得上。
+        </>
+      }
+    >
+      <p>
+        在任一視窗前進或後退，另一邊同步更新。程式碼與流程的下一段也會出現在預覽中。
+      </p>
+      <p className="immerslides-note">
+        講稿只顯示在簡報者視窗。每頁可用 notes 補上自己的講解重點。
+      </p>
+    </SlideColumn>
   );
 }
 
 function PresenterMode() {
   return (
     <div className="immerslides-columns">
-      <div>
-        <span className="immerslides-label">按 P 開啟</span>
-        <h2>
-          觀眾看簡報，
-          <br />
-          你掌握下一步。
-        </h2>
-        <p>獨立視窗顯示目前畫面、下一個畫面、講稿與計時。</p>
-        <p className="immerslides-note">
-          也可使用工具列的簡報者模式按鈕。開啟後將觀眾畫面移到投影螢幕。
-        </p>
-      </div>
-      <div>
-        <span className="immerslides-label">同步播放</span>
-        <h2>
-          分段講解，
-          <br />
-          也接得上。
-        </h2>
-        <p>
-          在任一視窗前進或後退，另一邊同步更新。程式碼與流程的下一段也會出現在預覽中。
-        </p>
-        <p className="immerslides-note">
-          講稿只顯示在簡報者視窗。每頁可用 notes 補上自己的講解重點。
-        </p>
-      </div>
+      <PresenterCueColumn />
+      <PresenterSyncColumn />
     </div>
+  );
+}
+
+function pageLinkSnippet(href: string) {
+  return `getSlideHref(deck, 'code', 1)
+// ${href}
+const slide = {
+  id: 'code',
+  slug: 'code-walkthrough'
+};`;
+}
+
+function PageLinkIntro({ href }: { href: string }) {
+  return (
+    <SlideColumn
+      label="直接連到一個畫面"
+      heading={
+        <>
+          每一頁，
+          <br />
+          都有自己的網址。
+        </>
+      }
+    >
+      <p>
+        網址輸入 #/15 可前往第 15 頁。
+        <br />
+        直接鍵入頁數，或編輯下方頁碼，
+        <br />
+        再按 Enter 跳頁。換頁會更新網址，
+        <br />
+        支援重新整理與瀏覽器前後導覽。
+      </p>
+      <p className="immerslides-note">
+        <a href={href}>開啟程式碼第二段</a>
+      </p>
+    </SlideColumn>
+  );
+}
+
+function PageLinkSnippet({ href }: { href: string }) {
+  return (
+    <SlideColumn label="getSlideHref">
+      <CodeBlock filename="頁面連結 · ts" language="ts">
+        {pageLinkSnippet(href)}
+      </CodeBlock>
+      <p className="immerslides-note">
+        未指定 slug 時由標題產生。也可用章節標題的 slug 前往該章首頁，例如{' '}
+        <a href="#/版型與內容">版型與內容</a>。
+      </p>
+    </SlideColumn>
   );
 }
 
@@ -539,42 +663,8 @@ function PageLinks() {
   const code = getSlideHref(deck, 'code', 1);
   return (
     <div className="immerslides-columns">
-      <div>
-        <span className="immerslides-label">直接連到一個畫面</span>
-        <h2>
-          每一頁，
-          <br />
-          都有自己的網址。
-        </h2>
-        <p>
-          網址輸入 #/15 可前往第 15 頁。
-          <br />
-          直接鍵入頁數，或編輯下方頁碼，
-          <br />
-          再按 Enter 跳頁。換頁會更新網址，
-          <br />
-          支援重新整理與瀏覽器前後導覽。
-        </p>
-        <p className="immerslides-note">
-          <a href={code}>開啟程式碼第二段</a>
-        </p>
-      </div>
-      <div>
-        <span className="immerslides-label">getSlideHref</span>
-        <CodeBlock
-          filename="頁面連結 · ts"
-          language="ts"
-        >{`getSlideHref(deck, 'code', 1)
-// ${code}
-const slide = {
-  id: 'code',
-  slug: 'code-walkthrough'
-};`}</CodeBlock>
-        <p className="immerslides-note">
-          未指定 slug 時由標題產生。也可用章節標題的 slug 前往該章首頁，例如{' '}
-          <a href="#/版型與內容">版型與內容</a>。
-        </p>
-      </div>
+      <PageLinkIntro href={code} />
+      <PageLinkSnippet href={code} />
     </div>
   );
 }

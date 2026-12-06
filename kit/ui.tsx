@@ -126,18 +126,15 @@ export function Reveal({
 /** Shows `children`; when `rollKey` changes, the old content scrolls out and the new
  *  content scrolls in. Going forward rolls up, going back rolls down. Use it for text
  *  that is replaced on each click. */
-export function Roll({
-  rollKey,
-  children,
-}: {
-  rollKey: number;
-  children: ReactNode;
-}) {
-  const [view, setView] = useState<{
-    key: number;
-    dir: 1 | -1;
-    out: { node: ReactNode } | null;
-  }>({
+type RollView = {
+  key: number;
+  dir: 1 | -1;
+  out: { node: ReactNode } | null;
+};
+
+/* Which way the content rolls, and the content that is rolling out. */
+function useRollView(rollKey: number, children: ReactNode) {
+  const [view, setView] = useState<RollView>({
     key: rollKey,
     dir: 1,
     out: null,
@@ -162,7 +159,12 @@ export function Roll({
     );
     return () => window.clearTimeout(t);
   }, [view.out]);
+  return view;
+}
 
+export function Roll(props: { rollKey: number; children: ReactNode }) {
+  const { rollKey, children } = props;
+  const view = useRollView(rollKey, children);
   return (
     <div className={'kit-roll'} style={{ '--dir': view.dir } as CSSProperties}>
       {view.out && (

@@ -7,12 +7,8 @@ export type StepDescriptionProps = {
   children?: ReactNode;
 };
 
-export function StepDescription({
-  title,
-  children,
-  step,
-  count,
-}: Readonly<StepDescriptionProps>) {
+/* A step needs a positive count and an in-range integer position. */
+function checkStep(step: number, count: number) {
   if (
     !Number.isInteger(count) ||
     count < 1 ||
@@ -23,6 +19,11 @@ export function StepDescription({
     throw new Error(
       'Step descriptions need a positive count and an in-range integer step.',
     );
+}
+
+export function StepDescription(props: Readonly<StepDescriptionProps>) {
+  const { title, children, step, count } = props;
+  checkStep(step, count);
   return (
     <aside
       className="immerslides-step-explanation"

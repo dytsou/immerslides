@@ -16,29 +16,36 @@ export type PresenterAdminConsoleProps = {
   locale?: Locale;
 };
 
-export function PresenterAdminConsole({
-  deck,
-  api,
-  channel,
-  audienceHref,
-  header,
-  locale,
-}: PresenterAdminConsoleProps) {
-  const [cue, setCue] = useState<Cue | null>(null);
+/* Saves the cue on the server, so the audience pages can follow it. A failed save is ignored. */
+function postCue(api: string, next: Cue) {
+  void fetch(`${api}/flags/cue`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slideId: next.slideId, step: next.step }),
+  }).catch(() => {});
+}
 
+/* The presenter console for this deck: cue changes are saved to the server, and the chapter switches sit
+   beside the panels. */
+export function PresenterAdminConsole(props: PresenterAdminConsoleProps) {
+  const { deck, api, channel, audienceHref, header, locale } = props;
+  const [cue, setCue] = useState<Cue | null>(null);
   const publish = useCallback(
     (next: Cue) => {
       setCue(next);
-      void fetch(`${api}/flags/cue`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slideId: next.slideId, step: next.step }),
-      }).catch(() => {});
+      postCue(api, next);
     },
     [api],
   );
-
+  const panels = deck.chapters?.length ? (
+    <ChapterSwitches
+      deck={deck}
+      api={api}
+      channel={channel}
+      slideId={cue?.slideId}
+    />
+  ) : undefined;
   return (
     <PresenterConsole
       deck={deck}
@@ -47,16 +54,7 @@ export function PresenterAdminConsole({
       header={header}
       locale={locale}
       onCueChange={publish}
-      panels={
-        deck.chapters?.length ? (
-          <ChapterSwitches
-            deck={deck}
-            api={api}
-            channel={channel}
-            slideId={cue?.slideId}
-          />
-        ) : undefined
-      }
+      panels={panels}
     />
   );
 }
