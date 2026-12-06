@@ -48,13 +48,13 @@ pnpm dev
 1. **不安裝，直接執行**（只建立一次時）：
 
    ```sh
-   pnpm dlx immerslides@beta create my-presentation
+   pnpm dlx immerslides create my-presentation
    ```
 
 2. **全域安裝一次，之後任何地方都能用**：
 
    ```sh
-   pnpm add -g immerslides@beta
+   pnpm add -g immerslides
    immerslides create my-presentation
    ```
 
@@ -66,7 +66,7 @@ pnpm dev
    pnpm exec immerslides create ../my-presentation
    ```
 
-   這只在已安裝 `immerslides` 的專案裡有效，例如前面建立的專案。在其他目錄，`pnpm exec` 會回報找不到指令。要先加入依賴，執行 `pnpm add -D immerslides@beta`。
+   這只在已安裝 `immerslides` 的專案裡有效，例如前面建立的專案。在其他目錄，`pnpm exec` 會回報找不到指令。要先加入依賴，執行 `pnpm add -D immerslides`。
 
 然後進入新專案：
 
@@ -78,7 +78,7 @@ pnpm dev
 
 `create` 指令會把 starter 專案與兩個 agent skill 複製到新目錄。它不會寫入非空目錄，也不會安裝依賴，所以要先執行 `pnpm install`。
 
-`@beta` 指向目前的預發行版。`latest` 仍指向較舊的版本，所以不加 `@beta` 會拿到那個舊的 CLI。pnpm 解析 tag 時會跳過 24 小時內才發佈的版本，所以發佈後一段時間內，`@beta` 可能裝到比最新版更舊的版本。在那之前，請使用明確版本，例如 `immerslides@1.0.0-beta-8`。
+`immerslides` 會安裝目前的正式版 1.0.0。pnpm 解析 tag 時會跳過 24 小時內才發佈的版本，所以發佈後一天內，`immerslides` 可能裝到比最新版更舊的版本。在那之前，請使用明確版本，例如 `immerslides@1.0.0`。
 
 若改從 GitHub Packages 安裝，請為 `@<repository-owner>` scope 設定 registry，並以具備 `read:packages` 權限的帳號登入。CLI 產生的專案會透過 npm alias 把 scoped 套件對應為 `immerslides`，匯入路徑不變。
 
@@ -333,7 +333,7 @@ Skill 會說明每項任務應閱讀哪份參考文件，以及應避免的錯�
 | 修改投影片後，保存的進度跳到錯誤的步驟。                                                                | 調整頁面或步驟後增加 `version`。要重新開始，使用 `fresh` 或說明中的從頭開始。                                                                                                                                                                                                             |
 | 安裝或開發伺服器出現 Node 版本錯誤。                                                                    | 使用 Node.js 26 以上（見 `.nvmrc`）。                                                                                                                                                                                                                                                     |
 | 在 Apple Silicon Mac 上執行 `pnpm build` 出現 `Unable to resolve @typescript/typescript-darwin-arm64`。 | 目前的 pnpm 是 x64 版，透過 Rosetta 執行，只會安裝 x64 的 TypeScript 編譯器。`1.0.0-beta-8` 之後建立的專案已包含修正用的 `pnpm-workspace.yaml`。較舊的專案請新增 `pnpm-workspace.yaml`，在 `cpu` 中列出 `x64` 與 `arm64`；或刪除 `node_modules`，再用 arm64 版 pnpm 執行 `pnpm install`。 |
-| `@beta` 裝到的版本比 npm 上列出的舊。                                                                   | pnpm 解析 tag 時會跳過 24 小時內才發佈的版本。請安裝明確版本，例如 `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`，或等一天。若只想在單一指令略過這項檢查，加上 `--config.minimumReleaseAge=0`。                                                                              |
+| `immerslides` 裝到的版本比 npm 上列出的舊。                                                             | pnpm 解析 tag 時會跳過 24 小時內才發佈的版本。請安裝明確版本，例如 `pnpm dlx immerslides@1.0.0 create my-presentation`，或等一天。若只想在單一指令略過這項檢查，加上 `--config.minimumReleaseAge=0`。                                                                                     |
 
 若頁面出現 `Cannot read properties of null (reading 'useContext')` 或 invalid hook call，代表頁面載入了兩份 React。當套件使用自己的 React 時就會發生，例如從本機 checkout 連結套件。請在 Vite 設定加入 `resolve: { dedupe: ['react', 'react-dom'] }`，讓兩邊使用同一份。
 

@@ -48,13 +48,13 @@ Run the `create` command in any one of three ways:
 1. **Without installing anything**, for a one-off project:
 
    ```sh
-   pnpm dlx immerslides@beta create my-presentation
+   pnpm dlx immerslides create my-presentation
    ```
 
 2. **Install once, then use it anywhere**:
 
    ```sh
-   pnpm add -g immerslides@beta
+   pnpm add -g immerslides
    immerslides create my-presentation
    ```
 
@@ -66,7 +66,7 @@ Run the `create` command in any one of three ways:
    pnpm exec immerslides create ../my-presentation
    ```
 
-   This works only inside a project where `immerslides` is installed, such as a project you created earlier. In any other folder, `pnpm exec` reports that the command is not found. To add the dependency first, run `pnpm add -D immerslides@beta`.
+   This works only inside a project where `immerslides` is installed, such as a project you created earlier. In any other folder, `pnpm exec` reports that the command is not found. To add the dependency first, run `pnpm add -D immerslides`.
 
 Then open the new project:
 
@@ -78,7 +78,7 @@ pnpm dev
 
 The `create` command copies the starter project and the two agent skills into the new directory. It refuses to write into a non-empty directory and does not install dependencies, so run `pnpm install` first.
 
-`@beta` selects the current pre-release. The `latest` tag still points to an older version, so without `@beta` you get that older CLI. pnpm skips versions published less than 24 hours earlier when it resolves a tag, so for a while after a release `@beta` can install an older version than the newest one. Until then, use the exact version, for example `immerslides@1.0.0-beta-8`.
+`immerslides` installs the current stable release, 1.0.0. pnpm skips versions published less than 24 hours earlier when it resolves a tag, so for a day after a release `immerslides` can install an older version than the newest one. Until then, use the exact version, for example `immerslides@1.0.0`.
 
 To install from GitHub Packages instead, set the registry for the `@<repository-owner>` scope and log in with a token that has `read:packages`. Projects created by the CLI map the scoped package to `immerslides` with an npm alias, so the import paths stay the same.
 
@@ -338,7 +338,7 @@ The skills are written for the agent: they say which reference to read for each 
 | Saved progress lands on the wrong step after you edit slides.                                            | Increase `version` when you change slides or steps. Start over with `fresh`, or restart from the help dialog.                                                                                                                                                                                                                                                                  |
 | Install or dev server fails with a Node version error.                                                   | Use Node.js 26 or later (see `.nvmrc`).                                                                                                                                                                                                                                                                                                                                        |
 | `pnpm build` fails with `Unable to resolve @typescript/typescript-darwin-arm64` on an Apple Silicon Mac. | The pnpm binary is x64, running under Rosetta, so it installs only the x64 TypeScript compiler. Projects created with `1.0.0-beta-8` or later include a `pnpm-workspace.yaml` that fixes this. For an older project, add a `pnpm-workspace.yaml` with `supportedArchitectures` listing `x64` and `arm64` under `cpu`, or delete `node_modules` and install with an arm64 pnpm. |
-| `@beta` installs an older version than the one npm lists.                                                | pnpm skips versions published less than 24 hours ago when it resolves a tag. Install the exact version, for example `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`, or wait a day. To skip the check for one command, add `--config.minimumReleaseAge=0`.                                                                                                          |
+| `immerslides` installs an older version than the one npm lists.                                          | pnpm skips versions published less than 24 hours ago when it resolves a tag. Install the exact version, for example `pnpm dlx immerslides@1.0.0 create my-presentation`, or wait a day. To skip the check for one command, add `--config.minimumReleaseAge=0`.                                                                                                                 |
 
 If a page fails with `Cannot read properties of null (reading 'useContext')` or an invalid hook call, the page has two copies of React. This happens when the package resolves its own React, for example when it is linked from a local checkout. Add `resolve: { dedupe: ['react', 'react-dom'] }` to the Vite config so both use one copy.
 

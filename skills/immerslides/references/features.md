@@ -32,7 +32,7 @@
 | 播放專屬狀態             | 計時或跨頁活動                   | `Provider` 接收 `children` 與 `fresh`。在其內使用 `usePlayback()`。預覽不掛載它。                                                                                                                                                                  |
 | 自訂畫面覆層             | 跨頁保持穩定的指引               | `Overlay` 接收播放狀態、視窗與 scale。`reserveWidth` 可為覆層預留寬度。                                                                                                                                                                            |
 | 返回入口與講義           | 與既有教材或網站整合             | `Player.homeHref` 顯示返回連結。`handout` 顯示說明中的教材連結。                                                                                                                                                                                   |
-| 新專案與 project skill   | 重用相同技術與風格               | `pnpm dlx immerslides@beta create <directory>` 複製 starter 與 skill，其他執行方式見 README。使用 pnpm 安裝及建置。                                                                                                                                |
+| 新專案與 project skill   | 重用相同技術與風格               | `pnpm dlx immerslides create <directory>` 複製 starter 與 skill，其他執行方式見 README。使用 pnpm 安裝及建置。                                                                                                                                     |
 
 ## 自訂播放功能
 

@@ -1,7 +1,7 @@
 ---
 
 name: immerslides
-description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報。只要使用者提到 immerslides、投影片、簡報、slides、deck、講稿、講者模式、程式碼逐段講解、流程逐步聚焦、捲動閱讀版或多語言簡報，就使用這個 skill，即使沒有明確說出 immerslides。也適用於查詢套件的元件用法，或用 `pnpm dlx immerslides@beta create` 建立新專案。
+description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報。只要使用者提到 immerslides、投影片、簡報、slides、deck、講稿、講者模式、程式碼逐段講解、流程逐步聚焦、捲動閱讀版或多語言簡報，就使用這個 skill，即使沒有明確說出 immerslides。也適用於查詢套件的元件用法，或用 `pnpm dlx immerslides create` 建立新專案。
 ---
 
 # immerslides
@@ -11,7 +11,7 @@ description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報�
 ## 開始前
 
 1. 讀取專案的 `package.json`、`src/deck.tsx` 與 `src/config.ts`。保留既有的命名、內容順序與使用者指定的視覺要求。修改既有簡報時直接編輯內容，不重新建立專案。
-2. 新專案使用 `pnpm dlx immerslides@beta create <directory>`。CLI 不覆寫非空目錄，也不安裝依賴，建立後要執行 `pnpm install`。若使用者要測試尚未發佈的本機套件，改用他提供的 tarball。
+2. 新專案使用 `pnpm dlx immerslides create <directory>`。CLI 不覆寫非空目錄，也不安裝依賴，建立後要執行 `pnpm install`。若使用者要測試尚未發佈的本機套件，改用他提供的 tarball。
 3. 確認入口檔（starter 的 `src/mount.tsx`）匯入了 `immerslides/styles.css`。缺少這行時，播放器沒有版型，這是最常見的問題。
 4. 使用 pnpm，版本依 `packageManager` 欄位。保留 `pnpm-lock.yaml`，不新增其他套件管理器的 lockfile。
 
