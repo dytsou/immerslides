@@ -20,6 +20,7 @@ export const SitePage = memo(function SitePage({
   onLayout,
   sections,
   minScale,
+  column,
 }: {
   deck: DeckDefinition;
   index: number;
@@ -32,6 +33,8 @@ export const SitePage = memo(function SitePage({
   onLayout: (index: number, layout: Layout) => void;
   sections: RefObject<(HTMLElement | null)[]>;
   minScale: number;
+  /** Column mode: the page's stage height comes from the track, not from this measurement. */
+  column: boolean;
 }) {
   const slide = deck.slides[index];
   const { locale } = useI18n();
@@ -73,12 +76,13 @@ export const SitePage = memo(function SitePage({
       const content =
         portrait || reduced || design > height / scale + 1 ? natural : height;
       const stageHeight = portrait ? Math.min(height, natural) : height;
-      stage.current!.style.height = reduced
-        ? `${content}px`
-        : portrait
-          ? `${stageHeight}px`
-          : '';
-      onLayout(index, { scale, content, stage: stageHeight });
+      if (!column) stage.current!.style.height = reduced ? `${content}px` : '';
+      onLayout(index, {
+        scale,
+        content,
+        stage: stageHeight,
+        viewport: `${width}x${height}`,
+      });
     };
     measure();
     let request = 0;
@@ -91,7 +95,14 @@ export const SitePage = memo(function SitePage({
       observer.disconnect();
       cancelAnimationFrame(request);
     };
-  }, [deck.size, index, viewport, reduced, onLayout, minScale]);
+  }, [deck.size, index, viewport, reduced, onLayout, minScale, column]);
+  // Column mode: the stage is exactly as tall as the page's place in the column, the same number the
+  // track uses to place the pages below it, so the two can never disagree.
+  const columnHeight = column && !reduced && segment ? segment.viewport : null;
+  useLayoutEffect(() => {
+    if (columnHeight !== null)
+      stage.current!.style.height = `${columnHeight}px`;
+  }, [columnHeight]);
   return (
     <section
       ref={(element) => {

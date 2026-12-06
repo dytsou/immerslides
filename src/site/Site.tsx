@@ -109,14 +109,24 @@ function SiteView({
   });
 
   const onLayout = useCallback(
-    (index: number, layout: Layout) =>
+    (index: number, measured: Layout) =>
       setLayouts((current) => {
         const previous = current[index];
+        // On one screen size a page keeps the tallest height it has had. Its steps can reveal and hide
+        // content, and the pages below must not jump up and down with it.
+        const layout: Layout = {
+          ...measured,
+          stage:
+            previous && previous.viewport === measured.viewport
+              ? Math.max(previous.stage, measured.stage)
+              : measured.stage,
+        };
         if (
           previous &&
           Math.abs(previous.scale - layout.scale) < 1e-4 &&
           Math.abs(previous.content - layout.content) < 0.5 &&
-          previous.stage === layout.stage
+          previous.stage === layout.stage &&
+          previous.viewport === layout.viewport
         )
           return current;
         const next = current.slice();
@@ -331,6 +341,7 @@ function SiteView({
                   onLayout={onLayout}
                   sections={sections}
                   minScale={minScale}
+                  column={Boolean(track?.column)}
                 />
               ));
             if (!viewport || reduced || !track?.column) return pages;

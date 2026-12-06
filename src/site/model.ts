@@ -1,6 +1,12 @@
 export type Viewport = { width: number; height: number };
-/** `content` is the slide's drawn height; `stage` is how tall its page is on the screen. */
-export type Layout = { scale: number; content: number; stage: number };
+/** `content` is the slide's drawn height; `stage` is how tall its page is on the screen. `viewport`
+    identifies the screen size the measurement was taken on. */
+export type Layout = {
+  scale: number;
+  content: number;
+  stage: number;
+  viewport: string;
+};
 export type View = { step: number; active: boolean; front: boolean };
 export type Anchor = { index: number; local: number; reduced: boolean };
 
