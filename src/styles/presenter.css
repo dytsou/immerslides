@@ -358,7 +358,7 @@
   border: 1px solid #d8dae0;
   border-radius: 14px;
   background: white;
-  color: #86868b;
+  color: #636366;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -398,7 +398,7 @@
   font-size: 14px;
 }
 .immerslides-presenter .chapter-card[aria-checked="true"] .chapter-status {
-  color: #0071e3;
+  color: #0064c8;
 }
 .immerslides-presenter .presenter-switch:disabled,
 .immerslides-presenter .chapter-card:disabled,

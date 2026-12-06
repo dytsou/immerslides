@@ -1,6 +1,11 @@
 import { isShown } from '../../flagship/chapters.js';
 import type { ItemsProps } from './types.js';
 
+/* The label of a chapter that is not switching: shown or hidden. */
+function stateLabel(shown: boolean, labels: ItemsProps['labels']) {
+  return shown ? labels.shown : labels.hidden;
+}
+
 /* One chapter as a card: its number, its title, and whether it is shown. */
 export function ChapterItem({
   index,
@@ -19,6 +24,7 @@ export function ChapterItem({
   value: boolean | undefined;
 }) {
   const shown = value !== false;
+  const status = busy.has(id) ? labels.switching : stateLabel(shown, labels);
   return (
     <li>
       <button
@@ -34,13 +40,7 @@ export function ChapterItem({
         </span>
         <span className="chapter-text">
           <span className="chapter-title">{title}</span>
-          <span className="chapter-status">
-            {busy.has(id)
-              ? labels.switching
-              : shown
-                ? labels.shown
-                : labels.hidden}
-          </span>
+          <span className="chapter-status">{status}</span>
         </span>
       </button>
     </li>

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -22,8 +23,19 @@ const run = (command, args) => {
   return spawnSync(command, args, { cwd: root, stdio: 'inherit' }).status === 0;
 };
 
-/* A deploy ships what is on disk, so it must come from committed code only. */
-const status = spawnSync('git', ['status', '--porcelain'], {
+/* A deploy ships what is on disk, so it must come from committed code only. git runs from a fixed
+   system location, not from whichever directory on PATH is found first. */
+const gitPaths = [
+  '/usr/bin/git',
+  '/opt/homebrew/bin/git',
+  '/usr/local/bin/git',
+];
+const git = gitPaths.find((candidate) => existsSync(candidate));
+if (!git) {
+  console.error('git was not found in a fixed location. Deployment stopped.');
+  process.exit(1);
+}
+const status = spawnSync(git, ['status', '--porcelain'], {
   cwd: root,
   encoding: 'utf8',
 });

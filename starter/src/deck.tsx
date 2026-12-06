@@ -460,7 +460,7 @@ function Integration() {
 
 /* The console panel, drawn with the admin console's own markup and classes, so the package stylesheet
    draws it the way the console draws it. Decorative: the controls are not interactive here. */
-function ConsolePanel({ follow }: { follow: boolean }) {
+function ConsolePanel({ follow }: Readonly<{ follow: boolean }>) {
   const chapters = deck.chapters ?? [];
   const shownChapters = chapters.filter((chapter) => chapter.id !== 'extend');
   return (
