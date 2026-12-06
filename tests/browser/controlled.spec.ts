@@ -58,3 +58,16 @@ test('a follow page with no cue yet shows the slide its address names', async ({
   await page.goto('/controlled/?mode=follow-url#/integration');
   await expect(current(page)).toHaveAttribute('data-slide', 'integration');
 });
+
+test('a player that leaves controlled mode resumes where the cue left it', async ({
+  page,
+}) => {
+  await page.goto('/controlled/?mode=controlled');
+  await expect(current(page)).toHaveAttribute('data-slide', 'code');
+  await page.click('#go-free');
+  await expect(current(page)).toHaveAttribute('data-slide', 'code');
+  await expect.poll(() => new URL(page.url()).hash).not.toBe('');
+  const resumed = page.url();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => page.url()).not.toBe(resumed);
+});

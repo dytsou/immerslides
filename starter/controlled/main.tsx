@@ -32,4 +32,7 @@ if (mode === 'follow') {
   document
     .getElementById('go-integration')!
     .addEventListener('click', () => show({ slideId: 'integration', step: 0 }));
+  document
+    .getElementById('go-free')!
+    .addEventListener('click', () => root.render(plain));
 }

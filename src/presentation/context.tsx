@@ -65,6 +65,21 @@ export function PlaybackProvider({
         : cueState(deck, { slideId: cueSlideId, step: cueStep }),
     [own, deck, cueSlideId, cueStep],
   );
+  /* Leaving controlled mode resumes from the cue's position, so the player does not jump back to
+     wherever its own state was before the cue. Entering it needs nothing: the cue takes over. */
+  const shown = useRef(state);
+  const wasControlled = useRef(controlled);
+  useEffect(() => {
+    if (controlled) {
+      shown.current = state;
+    } else if (wasControlled.current) {
+      dispatch({
+        type: 'navigate',
+        target: { slideId: shown.current.slideId, step: shown.current.step },
+      });
+    }
+    wasControlled.current = controlled;
+  }, [controlled, state]);
   const act = useCallback(
     (action: NavigationAction) => {
       if (!controlled) dispatch(action);
