@@ -12,7 +12,6 @@ const configured: FlagshipEnv = {
   CF_API_TOKEN: 'token',
 };
 
-/* The Flagship REST answer: two chapter flags and one unrelated flag. */
 const flagList = {
   result: [
     {
@@ -129,5 +128,40 @@ describe('setChapterFlag', () => {
       status: 404,
       error: 'missing-flag',
     });
+  });
+});
+
+describe('the audience read without Flagship credentials', () => {
+  it('never calls the REST API, and answers from the binding', async () => {
+    const spy = stubFetch(() => Response.json(flagList));
+    const binding = {
+      getBooleanValue: async (key: string) => key !== 'chapter-concepts',
+    };
+    const res = await chapterFlagsResponse(
+      new Request('https://example.test/api/chapters?ids=intro,concepts'),
+      { FLAGS: binding },
+    );
+    expect(await res.json()).toEqual({ intro: true, concepts: false });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('asks the API once for a failed read within the cache time, not on every poll', async () => {
+    const spy = stubFetch(() => new Response('{}', { status: 500 }));
+    const env = {
+      ...configured,
+      FLAGSHIP_APP_ID: `app-${Math.random()}`,
+      FLAGS: { getBooleanValue: async () => false },
+    };
+    const first = await chapterFlagsResponse(
+      new Request('https://example.test/api/chapters?ids=intro'),
+      env,
+    );
+    const second = await chapterFlagsResponse(
+      new Request('https://example.test/api/chapters?ids=intro'),
+      env,
+    );
+    expect(await first.json()).toEqual({ intro: false });
+    expect(await second.json()).toEqual({ intro: false });
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

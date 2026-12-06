@@ -1,13 +1,15 @@
-import type { ChapterFlags } from './chapters.js';
+import { type ChapterFlags, isShown } from './chapters.js';
+import { FLAG_CACHE_TTL_MS } from './timing.js';
 
 /* ───────── Chapter switches on Cloudflare Flagship (server) ─────────
    One boolean flag per chapter, named `<prefix><chapter id>`, with variations on and off and no
    rules. Switching a chapter patches the flag's default variation.
 
-   The audience reads the flags through the Flagship binding (`FLAGS`), and falls back to the
-   REST API's cached answer when the API is configured. The console reads and writes through the
-   REST API, so it shows the value it just saved. A flag that is missing, or that cannot be
-   evaluated, counts as shown: the deck keeps working when Flagship does not answer.
+   The audience reads the flag list from the Flagship REST API when the API is configured, and from
+   the Flagship binding (`FLAGS`) otherwise. The REST answer is cached for FLAG_CACHE_TTL_MS in each
+   isolate, failures included. The console reads and writes through the REST API, so it always
+   reads fresh and shows the value it just saved. A flag that is missing, or cannot be evaluated,
+   counts as shown (isShown), so the deck keeps working when Flagship does not answer.
 
    Framework-free: plain Request in, Response out. The app decides the routes. */
 
@@ -16,7 +18,7 @@ export type FlagshipBinding = {
 };
 
 export type FlagshipEnv = {
-  /** The Flagship binding. Read path when the REST API is not configured. */
+  /** The Flagship binding. The audience's read path when the REST API is not configured. */
   FLAGS?: FlagshipBinding;
   CF_ACCOUNT_ID?: string;
   FLAGSHIP_APP_ID?: string;
@@ -34,11 +36,8 @@ export type FlagshipResult<T> =
   | { ok: false; status: number; error: string };
 
 const DEFAULT_PREFIX = 'chapter-';
-/* The audience polls every few seconds. Keeping the REST answer this long per isolate holds API
-   calls to about one per isolate every CONFIG_TTL_MS, well under the API rate limit. */
-const CONFIG_TTL_MS = 2000;
 /* Chapter IDs from the page are checked only for shape; the flags themselves say what exists. */
-const CHAPTER_ID = /^[a-z][a-z0-9-]{0,40}$/;
+const CHAPTER_ID_SHAPE = /^[a-z][a-z0-9-]{0,40}$/;
 const noStore = { 'Cache-Control': 'no-store' };
 
 type FlagRecord = {
@@ -51,9 +50,15 @@ type ApiBody = {
   errors?: { message?: string }[];
 } | null;
 
-const memo = new Map<string, { at: number; flags: ChapterFlags }>();
+/* One cache per isolate: a switch made in this isolate is seen here at once, and elsewhere within
+   FLAG_CACHE_TTL_MS. A failed read is cached as null for the same time, so an outage costs one
+   request per isolate per TTL, not one per poll. */
+type CachedFlags = { at: number; flags: ChapterFlags | null };
+const isolateFlagCache = new Map<string, CachedFlags>();
+const cacheKey = (env: FlagshipEnv, prefix: string) =>
+  `${env.FLAGSHIP_APP_ID}:${prefix}`;
 
-const configured = (env: FlagshipEnv) =>
+const hasApiCredentials = (env: FlagshipEnv) =>
   Boolean(env.CF_API_TOKEN && env.CF_ACCOUNT_ID && env.FLAGSHIP_APP_ID);
 
 async function flagshipApi(
@@ -75,18 +80,34 @@ async function flagshipApi(
   return { status: res.status, body };
 }
 
-/** Chapter ID → shown, from the REST API. Null when the API does not answer. */
-async function readConfig(
+/** Chapter flags from the REST API, or null when the API is not configured or does not answer.
+    This is the only place that calls the API for reading, so the credentials are checked here. */
+async function readFlagsFromApi(
   env: FlagshipEnv,
   prefix: string,
   { fresh }: { fresh: boolean },
 ): Promise<ChapterFlags | null> {
-  const key = `${env.FLAGSHIP_APP_ID}:${prefix}`;
-  const cached = memo.get(key);
-  if (!fresh && cached && Date.now() - cached.at < CONFIG_TTL_MS) {
+  if (!hasApiCredentials(env)) return null;
+  const key = cacheKey(env, prefix);
+  const cached = isolateFlagCache.get(key);
+  if (!fresh && cached && Date.now() - cached.at < FLAG_CACHE_TTL_MS) {
     return cached.flags;
   }
-  const { status, body } = await flagshipApi(env, '/flags?limit=200');
+  const flags = await fetchFlagList(env, prefix);
+  isolateFlagCache.set(key, { at: Date.now(), flags });
+  return flags;
+}
+
+async function fetchFlagList(
+  env: FlagshipEnv,
+  prefix: string,
+): Promise<ChapterFlags | null> {
+  const { status, body } = await flagshipApi(env, '/flags?limit=200').catch(
+    () => ({
+      status: 0,
+      body: null,
+    }),
+  );
   if (status !== 200) return null;
   const result = body?.result;
   const records: FlagRecord[] = Array.isArray(result)
@@ -98,7 +119,6 @@ async function readConfig(
     flags[flag.key.slice(prefix.length)] =
       flag.variations?.[flag.default_variation] === true;
   }
-  memo.set(key, { at: Date.now(), flags });
   return flags;
 }
 
@@ -112,20 +132,19 @@ export async function chapterFlagsResponse(
   const ids = [
     ...new Set((new URL(request.url).searchParams.get('ids') ?? '').split(',')),
   ]
-    .filter((id) => CHAPTER_ID.test(id))
+    .filter((id) => CHAPTER_ID_SHAPE.test(id))
     .slice(0, 32);
-  const config = await readConfig(env, prefix, { fresh: false }).catch(
-    () => null,
-  );
-  const shown = config
-    ? ids.map((id) => config[id] ?? true)
+  const flags = await readFlagsFromApi(env, prefix, { fresh: false });
+  const shown = flags
+    ? ids.map((id) => isShown(flags, id))
     : await Promise.all(
-        ids.map(
-          async (id) =>
-            (await env.FLAGS?.getBooleanValue(prefix + id, true).catch(
-              () => true,
-            )) ?? true,
-        ),
+        ids.map(async (id) => {
+          const value = await env.FLAGS?.getBooleanValue(
+            prefix + id,
+            true,
+          ).catch(() => true);
+          return value ?? true;
+        }),
       );
   return Response.json(Object.fromEntries(ids.map((id, i) => [id, shown[i]])), {
     headers: noStore,
@@ -137,10 +156,10 @@ export async function listChapterFlags(
   env: FlagshipEnv,
   options: FlagshipOptions = {},
 ): Promise<FlagshipResult<ChapterFlags>> {
-  if (!configured(env)) {
+  if (!hasApiCredentials(env)) {
     return { ok: false, status: 503, error: 'not-configured' };
   }
-  const flags = await readConfig(env, options.prefix ?? DEFAULT_PREFIX, {
+  const flags = await readFlagsFromApi(env, options.prefix ?? DEFAULT_PREFIX, {
     fresh: true,
   });
   if (!flags) {
@@ -156,10 +175,10 @@ export async function setChapterFlag(
   shown: boolean,
   options: FlagshipOptions = {},
 ): Promise<FlagshipResult<true>> {
-  if (!CHAPTER_ID.test(id)) {
+  if (!CHAPTER_ID_SHAPE.test(id)) {
     return { ok: false, status: 400, error: 'bad-chapter' };
   }
-  if (!configured(env)) {
+  if (!hasApiCredentials(env)) {
     return { ok: false, status: 503, error: 'not-configured' };
   }
   const prefix = options.prefix ?? DEFAULT_PREFIX;
@@ -180,7 +199,6 @@ export async function setChapterFlag(
         .join('; ') || `Flagship API ${status}`;
     return { ok: false, status: 502, error: message };
   }
-  /* This isolate answers the new value at once; others within CONFIG_TTL_MS. */
-  memo.delete(`${env.FLAGSHIP_APP_ID}:${prefix}`);
+  isolateFlagCache.delete(cacheKey(env, prefix));
   return { ok: true, value: true };
 }

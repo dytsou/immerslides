@@ -5,13 +5,12 @@ import {
   type SlideId,
 } from 'immerslides';
 
-/* ───────── Chapter gate ─────────
-   Hides chapters from the audience. Each chapter ID has a flag: shown or hidden. A chapter with no
-   flag counts as shown, so with no flags the whole deck is shown. These functions are pure: the
-   flags can come from flagship/client.tsx, from a test, or from anywhere else. */
-
 /** Chapter ID → shown. */
 export type ChapterFlags = Readonly<Record<string, boolean>>;
+
+/** Whether a chapter is shown. A chapter with no flag counts as shown, so a deck with no flags shows every chapter. */
+export const isShown = (flags: ChapterFlags, chapter: string): boolean =>
+  flags[chapter] !== false;
 
 /** Chapter of every slide. A slide belongs to the last chapter that starts at or before it. Slides
     before the first chapter belong to no chapter, and they always show. */
@@ -53,7 +52,7 @@ export function visibleDeck(
   const chapters = chapterOfSlides(deck);
   const shown = (id: SlideId) => {
     const chapter = chapters.get(id);
-    return chapter === undefined || flags[chapter] !== false;
+    return chapter === undefined || isShown(flags, chapter);
   };
   const slides: SlideDefinition[] = deck.slides
     .filter((slide) => shown(slide.id))

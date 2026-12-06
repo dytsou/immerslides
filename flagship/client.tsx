@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChapterFlags } from './chapters.js';
-
-/* ───────── Chapter flags on the audience page ─────────
-   Polls the chapter API every few seconds, and when the tab comes back. The console also pushes
-   new flags over a BroadcastChannel (announceChapterFlags), so an open chapter appears at once in
-   every audience tab of this browser. */
-
-/* After a push, polls are ignored for this long: the Worker answers from a cache for a moment, so a
-   poll in flight may still carry the old value. */
-const PIN_MS = 5000;
+import { type ChapterFlags, isShown } from './chapters.js';
+import { PIN_MS } from './timing.js';
 
 /** The chapter API's URL for these chapter IDs. `api` is the route, e.g. `/talk/api/chapters`. */
 export function chapterFlagsEndpoint(
@@ -45,7 +37,7 @@ export function useChapterFlags({
       if (!alive) return;
       if (pin) pinnedUntil.current = Date.now() + PIN_MS;
       setFlags((current) =>
-        current && sameFlags(current, next) ? current : next,
+        current && sameVisibleFlags(current, next) ? current : next,
       );
     };
     const poll = async () => {
@@ -90,12 +82,12 @@ async function readFlags(endpoint: string): Promise<ChapterFlags | null> {
 }
 
 /** Two flag maps show the same deck when every chapter reads the same (a missing flag is shown). */
-function sameFlags(a: ChapterFlags, b: ChapterFlags) {
+function sameVisibleFlags(a: ChapterFlags, b: ChapterFlags) {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].every((key) => (a[key] ?? true) === (b[key] ?? true));
+  return [...keys].every((key) => isShown(a, key) === isShown(b, key));
 }
 
-/** The console's end of the channel: announces new flags to every audience tab of this browser. */
+/** A channel for chapter flags. The console announces on it, and each audience page listens to it. */
 export function openChapterChannel(channel: string) {
   const name = `${channel}:chapters`;
   if (typeof BroadcastChannel === 'undefined') {

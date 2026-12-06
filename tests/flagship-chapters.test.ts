@@ -6,7 +6,6 @@ import {
 } from '../flagship/chapters.js';
 import type { DeckDefinition } from '../src/presentation/types.js';
 
-/* A small deck: an opening slide, two chapters, and a closing slide that belongs to the second. */
 const deck = {
   id: 'talk',
   title: 'Talk',

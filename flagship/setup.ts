@@ -1,10 +1,5 @@
-/* ───────── Creating the chapter flags ─────────
-   Creates the Flagship app and one flag per chapter, with each flag on (so the deck looks the same
-   until a chapter is switched off). Safe to run again: existing flags are kept as they are.
-
-   The Cloudflare CLI is passed in, so the caller decides how to run it (for example `npx cf`). It
-   takes the CLI's arguments and returns its parsed JSON output, and throws when the command fails. */
-
+/** Runs the Cloudflare CLI with these arguments. Returns its parsed JSON output, and throws an
+    error with the CLI's stderr when the command fails. */
 export type CloudflareCli = (args: string[]) => unknown;
 
 export type SetupChapterFlagsOptions = {
