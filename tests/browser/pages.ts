@@ -8,7 +8,7 @@ export const INTEGRATION = '把套件與製作流程一起帶走';
 
 /** The total number of pages, from the page counter ("/ N"). */
 export async function totalPages(page: Page): Promise<number> {
-  const text = await page.locator('.nav-position span').innerText();
+  const text = (await page.locator('.nav-position span').textContent()) ?? '';
   return Number(text.replace(/\D/g, ''));
 }
 
