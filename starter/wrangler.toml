@@ -1,0 +1,6 @@
+# Static deck: no Worker code. The build writes every page (/, /slides/, /site/, /presenter/) to dist.
+name = "immerslides-starter"
+compatibility_date = "2026-12-07"
+
+[assets]
+directory = "./dist"

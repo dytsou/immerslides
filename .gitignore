@@ -1,6 +1,7 @@
 node_modules/
 dist/
 starter/dist/
+.wrangler/
 artifacts/
 test-results/
 playwright-report/

@@ -60,10 +60,12 @@ try {
       ),
     );
     await mkdir(destination, { recursive: true });
-    // Build output, installed dependencies, and macOS Finder metadata belong to the
-    // machine that made them. They are copied from a checkout, so skip them explicitly.
+    // Build output, installed dependencies, Wrangler's local state, and macOS Finder metadata belong to
+    // the machine that made them. They are copied from a checkout, so skip them explicitly.
     const skipped = (source) =>
-      !['node_modules', 'dist', '.DS_Store'].includes(path.basename(source));
+      !['node_modules', 'dist', '.wrangler', '.DS_Store'].includes(
+        path.basename(source),
+      );
     const starter = path.join(root, 'starter');
     await Promise.all(
       (await readdir(starter)).map((entry) =>
@@ -105,16 +107,34 @@ try {
         ? metadata.version
         : `npm:${metadata.name}@${metadata.version}`;
     await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
+    // The Worker name must be unique in the Cloudflare account, so it follows the project name.
+    const wranglerPath = path.join(destination, 'wrangler.toml');
+    const wrangler = await readFile(wranglerPath, 'utf8');
+    await writeFile(
+      wranglerPath,
+      wrangler.replace(
+        'name = "immerslides-starter"',
+        `name = "${project.name}"`,
+      ),
+    );
     await writeFile(
       path.join(destination, '.gitignore'),
-      'node_modules/\ndist/\n.DS_Store\n',
+      'node_modules/\ndist/\n.wrangler/\n.DS_Store\n',
     );
     // TypeScript 7 ships its compiler as a per-architecture package. A pnpm that runs under
     // emulation (an x64 pnpm on an Apple Silicon Mac, for example) would install only its own
     // architecture, and `pnpm build` would then fail. Ask for every architecture.
+    // The starter may already ship a workspace file (for example, approved build scripts for wrangler).
+    // Keep what it has and add the architectures after it.
+    const workspacePath = path.join(destination, 'pnpm-workspace.yaml');
+    const workspace = await readFile(workspacePath, 'utf8').catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      return '';
+    });
+    const separator = workspace && !workspace.endsWith('\n') ? '\n' : '';
     await writeFile(
-      path.join(destination, 'pnpm-workspace.yaml'),
-      'supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n',
+      workspacePath,
+      `${workspace}${separator}supportedArchitectures:\n  os:\n    - current\n  cpu:\n    - current\n    - x64\n    - arm64\n`,
     );
     const shellQuoteEscape = String.raw`'\''`;
     const shellDirectory = `'${destination.replaceAll("'", shellQuoteEscape)}'`;
