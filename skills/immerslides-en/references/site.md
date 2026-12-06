@@ -34,7 +34,7 @@ export function ReadingPage() {
 }
 ```
 
-`presentationHref` points to the host project's presentation entry. If the site is deployed in a subdirectory, use the URL that includes that subdirectory. `Site` does not register any host routes itself. `locale` sets the language of the site's interface and content. See the "Multiple languages" section of [authoring.md](authoring.md).
+`presentationHref` points to the host project's presentation entry. If the site is deployed in a subdirectory, use the URL that includes that subdirectory. `Site` does not register any host routes itself. `minScale` (default `0.5`) is the smallest scale a page is drawn at; pass a lower value such as `0.1` to fit the whole slide on a phone with the desktop layout. `locale` sets the language of the site's interface and content. See the "Multiple languages" section of [authoring.md](authoring.md).
 
 Site-specific CSS classes use `immersite` and `immersite-*`. Shared content components keep their existing classes. Styles are provided together by `immerslides/styles.css`.
 

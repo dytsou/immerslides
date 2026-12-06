@@ -20,6 +20,7 @@ import { parseSiteHash, siteHref } from './href.js';
 import {
   type Anchor,
   type Layout,
+  MIN_SCALE,
   sameView,
   type View,
   withHash,
@@ -33,6 +34,9 @@ export type SiteProps = {
   presentationHref?: string;
   /** Interface and content language. Defaults to the nearest provider, then `zh-Hant`. */
   locale?: Locale;
+  /** The smallest scale a page is drawn at, 0.5 by default. Lower it (for example to 0.1) to fit the
+   *  whole slide on a narrow screen. Text gets smaller, and the layout stays the same as on desktop. */
+  minScale?: number;
 };
 
 export function Site({ locale, ...props }: Readonly<SiteProps>) {
@@ -46,6 +50,7 @@ export function Site({ locale, ...props }: Readonly<SiteProps>) {
 function SiteView({
   deck: source,
   presentationHref,
+  minScale = MIN_SCALE,
 }: Readonly<Omit<SiteProps, 'locale'>>) {
   const reduced = useReducedMotion();
   const { locale, t } = useI18n();
@@ -305,6 +310,7 @@ function SiteView({
                 actions={actions[index]}
                 onLayout={onLayout}
                 sections={sections}
+                minScale={minScale}
               />
             ))}
         </div>

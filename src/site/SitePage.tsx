@@ -4,13 +4,7 @@ import type {
   DeckDefinition,
   PresentationActions,
 } from '../presentation/types.js';
-import {
-  type Layout,
-  MAX_SCALE,
-  MIN_SCALE,
-  type View,
-  type Viewport,
-} from './model.js';
+import { type Layout, MAX_SCALE, type View, type Viewport } from './model.js';
 import type { TrackSegment } from './track.js';
 
 /* One page of the site: the slide, scaled to fit the viewport and placed on the track. */
@@ -25,6 +19,7 @@ export const SitePage = memo(function SitePage({
   actions,
   onLayout,
   sections,
+  minScale,
 }: {
   deck: DeckDefinition;
   index: number;
@@ -36,6 +31,7 @@ export const SitePage = memo(function SitePage({
   actions: PresentationActions;
   onLayout: (index: number, layout: Layout) => void;
   sections: RefObject<(HTMLElement | null)[]>;
+  minScale: number;
 }) {
   const slide = deck.slides[index];
   const { locale } = useI18n();
@@ -52,7 +48,7 @@ export const SitePage = memo(function SitePage({
     };
     const measure = () => {
       let scale = Math.max(
-        MIN_SCALE,
+        minScale,
         Math.min(MAX_SCALE, width / deck.size.width, height / deck.size.height),
       );
       let design = apply(scale);
@@ -60,11 +56,11 @@ export const SitePage = memo(function SitePage({
         let round = 0;
         !reduced &&
         round < 4 &&
-        scale > MIN_SCALE &&
+        scale > minScale &&
         design > height / scale + 1;
         round++
       ) {
-        scale = Math.max(MIN_SCALE, height / design);
+        scale = Math.max(minScale, height / design);
         design = apply(scale);
       }
       const content =
@@ -85,7 +81,7 @@ export const SitePage = memo(function SitePage({
       observer.disconnect();
       cancelAnimationFrame(request);
     };
-  }, [deck.size, index, viewport, reduced, onLayout]);
+  }, [deck.size, index, viewport, reduced, onLayout, minScale]);
   return (
     <section
       ref={(element) => {

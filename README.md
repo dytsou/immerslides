@@ -203,6 +203,8 @@ import { Site } from 'immerslides/site';
 
 `presentationHref` is the address of the presentation, so readers can switch to it.
 
+`minScale` is the smallest scale a page is drawn at. It defaults to `0.5`, which keeps the narrow reading layout on phones. Lower it, for example to `0.1`, to fit the whole slide on a phone. The text gets smaller, and the layout stays the same as on desktop.
+
 ## Playing and sharing
 
 | Key                 | Action                                                   |
