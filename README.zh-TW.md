@@ -24,6 +24,8 @@
 - **可分享的網址。** 每頁與每個步驟都有網址，例如 `/#/code-walkthrough?step=2`。
 - **閱讀版。** `Site` 把同一份 deck 發佈成可捲動的頁面。
 - **減少動態效果。** 使用者偏好較少動態時，轉場會停用，內容仍完整呈現。
+- **受控播放器。** 把 `cue` 傳給 `Player`，即可顯示指定的投影片，觀眾自己的進度不受影響。
+- **投影片元件與電話對話。** 可選的現成元件，適用於流程、卡片與對話式討論。
 - **Agent skill。** 內附的 skill 協助 AI 程式助理撰寫與修改 deck。
 
 ## 快速開始
@@ -37,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-開啟終端機顯示的 Vite 網址，通常是 `http://127.0.0.1:5173/`。範例涵蓋版型、流程圖、語法上色、逐段聚焦、簡報者模式與播放。三個路由是固定的：`/` 依 `starter/src/config.ts` 的設定顯示，`/slides/` 顯示簡報，`/site/` 顯示可捲動的閱讀版。
+開啟終端機顯示的 Vite 網址，通常是 `http://127.0.0.1:5173/`。範例涵蓋版型、流程圖、語法上色、逐段聚焦、簡報者模式與播放。四個路由是固定的：`/` 依 `starter/src/config.ts` 的設定顯示，`/slides/` 顯示簡報，`/site/` 顯示可捲動的閱讀版，`/presenter/` 顯示簡報者主控台。
 
 ### 建立自己的簡報
 
@@ -85,7 +87,7 @@ pnpm dev
 | 檔案              | 要修改的內容                                                      |
 | ----------------- | ----------------------------------------------------------------- |
 | `src/deck.tsx`    | 你的投影片、順序、章節與講稿。目前是範例內容。                    |
-| `src/config.ts`   | `defaultView`（`/` 顯示的視圖）與 `locale`（`zh-Hant` 或 `en`）。 |
+| `src/config.ts`   | `defaultView`（`/` 顯示的視圖）、`locale`（`zh-Hant` 或 `en`），以及 `presenterChannel`（連結 `/slides/` 與 `/presenter/`）。 |
 | `src/site.tsx`    | 閱讀版。通常不需要修改。                                          |
 | `src/styles.css`  | 只給範例使用的樣式。換成你自己的，或刪除。                        |
 | `src/examples.ts` | 範例的程式碼與流程資料。不再使用時可以刪除。                      |
@@ -140,6 +142,19 @@ export const deck = defineDeck({
 - `SlideFrame` 的 `layout="image"` 讓整頁成為一張圖片，不顯示章節列、標題與頁尾。`header={false}` 隱藏標題，`footer={false}` 隱藏頁尾。
 - `presenter: false` 會從不需要簡報者模式的 deck 移除工具列按鈕與 `P` 快捷鍵。
 - `chapterRail: { toggle: true }` 讓觀眾收合章節列。章節設定 `numbered: false` 時，列出但不加序號，其他章節仍從 01 開始計數。
+- `transition` 決定頁面如何切換。預設沒有動畫。`transition: fadeTransition(0.3)` 會淡化切換，數字是秒數。
+- `handout: { title, href }` 會在說明中加入講義連結。標題可用 `translations` 翻譯。
+- `Overlay` 會畫在舞台上的每一頁之上，`Help` 會在說明對話框中加入你自己的文字。
+
+### 受控播放器
+
+把 `cue` 傳給 `Player`，即可顯示指定的投影片與步驟：
+
+```tsx
+<Player deck={deck} cue={{ slideId: 'pipeline', step: 0 }} />
+```
+
+帶有 `cue` 的播放器只顯示該位置，不會自己移動，它的按鍵與按鈕也不會生效，而且不讀寫網址或保存的進度，所以觀眾自己的進度會保留。要移動它，就傳入新的 `cue`。移除 `cue` 即可回到由觀眾控制的播放器，它會從 `cue` 的位置接著播放。
 
 ### 選擇入口
 
@@ -168,6 +183,8 @@ export const deck = defineDeck({
 | `immerslides/presenter-console`、`immerslides/presenter-sync`                                                 | `immerslides/presenter`               |
 
 若要減少 CSS，先匯入 `immerslides/styles/base.css`，再依需要加上 `immerslides/styles/presenter.css`（內建簡報者與主控台）或 `immerslides/styles/site.css`（`Site`）。`styles.css` 等於這三者合併。
+
+可選的投影片元件與電話對話有自己的入口 `immerslides/kit` 與 `immerslides/phone`，樣式分別在 `immerslides/kit/styles.css` 與 `immerslides/phone/styles.css`。見[可選的投影片元件](#可選的投影片元件)。
 
 語法上色會在第一次需要某語言時才載入，所以主入口不含 highlight.js。載入前，程式碼以純文字顯示，版面相同。
 
@@ -254,15 +271,30 @@ const Controls = (props) => (
 />;
 ```
 
-主控台沒有內建登入。需要的控制項（例如登出表單）請放進 `header`，由宿主 app 提供。
+主控台沒有內建登入。需要的控制項（例如登出表單）請放進 `header`，由宿主 app 提供。`panels` 會在筆記旁加入額外面板，例如 `immerslides/admin` 的章節開關。`onCueChange` 會在主控台的投影片或步驟改變時執行。
+
+## 可選的投影片元件
+
+投影片元件（kit）與電話對話（phone）都是可選的，兩者都不需要伺服器，也不屬於主入口。
+
+```tsx
+import { Card, Flow, Node } from 'immerslides/kit';
+import 'immerslides/kit/styles.css';
+import { DiscussionChat, PhoneChat } from 'immerslides/phone';
+import 'immerslides/phone/styles.css';
+```
+
+kit 提供基本的投影片元件：`Flow`、`Node`、`Arrow`、`Card`、`Tag`、`Caption`、`Ext`、`Roll` 與 `Reveal`。電話的樣式使用 kit 的出現動畫，所以使用電話時兩份樣式都要匯入。
+
+`PhoneChat` 以對話形式呈現，接受 `title`、`incoming` 與 `outgoing` 訊息，以及每邊要顯示幾則（`revealed`）。`DiscussionChat` 把討論呈現為對話：先出現問題，每個答案各佔一個步驟。
 
 ## 可選的即時套件
 
 三個可選套件在 Cloudflare 上提供即時功能：章節開關、即時講者房間，以及裝在你的 Worker 裡的主控台。不用這些套件，簡報照常運作；安裝 `immerslides` 也不會連帶安裝它們的依賴。
 
-- `immerslides/flagship`：用 [Cloudflare Flagship](https://developers.cloudflare.com/flagship/) 做章節開關，每章一個布林 flag。`visibleDeck` 隱藏未開放的章節，`useChapterFlags` 在觀眾頁讀取 flag，server 端的 helper 與 `setupChapterFlags` 負責讀取、切換與建立 flag。
-- `immerslides/durable-objects`（Durable Object 類別 `PresenterRoom` 在 `immerslides/durable-objects/room`）：主控台目前的投影片與跟隨開關。跟隨開啟時，`PresenterFollow` 會把觀眾鎖定在講者的投影片上。
-- `immerslides/admin`（頁面元件：`PresenterAdminConsole`、`PresenterConsoleButton`）與 `immerslides/admin/server`（Worker 端的 `presenterAdmin`）：主控台，登入與 token 由 [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern) 提供。
+- `immerslides/flagship`：用 [Cloudflare Flagship](https://developers.cloudflare.com/flagship/) 做章節開關，每章一個布林 flag。`visibleDeck` 隱藏未開放的章節。`GatedPlayer` 與 `GatedSite` 會渲染不含這些章節的 deck，並把觀眾移到剛被隱藏的投影片之外。`useChapterFlags` 在觀眾頁讀取 flag。server 端的 helper（`chapterFlagsResponse`、`listChapterFlags`、`setChapterFlag`）與 `setupChapterFlags` 負責讀取、切換與建立 flag。
+- `immerslides/durable-objects`（Durable Object 類別 `PresenterRoom` 在 `immerslides/durable-objects/room`）：主控台目前的投影片與跟隨開關。跟隨開啟時，`PresenterFollow` 會把觀眾鎖定在講者的投影片上。`usePresenterRoom` 讀取房間狀態，`presenterRoomUrl` 產生它的 WebSocket 位址。
+- `immerslides/admin`（`PresenterAdminConsole`、`PresenterConsoleButton`、`ChapterSwitches`）與 `immerslides/admin/server`（Worker 端的 `presenterAdmin`）：主控台，登入與 token 由 [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern) 提供。只有擁有者 token 能開啟跟隨。跟隨開啟時，章節開關會收起，因為觀眾正跟著講者。主控台的文字會依 `locale` 顯示。
 
 這些都是 optional peer dependencies，只安裝你用到的子路徑需要的套件：
 
@@ -302,6 +334,8 @@ Skill 會說明每項任務應閱讀哪份參考文件，以及應避免的錯�
 | 安裝或開發伺服器出現 Node 版本錯誤。                                                                    | 使用 Node.js 26 以上（見 `.nvmrc`）。                                                                                                                                                                                                                                                     |
 | 在 Apple Silicon Mac 上執行 `pnpm build` 出現 `Unable to resolve @typescript/typescript-darwin-arm64`。 | 目前的 pnpm 是 x64 版，透過 Rosetta 執行，只會安裝 x64 的 TypeScript 編譯器。`1.0.0-beta-8` 之後建立的專案已包含修正用的 `pnpm-workspace.yaml`。較舊的專案請新增 `pnpm-workspace.yaml`，在 `cpu` 中列出 `x64` 與 `arm64`；或刪除 `node_modules`，再用 arm64 版 pnpm 執行 `pnpm install`。 |
 | `@beta` 裝到的版本比 npm 上列出的舊。                                                                   | pnpm 解析 tag 時會跳過 24 小時內才發佈的版本。請安裝明確版本，例如 `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`，或等一天。若只想在單一指令略過這項檢查，加上 `--config.minimumReleaseAge=0`。                                                                              |
+
+若頁面出現 `Cannot read properties of null (reading 'useContext')` 或 invalid hook call，代表頁面載入了兩份 React。當套件使用自己的 React 時就會發生，例如從本機 checkout 連結套件。請在 Vite 設定加入 `resolve: { dedupe: ['react', 'react-dom'] }`，讓兩邊使用同一份。
 
 ## 貢獻
 

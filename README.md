@@ -24,6 +24,8 @@ React presentations with immersive code and flow walkthroughs. Write slides as R
 - **Shareable URLs.** Every slide and step has a link, such as `/#/code-walkthrough?step=2`.
 - **Reading version.** `Site` publishes the same deck as a scrolling page.
 - **Reduced motion.** Transitions turn off for people who prefer less motion, and all content stays visible.
+- **Controlled player.** Pass `cue` to `Player` to show a given slide, and leave the viewer's own progress alone.
+- **Slide kit and phone chat.** Optional, ready-made slide parts for flows, cards, and chat-style discussions.
 - **Agent skill.** A bundled skill helps AI coding agents write and revise decks.
 
 ## Quick start
@@ -37,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the URL Vite prints, usually `http://127.0.0.1:5173/`. The demo covers layouts, flow diagrams, code highlighting, step-by-step focus, presenter mode, and playback. Three routes are fixed: `/` shows the view set in `starter/src/config.ts`, `/slides/` shows the presentation, and `/site/` shows the scrolling reading view.
+Open the URL Vite prints, usually `http://127.0.0.1:5173/`. The demo covers layouts, flow diagrams, code highlighting, step-by-step focus, presenter mode, and playback. Four routes are fixed: `/` shows the view set in `starter/src/config.ts`, `/slides/` shows the presentation, `/site/` shows the scrolling reading view, and `/presenter/` shows the presenter console.
 
 ### Create your own presentation
 
@@ -85,7 +87,7 @@ Start with these files:
 | File              | What to change                                                                                |
 | ----------------- | --------------------------------------------------------------------------------------------- |
 | `src/deck.tsx`    | Your slides, their order, the chapters, and the speaker notes. It holds the demo content now. |
-| `src/config.ts`   | `defaultView` (what `/` shows) and `locale` (`zh-Hant` or `en`).                              |
+| `src/config.ts`   | `defaultView` (what `/` shows), `locale` (`zh-Hant` or `en`), and `presenterChannel` (links `/slides/` to `/presenter/`). |
 | `src/site.tsx`    | The reading view. Usually no change is needed.                                                |
 | `src/styles.css`  | Styles for the demo only. Replace them with your own, or delete them.                         |
 | `src/examples.ts` | Sample code and timeline data for the demo. Delete it when your deck no longer uses it.       |
@@ -140,6 +142,19 @@ Slide and deck options:
 - `SlideFrame` takes `layout="image"` for a full-slide picture with no chapter rail, heading, or footer. Use `header={false}` to hide the heading and `footer={false}` to hide the footer.
 - `presenter: false` removes the presenter button and the `P` shortcut from a deck that does not need them.
 - `chapterRail: { toggle: true }` lets the audience collapse the chapter rail. A chapter with `numbered: false` is listed without a number, and the other chapters still count from 01.
+- `transition` sets how slides change. By default they change without animation. `transition: fadeTransition(0.3)` fades between slides, and the number is the duration in seconds.
+- `handout: { title, href }` adds a handout link to the help dialog. Translate its title with `translations`.
+- `Overlay` draws over each slide on the stage, and `Help` adds your own text to the help dialog.
+
+### Controlled player
+
+Pass `cue` to `Player` to show a given slide and step:
+
+```tsx
+<Player deck={deck} cue={{ slideId: 'pipeline', step: 0 }} />
+```
+
+A player with a `cue` shows that position and nothing else. It does not move by itself, its keys and buttons do nothing, and it does not read or write the URL or the saved progress, so the viewer's own progress is kept. Give it a new `cue` to move it. Remove the `cue` to return to a player the viewer controls, which resumes from the cue's position.
 
 ### Choosing an entry point
 
@@ -168,6 +183,8 @@ These entries still work, but they will be removed in a future release. Move to 
 | `immerslides/presenter-console`, `immerslides/presenter-sync`                                                 | `immerslides/presenter`                |
 
 To ship less CSS, import `immerslides/styles/base.css` first and then only the parts you use. `styles.css` is the three parts together.
+
+The optional slide kit and phone chat have their own entries, `immerslides/kit` and `immerslides/phone`, with their styles at `immerslides/kit/styles.css` and `immerslides/phone/styles.css`. See [Optional slide components](#optional-slide-components).
 
 Syntax highlighting loads the language the first time a code block needs it, so the main entry does not include highlight.js. Until then, code shows as plain text with the same layout.
 
@@ -253,15 +270,30 @@ const Controls = (props) => (
 />;
 ```
 
-The console has no sign-in of its own. Pass anything your app needs, such as a sign-out form, as `header`.
+The console has no sign-in of its own. Pass anything your app needs, such as a sign-out form, as `header`. `panels` places extra panels beside the notes, such as the chapter switches in `immerslides/admin`. `onCueChange` runs whenever the console's slide or step changes.
+
+## Optional slide components
+
+The slide kit and the phone chat are optional. Neither needs a server, and neither is part of the main entry.
+
+```tsx
+import { Card, Flow, Node } from 'immerslides/kit';
+import 'immerslides/kit/styles.css';
+import { DiscussionChat, PhoneChat } from 'immerslides/phone';
+import 'immerslides/phone/styles.css';
+```
+
+The kit has basic slide parts: `Flow`, `Node`, `Arrow`, `Card`, `Tag`, `Caption`, `Ext`, `Roll`, and `Reveal`. The phone styles use the kit's appear animation, so import both stylesheets when you use the phone.
+
+`PhoneChat` shows a chat with a `title`, the `incoming` and `outgoing` messages, and how many of each are `revealed`. `DiscussionChat` shows a discussion as a chat: the questions come first, and each answer appears on its own step.
 
 ## Optional live packages
 
 Three optional packages add live features on Cloudflare: chapter switches, a live presenter room, and a console hosted in your Worker. A deck works without them, and installing `immerslides` does not install their dependencies.
 
-- `immerslides/flagship`: chapter switches on [Cloudflare Flagship](https://developers.cloudflare.com/flagship/), one boolean flag per chapter. `visibleDeck` hides closed chapters, `useChapterFlags` reads them on the audience page, and the server helpers and `setupChapterFlags` read, switch, and create the flags.
-- `immerslides/durable-objects` (and `immerslides/durable-objects/room` for the Durable Object class `PresenterRoom`): the console's current slide and the follow switch. `PresenterFollow` locks the audience to the presenter's slide while the switch is on.
-- `immerslides/admin` (page parts: `PresenterAdminConsole`, `PresenterConsoleButton`) and `immerslides/admin/server` (`presenterAdmin`, the Worker side): the console, with login and tokens from [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern).
+- `immerslides/flagship`: chapter switches on [Cloudflare Flagship](https://developers.cloudflare.com/flagship/), one boolean flag per chapter. `visibleDeck` hides closed chapters. `GatedPlayer` and `GatedSite` render the deck without them, and move a viewer off a slide that was just hidden. `useChapterFlags` reads the flags on the audience page. The server helpers (`chapterFlagsResponse`, `listChapterFlags`, `setChapterFlag`) and `setupChapterFlags` read, switch, and create the flags.
+- `immerslides/durable-objects` (and `immerslides/durable-objects/room` for the Durable Object class `PresenterRoom`): the console's current slide and the follow switch. `PresenterFollow` locks the audience to the presenter's slide while the switch is on. `usePresenterRoom` reads the room, and `presenterRoomUrl` builds its WebSocket address.
+- `immerslides/admin` (`PresenterAdminConsole`, `PresenterConsoleButton`, `ChapterSwitches`) and `immerslides/admin/server` (`presenterAdmin`, the Worker side): the console, with login and tokens from [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern). Only an owner token can turn the follow switch on. While it is on, the chapter switches are hidden, because the audience is following the presenter. The console's text follows its `locale`.
 
 These are optional peer dependencies. Install only what the subpaths you use need:
 
@@ -307,6 +339,8 @@ The skills are written for the agent: they say which reference to read for each 
 | Install or dev server fails with a Node version error.                                                   | Use Node.js 26 or later (see `.nvmrc`).                                                                                                                                                                                                                                                                                                                                        |
 | `pnpm build` fails with `Unable to resolve @typescript/typescript-darwin-arm64` on an Apple Silicon Mac. | The pnpm binary is x64, running under Rosetta, so it installs only the x64 TypeScript compiler. Projects created with `1.0.0-beta-8` or later include a `pnpm-workspace.yaml` that fixes this. For an older project, add a `pnpm-workspace.yaml` with `supportedArchitectures` listing `x64` and `arm64` under `cpu`, or delete `node_modules` and install with an arm64 pnpm. |
 | `@beta` installs an older version than the one npm lists.                                                | pnpm skips versions published less than 24 hours ago when it resolves a tag. Install the exact version, for example `pnpm dlx immerslides@1.0.0-beta-8 create my-presentation`, or wait a day. To skip the check for one command, add `--config.minimumReleaseAge=0`.                                                                                                          |
+
+If a page fails with `Cannot read properties of null (reading 'useContext')` or an invalid hook call, the page has two copies of React. This happens when the package resolves its own React, for example when it is linked from a local checkout. Add `resolve: { dedupe: ['react', 'react-dom'] }` to the Vite config so both use one copy.
 
 ## Contributing
 
