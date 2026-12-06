@@ -10,11 +10,11 @@ body {
 }
 .demo-inventory {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 32px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
 }
 .demo-inventory button {
-  padding: 14px 0;
+  padding: 8px 0;
   border: 0;
   border-bottom: 1px solid #e8e8ed;
   background: none;
@@ -25,13 +25,14 @@ body {
 }
 .demo-inventory button b {
   display: block;
-  font-size: 22px;
+  hyphens: manual;
+  font-size: 24px;
   line-height: 1.35;
   font-weight: 600;
 }
 .demo-inventory button span {
   display: block;
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.5;
   color: #6e6e73;
   margin-top: 4px;
@@ -42,6 +43,26 @@ body {
 .demo-inventory button:focus-visible {
   outline: 2px solid #0071e3;
   outline-offset: 4px;
+}
+/* The console slides: the admin console's panel at full width, with its text below it. */
+.immerslides-slide .demo-console-page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.immerslides-slide .demo-console {
+  display: block;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 14px;
+}
+.immerslides-slide .demo-console-text p {
+  margin: 14px 0 0;
+  font-size: 26px;
+  color: #6e6e73;
+}
+.immerslides-slide .demo-console-text .immerslides-label {
+  display: block;
 }
 .immerslides-slide .demo-timeline-pair .immerslides-timeline {
   margin: 52px 0 62px;

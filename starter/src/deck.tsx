@@ -105,6 +105,10 @@ function Cover() {
   );
 }
 
+/* A soft hyphen at each camel-case joint: a long name breaks at a word, and the browser shows the hyphen. */
+const breakableName = (name: string) =>
+  name.replace(/([a-z])([A-Z])/g, '$1\u00AD$2');
+
 function Overview({ actions }: SlideRenderProps) {
   return (
     <div className="demo-inventory">
@@ -114,7 +118,7 @@ function Overview({ actions }: SlideRenderProps) {
           key={feature.name}
           onClick={() => actions.jump(feature.target)}
         >
-          <b>{feature.name}</b>
+          <b>{breakableName(feature.name)}</b>
           <span>{feature.detail}</span>
         </button>
       ))}
@@ -454,105 +458,125 @@ function Integration() {
   );
 }
 
-function ConsoleAdminColumn() {
+/* The console panel, drawn with the admin console's own markup and classes, so the package stylesheet
+   draws it the way the console draws it. Decorative: the controls are not interactive here. */
+function ConsolePanel({ follow }: { follow: boolean }) {
+  const chapters = deck.chapters ?? [];
+  const shownChapters = chapters.filter((chapter) => chapter.id !== 'extend');
   return (
-    <SlideColumn
-      label="主控台（admin）"
-      heading={
-        <>
-          講到哪一章，
-          <br />
-          就開放哪一章。
-        </>
-      }
-    >
-      <p>章節開關在主控台上，觀眾頁的章節即時出現或隱藏，不必重新部署。</p>
-      <p className="immerslides-note">
-        章節開關由 Cloudflare Flagship 的 flag 提供，每一章一個 flag。
-      </p>
-    </SlideColumn>
-  );
-}
-
-function ConsoleTokenColumn() {
-  return (
-    <SlideColumn
-      label="權限與 token"
-      heading={
-        <>
-          講者拿 token，
-          <br />
-          撤銷就立即生效。
-        </>
-      }
-    >
-      <p>
-        擁有者簽發講者 token，只能開啟主控台與切換章節。撤銷後，該 token
-        不再能登入。
-      </p>
-      <p className="immerslides-note">
-        登入與權限由 @dytsou/pattern 處理，主控台只要設定路徑與儲存空間。
-      </p>
-    </SlideColumn>
-  );
-}
-
-function ConsoleFeatures() {
-  return (
-    <div className="immerslides-columns">
-      <ConsoleAdminColumn />
-      <ConsoleTokenColumn />
+    <div className="immerslides-presenter demo-console" aria-hidden="true">
+      <section className="presenter-panel">
+        <button
+          type="button"
+          role="switch"
+          className="presenter-switch"
+          aria-checked={follow}
+          tabIndex={-1}
+        >
+          <span className="presenter-switch-text">
+            <strong>觀眾跟著主控台</strong>
+            <span>
+              {follow
+                ? '開啟：觀眾畫面鎖定在主控台目前的投影片'
+                : '關閉：觀眾自己翻頁，看得到哪些章節由章節開關決定'}
+            </span>
+          </span>
+          <span className="presenter-switch-track" />
+        </button>
+        {!follow && (
+          <>
+            <div className="presenter-panel-heading">
+              <h2>章節開關</h2>
+              <output>
+                已開放 {shownChapters.length} / {chapters.length} 章
+              </output>
+              <div className="presenter-panel-actions">
+                <button type="button" tabIndex={-1}>
+                  全部開啟
+                </button>
+                <button type="button" tabIndex={-1}>
+                  全部關閉
+                </button>
+              </div>
+            </div>
+            <ol>
+              {chapters.map((chapter, index) => {
+                const shown = chapter.id !== 'extend';
+                return (
+                  <li key={chapter.id}>
+                    <button
+                      type="button"
+                      role="switch"
+                      className="chapter-card"
+                      aria-checked={shown}
+                      tabIndex={-1}
+                    >
+                      <span className="chapter-number">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="chapter-text">
+                        <span className="chapter-title">{chapter.title}</span>
+                        <span className="chapter-status">
+                          {shown ? '顯示中' : '已隱藏'}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+      </section>
     </div>
   );
 }
 
-function FollowLiveColumn() {
+function ConsoleChapters() {
   return (
-    <SlideColumn
-      label="跟隨（follow）"
-      heading={
-        <>
-          講者翻到哪，
-          <br />
-          觀眾就到哪。
-        </>
-      }
-    >
-      <p>打開跟隨後，觀眾畫面鎖定在主控台目前的投影片，觀眾不能自己翻頁。</p>
-      <p className="immerslides-note">
-        講者的位置經由 Durable Object 房間即時送到每個觀眾頁。
-      </p>
-    </SlideColumn>
+    <div className="demo-console-page">
+      <ConsolePanel follow={false} />
+      <div className="demo-console-text">
+        <span className="immerslides-label">主控台（admin）</span>
+        <p>章節開關在主控台上，觀眾頁的章節即時出現或隱藏，不必重新部署。</p>
+        <p className="immerslides-note">講者 token 撤銷後，立即無法再登入。</p>
+      </div>
+    </div>
   );
 }
 
-function FollowResumeColumn() {
+function FollowSwitch() {
   return (
-    <SlideColumn
-      label="離開與回來"
-      heading={
-        <>
-          關掉跟隨，
-          <br />
-          觀眾回到自己的位置。
-        </>
-      }
-    >
-      <p>
-        觀眾重新整理或分享網址，仍會回到講者目前的那一頁，直到房間送出位置。
-      </p>
-      <p className="immerslides-note">
-        關掉跟隨後，播放器從它離開的那一頁接著讓觀眾自己翻。
-      </p>
-    </SlideColumn>
+    <div className="demo-console-page">
+      <ConsolePanel follow />
+      <div className="demo-console-text">
+        <span className="immerslides-label">跟隨（follow）</span>
+        <p>打開跟隨後，觀眾畫面鎖定在主控台目前的投影片，觀眾不能自己翻頁。</p>
+        <p className="immerslides-note">跟隨開啟時，章節開關會暫時收起。</p>
+      </div>
+    </div>
   );
 }
 
-function FollowFeatures() {
+function FollowAudience() {
   return (
-    <div className="immerslides-columns">
-      <FollowLiveColumn />
-      <FollowResumeColumn />
+    <div className="immerslides-columns wide-left">
+      <div className="demo-preview">
+        <SlidePreview deck={deck} slideId="integration" />
+      </div>
+      <SlideColumn
+        label="離開與回來"
+        heading={
+          <>
+            重新整理，
+            <br />
+            觀眾仍在講者那一頁。
+          </>
+        }
+      >
+        <p>觀眾重新整理或分享網址，仍會回到講者目前的那一頁。</p>
+        <p className="immerslides-note">關掉跟隨後，觀眾從那一頁接著自己翻。</p>
+      </SlideColumn>
     </div>
   );
 }
@@ -787,17 +811,34 @@ const scenes: readonly Scene[] = [
   },
   {
     id: 'console',
-    title: '主控台：章節與權限，講者自己掌握',
-    Content: ConsoleFeatures,
+    title: '主控台：講到哪一章，就開放哪一章',
+    Content: ConsoleChapters,
+    features: [
+      { name: 'PresenterAdminConsole', detail: '主控台的章節開關與跟隨開關。' },
+    ],
     notes:
       '說明章節開關的用途，並示範在主控台打開一章，觀眾頁即時出現。\n提到 token 可以撤銷，撤銷後立即失效。',
   },
   {
     id: 'follow',
     title: '觀眾跟著講者走',
-    Content: FollowFeatures,
-    notes:
-      '示範打開跟隨，觀眾畫面鎖定到主控台的投影片。\n重新整理頁面，觀眾仍回到講者的那一頁。',
+    Content: FollowSwitch,
+    features: [
+      { name: 'PresenterFollow', detail: '觀眾頁跟著講者的投影片走。' },
+    ],
+    notes: '示範打開跟隨，觀眾畫面鎖定到主控台的投影片。',
+  },
+  {
+    id: 'follow-audience',
+    title: '重新整理，觀眾仍在講者那一頁',
+    Content: FollowAudience,
+    features: [
+      {
+        name: 'usePresenterRoom',
+        detail: '重新整理後，觀眾仍回到講者那一頁。',
+      },
+    ],
+    notes: '重新整理頁面，觀眾仍回到講者的那一頁。',
   },
   {
     id: 'urls',
@@ -844,7 +885,7 @@ function Slide(props: SlideRenderProps) {
 export const deck = defineDeck({
   id: 'immerslides-feature-tour',
   title: '沉浸式簡報功能導覽',
-  version: 6,
+  version: 7,
   size: { width: 1600, height: 900 },
   slides: scenes.map(({ id, title, steps = 1, notes, slug }) => ({
     id,
