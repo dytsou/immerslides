@@ -259,3 +259,174 @@
   font: inherit;
   font-size: 15px;
 }
+
+/* Presenter console: the admin panels. The follow switch, the chapter cards, the heading buttons, and the
+   hidden-chapter warning. The switches use aria-checked for "on", as the markup does. */
+.immerslides-presenter .presenter-panel-actions {
+  display: flex;
+  gap: 8px;
+}
+.immerslides-presenter .presenter-panel-heading button {
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 1px solid #d8dae0;
+  border-radius: 12px;
+  background: white;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.immerslides-presenter .presenter-panel-heading button:hover:not(:disabled) {
+  background: #f1f3f6;
+}
+.immerslides-presenter .presenter-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #e5e5ea;
+  border-radius: 14px;
+  background: white;
+  color: #1d1d1f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.immerslides-presenter .presenter-switch-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.immerslides-presenter .presenter-switch-text strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.immerslides-presenter .presenter-switch-text > span {
+  color: #6e6e73;
+  font-size: 14px;
+}
+.immerslides-presenter .presenter-switch-track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: #d1d1d6;
+  transition: background 0.2s;
+}
+.immerslides-presenter .presenter-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s;
+}
+.immerslides-presenter
+  .presenter-switch[aria-checked="true"]
+  .presenter-switch-track {
+  background: #0071e3;
+}
+.immerslides-presenter
+  .presenter-switch[aria-checked="true"]
+  .presenter-switch-track::after {
+  transform: translateX(20px);
+}
+.immerslides-presenter .presenter-panel ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.immerslides-presenter .chapter-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 14px 16px;
+  border: 1px solid #d8dae0;
+  border-radius: 14px;
+  background: white;
+  color: #86868b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.immerslides-presenter .chapter-card[aria-checked="true"] {
+  border-color: #0071e3;
+  background: #eef5ff;
+  color: #1d1d1f;
+}
+.immerslides-presenter .chapter-card:hover:not(:disabled) {
+  border-color: #86868b;
+}
+.immerslides-presenter .chapter-card[aria-checked="true"]:hover:not(:disabled) {
+  border-color: #0071e3;
+  box-shadow: 0 0 0 1px #0071e3;
+}
+.immerslides-presenter .chapter-number {
+  flex: none;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.immerslides-presenter .chapter-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.immerslides-presenter .chapter-title {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.immerslides-presenter .chapter-status {
+  font-size: 14px;
+}
+.immerslides-presenter .chapter-card[aria-checked="true"] .chapter-status {
+  color: #0071e3;
+}
+.immerslides-presenter .presenter-switch:disabled,
+.immerslides-presenter .chapter-card:disabled,
+.immerslides-presenter .presenter-panel-heading button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.immerslides-presenter .presenter-panel button:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 3px;
+}
+.immerslides-presenter .presenter-hidden-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+  color: #b25000;
+  font-size: 14px;
+}
+.immerslides-presenter .presenter-hidden-warning button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid #d8dae0;
+  border-radius: 10px;
+  background: white;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}

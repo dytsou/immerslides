@@ -2,7 +2,7 @@ import { ChapterItem } from './ChapterItem.js';
 import type { ItemsProps } from './types.js';
 
 export function ChapterItems(props: Readonly<ItemsProps>) {
-  const { deck, flags, ready, busy, onSet } = props;
+  const { deck, flags, ready, busy, onSet, labels } = props;
   return (
     <ol>
       {(deck.chapters ?? []).map((chapter, i) => (
@@ -16,6 +16,7 @@ export function ChapterItems(props: Readonly<ItemsProps>) {
           ready={ready}
           busy={busy}
           onSet={onSet}
+          labels={labels}
         />
       ))}
     </ol>

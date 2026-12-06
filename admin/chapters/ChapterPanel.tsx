@@ -6,7 +6,7 @@ import { useChapterView } from './useChapterView.js';
 
 /* The heading, the warning for a hidden chapter, and the chapter switches. */
 export function ChapterPanel(props: Readonly<PanelProps>) {
-  const { deck, slideId, flags, busy, setSome } = props;
+  const { deck, slideId, flags, busy, setSome, labels } = props;
   const { chapterIds, hiddenChapter, ready } = useChapterView(
     deck,
     slideId,
@@ -19,9 +19,13 @@ export function ChapterPanel(props: Readonly<PanelProps>) {
         flags={flags}
         chapterIds={chapterIds}
         onSetAll={(shown) => setSome(chapterIds, shown)}
+        labels={labels}
       />
       {hiddenChapter !== undefined && (
-        <HiddenWarning onShow={() => setSome([hiddenChapter], true)} />
+        <HiddenWarning
+          onShow={() => setSome([hiddenChapter], true)}
+          labels={labels}
+        />
       )}
       <ChapterItems
         deck={deck}
@@ -29,6 +33,7 @@ export function ChapterPanel(props: Readonly<PanelProps>) {
         ready={ready}
         busy={busy}
         onSet={(id, shown) => setSome([id], shown)}
+        labels={labels}
       />
     </>
   );

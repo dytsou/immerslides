@@ -25,6 +25,7 @@ export function PresenterAdminConsole(
             api={api}
             channel={channel}
             slideId={cue?.slideId}
+            locale={locale}
           />
         ) : undefined
       }

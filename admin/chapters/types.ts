@@ -1,6 +1,7 @@
-import type { DeckDefinition, SlideId } from 'immerslides';
+import type { DeckDefinition, Locale, SlideId } from 'immerslides';
 
 import type { ChapterFlags } from '../../flagship/chapters.js';
+import type { ChapterLabels } from './labels.js';
 
 export type ChapterSwitchesProps = {
   deck: DeckDefinition;
@@ -10,6 +11,8 @@ export type ChapterSwitchesProps = {
   channel: string;
   /** The slide the presenter is on, to warn when the audience cannot see it. */
   slideId?: SlideId;
+  /** The interface language of the switches. Defaults to zh-Hant. */
+  locale?: Locale;
 };
 
 export type Busy = ReadonlySet<string>;
@@ -40,6 +43,7 @@ export type ItemsProps = {
   ready: boolean;
   busy: Busy;
   onSet: (id: string, shown: boolean) => void;
+  labels: ChapterLabels;
 };
 
 /* The heading, the warning for a hidden chapter, and the chapter switches. */
@@ -49,4 +53,5 @@ export type PanelProps = {
   flags: ChapterFlags | null;
   busy: Busy;
   setSome: (ids: string[], shown: boolean) => void;
+  labels: ChapterLabels;
 };
