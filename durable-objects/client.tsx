@@ -1,19 +1,11 @@
 import {
+  cueFromHash,
   type DeckDefinition,
   getSlideHref,
   type Locale,
   Player,
-  type PlayerControlsProps,
-  type SlideId,
 } from 'immerslides';
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import type { RoomCue, RoomState } from './state.js';
 
 const PING_MS = 30000;
@@ -67,10 +59,9 @@ export function usePresenterRoom(url: string): RoomState | null {
   return state;
 }
 
-const CueContext = createContext<RoomCue>({ slideId: '', step: 0 });
-
-/** Shows the presenter's slide, locked, while the room's follow switch is on. Otherwise the page
-    renders as it is. `room` is null until the first snapshot, and the page renders as it is then. */
+/** Shows the presenter's slide while the room's follow switch is on; otherwise the page as it is.
+    `room` is null until the first snapshot, and the page renders as it is until then. Until the
+    room has a cue, the page's own address decides, so a reload or a shared link lands on its slide. */
 export function PresenterFollow({
   deck,
   room,
@@ -83,7 +74,8 @@ export function PresenterFollow({
   children: ReactNode;
 }) {
   if (room === null || !room.follow) return <>{children}</>;
-  const cue = room.cue ?? { slideId: deck.slides[0].id, step: 0 };
+  const cue = room.cue ??
+    cueFromHash(deck, location.hash) ?? { slideId: deck.slides[0].id, step: 0 };
   return (
     <>
       <style>
@@ -103,36 +95,26 @@ function FollowingPlayer({
   cue: RoomCue;
   locale?: Locale;
 }) {
-  const locked = useMemo(() => ({ ...deck, Controls: LockedControls }), [deck]);
-  return (
-    <CueContext.Provider value={cue}>
-      <Player deck={locked} locale={locale} />
-    </CueContext.Provider>
-  );
+  useAddressFollowsCue(deck, cue);
+  useQuietKeys();
+  const quiet = useMemo(() => ({ ...deck, Controls: NoControls }), [deck]);
+  return <Player deck={quiet} cue={cue} locale={locale} />;
 }
 
-/* Puts the player back on the console's slide when the player has moved off it. The write is
-   deferred: the player writes its own position to the URL in the same commit (immerslides' Player). */
-function useHoldAt(
-  deck: DeckDefinition,
-  cue: RoomCue,
-  player: { slideId: SlideId; step: number },
-) {
+/* The address names the cue, so a reload or a shared link lands on it. replaceState writes no history
+   entry and fires no hashchange, so the player (which ignores its URL while controlled) is not moved. */
+function useAddressFollowsCue(deck: DeckDefinition, cue: RoomCue) {
   useEffect(() => {
-    if (!deck.slides.some((slide) => String(slide.id) === String(cue.slideId)))
-      return;
     const href = getSlideHref(deck, cue.slideId, cue.step);
-    if (getSlideHref(deck, player.slideId, player.step) === href) return;
-    const timer = window.setTimeout(() => {
-      if (location.hash !== href) location.hash = href;
-    });
-    return () => window.clearTimeout(timer);
-  }, [cue, deck, player.slideId, player.step]);
+    if (location.hash === href) return;
+    const url = new URL(location.href);
+    url.hash = href;
+    history.replaceState(history.state, '', url);
+  }, [deck, cue.slideId, cue.step]);
 }
 
-function LockedControls({ deck, state }: PlayerControlsProps) {
-  const cue = useContext(CueContext);
-  useHoldAt(deck, cue, state);
+/* While following, every key is swallowed except Escape and F (fullscreen). */
+function useQuietKeys() {
   useEffect(() => {
     document.documentElement.dataset.follow = '';
     const swallow = (event: KeyboardEvent) => {
@@ -145,5 +127,7 @@ function LockedControls({ deck, state }: PlayerControlsProps) {
       window.removeEventListener('keydown', swallow, { capture: true });
     };
   }, []);
-  return null;
 }
+
+/* The following player has no toolbar and no extras: the presenter's slide is the only thing to show. */
+const NoControls = () => null;
