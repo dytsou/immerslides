@@ -1,4 +1,4 @@
-export * from './audience.js';
+export * from './audience/index.js';
 export * from './chapters.js';
 export * from './client.js';
 export * from './gate.js';

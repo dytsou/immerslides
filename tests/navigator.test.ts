@@ -5,7 +5,7 @@ import { defineDeck } from '../src/presentation/define';
 import {
   groupSlides,
   SlideNavigator,
-} from '../src/presentation/SlideNavigator';
+} from '../src/presentation/SlideNavigator/index.js';
 import type { SlideId, SlideNavigatorProps } from '../src/presentation/types';
 
 const deck = defineDeck({

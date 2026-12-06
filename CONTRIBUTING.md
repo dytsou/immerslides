@@ -33,17 +33,17 @@ pnpm dev
 
 Run the same checks that CI runs before you open a pull request:
 
-| Command                 | Purpose                                                              |
-| ----------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`              | Run the demo deck                                                    |
-| `pnpm build`            | Build the library into `dist/`                                       |
-| `pnpm typecheck`        | Run the TypeScript compiler without emitting files                   |
-| `pnpm lint`             | Run Biome checks for code, React rules, formatting, and import order |
-| `pnpm lint:fix`         | Apply the Biome fixes that are safe to apply automatically           |
-| `pnpm test`             | Run unit tests with Vitest                                           |
-| `pnpm test:browser`     | Run end-to-end tests with Playwright                                 |
-| `pnpm test:package`     | Build the package, install it into a new project, and verify it      |
-| `pnpm generate:favicon` | Regenerate the favicon                                               |
+| Command                 | Purpose                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`              | Run the demo deck                                                                  |
+| `pnpm build`            | Build the library into `dist/`, then validate it with publint and arethetypeswrong |
+| `pnpm typecheck`        | Run the TypeScript compiler without emitting files                                 |
+| `pnpm lint`             | Run Biome checks for code, React rules, formatting, and import order               |
+| `pnpm lint:fix`         | Apply the Biome fixes that are safe to apply automatically                         |
+| `pnpm test`             | Run unit tests with Vitest                                                         |
+| `pnpm test:browser`     | Run end-to-end tests with Playwright                                               |
+| `pnpm test:package`     | Build the package, install it into a new project, and verify it                    |
+| `pnpm generate:favicon` | Regenerate the favicon                                                             |
 
 Browser tests need a Chromium build for Playwright. Install it once with `pnpm exec playwright install --with-deps chromium`.
 

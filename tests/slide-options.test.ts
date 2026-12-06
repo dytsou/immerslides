@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { defineDeck, SlideFrame } from '../src/index';
-import { ChapterRail } from '../src/slides/ChapterRail';
+import { ChapterRail } from '../src/slides/ChapterRail/index.js';
 
 const deck = defineDeck({
   id: 'options-test',
