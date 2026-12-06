@@ -23,24 +23,45 @@ export type SlideFrameProps = {
   children: ReactNode;
 };
 
-export function SlideFrame({
-  deck: source,
-  slide,
-  layout = 'content',
-  header = true,
+/* The chapter name and the slide title, above the content. */
+function FrameHeading({ label, title }: { label: ReactNode; title: string }) {
+  return (
+    <header className="immerslides-heading">
+      <p>{label}</p>
+      <h1>{title}</h1>
+    </header>
+  );
+}
+
+/* The deck title (or the footer text you give) and the page number. */
+function FrameFooter({
   footer,
-  still = false,
-  mode = 'playback',
-  actions,
-  children,
-}: Readonly<SlideFrameProps>) {
+  deck,
+  index,
+}: {
+  footer: ReactNode | undefined;
+  deck: DeckDefinition;
+  index: number;
+}) {
+  return (
+    <footer className="immerslides-footer">
+      <span>{footer === undefined ? deck.title : footer}</span>
+      <span>
+        {index + 1} / {deck.slides.length}
+      </span>
+    </footer>
+  );
+}
+
+export function SlideFrame(props: Readonly<SlideFrameProps>) {
+  const { deck: source, slide, layout = 'content', header = true } = props;
+  const { footer, still = false, mode = 'playback', actions, children } = props;
   const { locale } = useI18n();
   const deck = localizeDeck(source, locale);
   const index = deck.slides.findIndex((item) => item.id === slide.id);
   const title = deck.slides[index]?.title ?? slide.title;
   const chapters = deck.chapters ?? [];
-  const chapterIndex = chapterPosition(deck, slide);
-  const chapter = chapters[chapterIndex];
+  const chapter = chapters[chapterPosition(deck, slide)];
   const rail = layout === 'content' && chapter;
   const showHeader = layout === 'content' && header;
   const showFooter = layout !== 'image' && footer !== false;
@@ -54,20 +75,10 @@ export function SlideFrame({
     >
       {rail && <ChapterRail deck={deck} slide={slide} onJump={actions?.jump} />}
       {showHeader && (
-        <header className="immerslides-heading">
-          <p>{chapter?.title ?? deck.title}</p>
-          <h1>{title}</h1>
-        </header>
+        <FrameHeading label={chapter?.title ?? deck.title} title={title} />
       )}
       <div className="immerslides-body">{children}</div>
-      {showFooter && (
-        <footer className="immerslides-footer">
-          <span>{footer === undefined ? deck.title : footer}</span>
-          <span>
-            {index + 1} / {deck.slides.length}
-          </span>
-        </footer>
-      )}
+      {showFooter && <FrameFooter footer={footer} deck={deck} index={index} />}
     </section>
   );
 }

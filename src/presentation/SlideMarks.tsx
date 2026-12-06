@@ -71,14 +71,34 @@ export function SlideMarksProvider({
 }
 
 /** Use as the deck's `Controls`, or render it inside your own controls. */
-export function SlideMarkControls({
-  slide,
+/* The count of marked pages. It opens the navigator at the marked ones. */
+function MarkCount({
+  count,
   openNavigator,
-}: PlayerControlsProps) {
+}: {
+  count: number;
+  openNavigator: PlayerControlsProps['openNavigator'];
+}) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      className="immerslides-mark-count"
+      aria-label={t('marks.count', { count })}
+      title={t('marks.countTitle')}
+      aria-haspopup="dialog"
+      onClick={() => openNavigator('marked')}
+    >
+      {count}
+    </button>
+  );
+}
+
+export function SlideMarkControls(props: PlayerControlsProps) {
+  const { slide, openNavigator } = props;
   const { t } = useI18n();
   const { marked, toggle } = useSlideMarks();
   const isMarked = marked.has(slide.id);
-
   return (
     <div className="immerslides-mark-controls">
       <button
@@ -95,16 +115,7 @@ export function SlideMarkControls({
           fill={isMarked ? 'currentColor' : 'none'}
         />
       </button>
-      <button
-        type="button"
-        className="immerslides-mark-count"
-        aria-label={t('marks.count', { count: marked.size })}
-        title={t('marks.countTitle')}
-        aria-haspopup="dialog"
-        onClick={() => openNavigator('marked')}
-      >
-        {marked.size}
-      </button>
+      <MarkCount count={marked.size} openNavigator={openNavigator} />
     </div>
   );
 }

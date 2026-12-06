@@ -16,43 +16,62 @@ export function presenterRoomUrl(path: string): string {
   return `${scheme}://${location.host}${path}`;
 }
 
+type RoomLink = {
+  socket: WebSocket | null;
+  closed: boolean;
+  retry: number;
+  ping: number;
+  reconnect: number;
+};
+
+/* Opens the room's socket. It pings while open, and reconnects after a growing delay when it closes. */
+function connectRoom(
+  url: string,
+  link: RoomLink,
+  onState: (state: RoomState) => void,
+) {
+  link.socket = new WebSocket(url);
+  link.socket.onopen = () => {
+    link.retry = 1000;
+    link.ping = window.setInterval(() => {
+      if (link.socket?.readyState === WebSocket.OPEN) link.socket.send('ping');
+    }, PING_MS);
+  };
+  link.socket.onmessage = (event) => {
+    if (event.data === 'pong') return;
+    try {
+      onState(JSON.parse(String(event.data)) as RoomState);
+    } catch {}
+  };
+  link.socket.onclose = () => {
+    window.clearInterval(link.ping);
+    if (link.closed) return;
+    link.reconnect = window.setTimeout(
+      () => connectRoom(url, link, onState),
+      link.retry,
+    );
+    link.retry = Math.min(link.retry * 2, 10000);
+  };
+}
+
 /** The room's state, or null until the first snapshot. Reconnects with a growing delay. */
 export function usePresenterRoom(url: string): RoomState | null {
   const [state, setState] = useState<RoomState | null>(null);
 
   useEffect(() => {
-    let socket: WebSocket | null = null;
-    let closed = false;
-    let retry = 1000;
-    let ping = 0;
-    let reconnect = 0;
-    const connect = () => {
-      socket = new WebSocket(url);
-      socket.onopen = () => {
-        retry = 1000;
-        ping = window.setInterval(() => {
-          if (socket?.readyState === WebSocket.OPEN) socket.send('ping');
-        }, PING_MS);
-      };
-      socket.onmessage = (event) => {
-        if (event.data === 'pong') return;
-        try {
-          setState(JSON.parse(String(event.data)) as RoomState);
-        } catch {}
-      };
-      socket.onclose = () => {
-        window.clearInterval(ping);
-        if (closed) return;
-        reconnect = window.setTimeout(connect, retry);
-        retry = Math.min(retry * 2, 10000);
-      };
+    const link: RoomLink = {
+      socket: null,
+      closed: false,
+      retry: 1000,
+      ping: 0,
+      reconnect: 0,
     };
-    connect();
+    connectRoom(url, link, setState);
     return () => {
-      closed = true;
-      window.clearInterval(ping);
-      window.clearTimeout(reconnect);
-      socket?.close();
+      link.closed = true;
+      window.clearInterval(link.ping);
+      window.clearTimeout(link.reconnect);
+      link.socket?.close();
     };
   }, [url]);
 

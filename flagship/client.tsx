@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { type ChapterFlags, isShown } from './chapters.js';
 import { PIN_MS } from './timing.js';
 
@@ -20,56 +27,92 @@ export type ChapterFlagsOptions = {
   firstLoadMs?: number;
 };
 
+/* Runs `poll` on each interval while the tab is visible, and again as soon as it becomes visible. */
+function pollWhileVisible(poll: () => Promise<void>, pollMs: number) {
+  const interval = window.setInterval(() => {
+    if (document.visibilityState === 'visible') void poll();
+  }, pollMs);
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') void poll();
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    window.clearInterval(interval);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+}
+
 /** The live chapter flags. `null` until the first answer (or the first-load timeout), so a hidden
     chapter never flashes on the audience page. */
-export function useChapterFlags({
-  endpoint,
-  channel,
-  pollMs = 3000,
-  firstLoadMs = 3000,
-}: ChapterFlagsOptions): ChapterFlags | null {
-  const [flags, setFlags] = useState<ChapterFlags | null>(null);
+/* Keeps the current flags object when the visible chapters have not changed, so nothing re-renders. */
+function keepIfSame(current: ChapterFlags | null, next: ChapterFlags) {
+  return current && sameVisibleFlags(current, next) ? current : next;
+}
+
+/* Listens for the console's announcements on the channel, and passes each one to `onFlags`. */
+function useAnnouncements(
+  channel: string | undefined,
+  onFlags: (flags: ChapterFlags) => void,
+) {
+  useEffect(() => {
+    const link = channel ? openChapterChannel(channel) : null;
+    link?.listen(onFlags);
+    return () => link?.close();
+  }, [channel, onFlags]);
+}
+
+/** The live chapter flags. `null` until the first answer (or the first-load timeout), so a hidden
+    chapter never flashes on the audience page. */
+/* Console announcements win over the server for a while, so a stale answer does not undo them.
+   Returns the time until which the server's answers are held back. */
+function useAnnouncedFlags(
+  channel: string | undefined,
+  setFlags: Dispatch<SetStateAction<ChapterFlags | null>>,
+) {
   const pinnedUntil = useRef(0);
+  const onAnnounce = useCallback(
+    (next: ChapterFlags) => {
+      pinnedUntil.current = Date.now() + PIN_MS;
+      setFlags((current) => keepIfSame(current, next));
+    },
+    [setFlags],
+  );
+  useAnnouncements(channel, onAnnounce);
+  return pinnedUntil;
+}
+
+/** The live chapter flags. `null` until the first answer (or the first-load timeout), so a hidden
+    chapter never flashes on the audience page. */
+export function useChapterFlags(
+  options: ChapterFlagsOptions,
+): ChapterFlags | null {
+  const { endpoint, channel, pollMs = 3000, firstLoadMs = 3000 } = options;
+  const [flags, setFlags] = useState<ChapterFlags | null>(null);
+  const pinnedUntil = useAnnouncedFlags(channel, setFlags);
 
   useEffect(() => {
     let alive = true;
-    const apply = (next: ChapterFlags, pin: boolean) => {
-      if (!alive) return;
-      if (pin) pinnedUntil.current = Date.now() + PIN_MS;
-      setFlags((current) =>
-        current && sameVisibleFlags(current, next) ? current : next,
-      );
-    };
     const poll = async () => {
       const next = await readFlags(endpoint);
       if (!alive || Date.now() < pinnedUntil.current) return;
-      if (next) apply(next, false);
-      else setFlags((current) => current ?? {});
+      setFlags(next ? (current) => keepIfSame(current, next) : showAll);
     };
     void poll();
-    const firstLoad = window.setTimeout(
-      () => setFlags((current) => current ?? {}),
-      firstLoadMs,
-    );
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void poll();
-    }, pollMs);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void poll();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    const link = channel ? openChapterChannel(channel) : null;
-    link?.listen((next) => apply(next, true));
+    const firstLoad = window.setTimeout(() => setFlags(showAll), firstLoadMs);
+    const stopPolling = pollWhileVisible(poll, pollMs);
     return () => {
       alive = false;
       window.clearTimeout(firstLoad);
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisible);
-      link?.close();
+      stopPolling();
     };
-  }, [endpoint, channel, pollMs, firstLoadMs]);
+  }, [endpoint, pollMs, firstLoadMs, pinnedUntil]);
 
   return flags;
+}
+
+/* Until an answer arrives, every chapter is shown. Keeps an answer that is already there. */
+function showAll(current: ChapterFlags | null): ChapterFlags {
+  return current ?? {};
 }
 
 async function readFlags(endpoint: string): Promise<ChapterFlags | null> {

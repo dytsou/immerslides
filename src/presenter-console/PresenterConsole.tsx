@@ -39,28 +39,39 @@ export function PresenterConsole({
   );
 }
 
-function ConsoleScreen({
-  deck,
-  channel,
-  audienceHref,
-  header,
-  panels,
-  onCueChange,
-}: Readonly<Omit<PresenterConsoleProps, 'locale'>>) {
-  const view = usePresenterConsole({ deck, channel });
-  const timer = useTimer();
-  const { cue } = view;
+/* Reports each cue change to the owner, through the newest callback. */
+function useCueReport(
+  onCueChange: PresenterConsoleProps['onCueChange'],
+  cue: ReturnType<typeof usePresenterConsole>['cue'],
+) {
   const report = useRef(onCueChange);
   report.current = onCueChange;
   useEffect(() => {
     report.current?.(cue);
   }, [cue]);
+}
+
+/* Opens the audience page at the presenter's current slide, in its own window. */
+function openAudienceAt(
+  audienceHref: string,
+  deck: DeckDefinition,
+  cue: ReturnType<typeof usePresenterConsole>['cue'],
+  channel: string,
+) {
+  const url = new URL(audienceHref, location.href);
+  url.hash = getSlideHref(deck, cue.slideId, cue.step);
+  window.open(url, `${channel}:audience`);
+}
+
+function ConsoleScreen(props: Readonly<Omit<PresenterConsoleProps, 'locale'>>) {
+  const { deck, channel, audienceHref, header, panels, onCueChange } = props;
+  const view = usePresenterConsole({ deck, channel });
+  const timer = useTimer();
+  const { cue } = view;
+  useCueReport(onCueChange, cue);
 
   const openAudience = () => {
-    if (!audienceHref) return;
-    const url = new URL(audienceHref, location.href);
-    url.hash = getSlideHref(deck, view.cue.slideId, view.cue.step);
-    window.open(url, `${channel}:audience`);
+    if (audienceHref) openAudienceAt(audienceHref, deck, view.cue, channel);
   };
 
   return (

@@ -19,19 +19,21 @@ export type CodeBlockProps = {
   still?: boolean;
 };
 
-export function CodeBlock({
-  children,
-  filename,
-  language,
-  steps,
-  step = 0,
-  still = false,
-}: CodeBlockProps) {
+/* Each step must point at lines that exist in the code. */
+function checkCodeSteps(
+  steps: NonNullable<CodeBlockProps['steps']>,
+  children: string,
+) {
+  const lineCount = children.split('\n').length;
+  for (const entry of steps) validateCodeRanges(entry.lines, lineCount);
+}
+
+/* The code, shown as a walkthrough when it has steps, and plain otherwise. */
+export function CodeBlock(props: CodeBlockProps) {
+  const { children, filename, language, steps } = props;
+  const { step = 0, still = false } = props;
   const focus = selectedStep(steps, step);
-  if (steps) {
-    const lineCount = children.split('\n').length;
-    for (const entry of steps) validateCodeRanges(entry.lines, lineCount);
-  }
+  if (steps) checkCodeSteps(steps, children);
   const code = (
     <CodeWindow filename={filename}>
       <HighlightedCode language={language} focus={focus?.lines} still={still}>
@@ -39,7 +41,8 @@ export function CodeBlock({
       </HighlightedCode>
     </CodeWindow>
   );
-  return focus ? (
+  if (!focus) return code;
+  return (
     <div
       className="immerslides-walkthrough immerslides-code-walkthrough"
       data-step={step}
@@ -50,7 +53,5 @@ export function CodeBlock({
         {focus.detail}
       </StepDescription>
     </div>
-  ) : (
-    code
   );
 }

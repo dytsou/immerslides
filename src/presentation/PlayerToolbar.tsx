@@ -37,39 +37,29 @@ type PlayerToolbarProps = {
   onToggleRail?: () => void;
 };
 
-export function PlayerToolbar({
-  runtime,
-  homeHref,
-  visible,
-  fullscreen,
-  menuButton,
-  helpButton,
-  pageInput,
-  onFocus,
-  onOpenNavigator,
-  onOpenHelp,
-  onToggleFullscreen,
-  onOpenPresenter,
-  railHidden = false,
-  onToggleRail,
-}: Readonly<PlayerToolbarProps>) {
-  const { deck, state, slide, index, actions } = runtime;
+/* Home, the navigator, and the divider after them. */
+/* A link back to the home page. */
+function HomeLink({ href }: { href: string }) {
   const { t } = useI18n();
   return (
-    <div
-      className={`presentation-controls projection-controls ${visible ? 'visible' : ''}`}
-      onFocus={onFocus}
+    <a
+      href={href}
+      className="icon-button"
+      aria-label={t('toolbar.home')}
+      title={t('toolbar.home')}
     >
-      {homeHref && (
-        <a
-          href={homeHref}
-          className="icon-button"
-          aria-label={t('toolbar.home')}
-          title={t('toolbar.home')}
-        >
-          <Home size={20} />
-        </a>
-      )}
+      <Home size={20} />
+    </a>
+  );
+}
+
+/* Home, the navigator, and the divider after them. */
+function NavStart(props: PlayerToolbarProps) {
+  const { homeHref, menuButton, onOpenNavigator } = props;
+  const { t } = useI18n();
+  return (
+    <>
+      {homeHref && <HomeLink href={homeHref} />}
       <button
         type="button"
         className="icon-button"
@@ -81,6 +71,15 @@ export function PlayerToolbar({
         <Grid2X2 size={20} />
       </button>
       <div className="control-divider" />
+    </>
+  );
+}
+
+function StepBack({ runtime }: { runtime: PlaybackRuntime }) {
+  const { index, state, actions } = runtime;
+  const { t } = useI18n();
+  return (
+    <>
       <IconButton
         label={t('toolbar.previousSlide')}
         secondary
@@ -96,12 +95,15 @@ export function PlayerToolbar({
       >
         <ArrowLeft size={22} />
       </IconButton>
-      <PageNumberInput
-        deck={deck}
-        index={index}
-        onJump={actions.jump}
-        inputRef={pageInput}
-      />
+    </>
+  );
+}
+
+function StepForward({ runtime }: { runtime: PlaybackRuntime }) {
+  const { deck, state, slide, index, actions } = runtime;
+  const { t } = useI18n();
+  return (
+    <>
       <IconButton
         label={t('toolbar.nextStep')}
         onClick={actions.next}
@@ -119,46 +121,98 @@ export function PlayerToolbar({
       >
         <ChevronLast size={20} />
       </IconButton>
-      <div className="control-divider" />
+    </>
+  );
+}
+
+function RailButton({
+  railHidden,
+  onToggleRail,
+}: {
+  railHidden: boolean;
+  onToggleRail?: () => void;
+}) {
+  const { t } = useI18n();
+  if (!onToggleRail) return null;
+  return (
+    <IconButton
+      label={t(railHidden ? 'toolbar.showChapters' : 'toolbar.hideChapters')}
+      onClick={onToggleRail}
+    >
+      {railHidden ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+    </IconButton>
+  );
+}
+
+/* Fullscreen, the chapter rail, and the presenter window. */
+function ViewControls(props: PlayerToolbarProps) {
+  const { t } = useI18n();
+  return (
+    <>
       <IconButton
         label={
-          fullscreen ? t('toolbar.exitFullscreen') : t('toolbar.fullscreen')
+          props.fullscreen
+            ? t('toolbar.exitFullscreen')
+            : t('toolbar.fullscreen')
         }
-        onClick={onToggleFullscreen}
+        onClick={props.onToggleFullscreen}
       >
-        {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+        {props.fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
       </IconButton>
-      {onToggleRail && (
+      <RailButton
+        railHidden={props.railHidden ?? false}
+        onToggleRail={props.onToggleRail}
+      />
+      {props.onOpenPresenter && (
         <IconButton
-          label={t(
-            railHidden ? 'toolbar.showChapters' : 'toolbar.hideChapters',
-          )}
-          onClick={onToggleRail}
+          label={t('toolbar.presenter')}
+          onClick={props.onOpenPresenter}
         >
-          {railHidden ? (
-            <PanelLeftOpen size={20} />
-          ) : (
-            <PanelLeftClose size={20} />
-          )}
-        </IconButton>
-      )}
-      {onOpenPresenter && (
-        <IconButton label={t('toolbar.presenter')} onClick={onOpenPresenter}>
           <Monitor size={20} />
         </IconButton>
       )}
-      <button
-        type="button"
-        className="icon-button"
-        aria-label={t('toolbar.help')}
-        title={t('toolbar.help')}
-        ref={helpButton}
-        onClick={onOpenHelp}
-      >
-        <HelpCircle size={20} />
-      </button>
+    </>
+  );
+}
+
+function HelpButton({ helpButton, onOpenHelp }: PlayerToolbarProps) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label={t('toolbar.help')}
+      title={t('toolbar.help')}
+      ref={helpButton}
+      onClick={onOpenHelp}
+    >
+      <HelpCircle size={20} />
+    </button>
+  );
+}
+
+export function PlayerToolbar(props: Readonly<PlayerToolbarProps>) {
+  const { runtime } = props;
+  const { deck, index, actions } = runtime;
+  return (
+    <div
+      className={`presentation-controls projection-controls ${props.visible ? 'visible' : ''}`}
+      onFocus={props.onFocus}
+    >
+      <NavStart {...props} />
+      <StepBack runtime={runtime} />
+      <PageNumberInput
+        deck={deck}
+        index={index}
+        onJump={actions.jump}
+        inputRef={props.pageInput}
+      />
+      <StepForward runtime={runtime} />
+      <div className="control-divider" />
+      <ViewControls {...props} />
+      <HelpButton {...props} />
       {deck.Controls && (
-        <deck.Controls {...runtime} openNavigator={onOpenNavigator} />
+        <deck.Controls {...runtime} openNavigator={props.onOpenNavigator} />
       )}
     </div>
   );
