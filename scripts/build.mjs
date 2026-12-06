@@ -15,9 +15,6 @@ const styleParts = ['base.css', 'presenter.css', 'site.css'];
 
 const output = new URL('../dist/', import.meta.url);
 await rm(output, { recursive: true, force: true });
-/* The core (src/), then the optional feature folders. Each config emits into dist/ under its own
-   folder names, so the core entry (dist/index.js) never includes a feature. The Durable Object
-   class needs the Workers types, so it is compiled by its own config. */
 const tsc = fileURLToPath(
   new URL('../node_modules/typescript/bin/tsc', import.meta.url),
 );
@@ -32,7 +29,6 @@ for (const project of [
     { stdio: 'inherit' },
   );
 }
-/* Plain stylesheets of the optional kit and phone: copied as they are, next to their compiled code. */
 for (const [from, to] of [
   ['../kit/kit.css', '../dist/kit/kit.css'],
   ['../phone/phone.css', '../dist/phone/phone.css'],

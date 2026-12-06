@@ -1,18 +1,10 @@
 import { projectFiles } from 'archunit';
 import { describe, expect, it } from 'vitest';
 
-/* ArchUnitTS adds `toPassAsync` to Vitest's `expect` at runtime (it needs `globals` in vitest.config.ts)
-   but ships no types for it, so the matcher is typed here. */
+/* ArchUnitTS declares its matcher type globally, where vitest's expect does not read it, so the
+   matcher is typed here. */
 const passes = (rule: unknown) =>
   (expect(rule) as unknown as { toPassAsync(): Promise<void> }).toPassAsync();
-
-/* Architecture rules for the package layout, checked with ArchUnitTS (https://www.archunit.net/#libraries).
-
-   - src/ is the core deck. It does not depend on any optional feature, so downloading only
-     immerslides never needs flagship/, durable-objects/ or admin/.
-   - flagship/ and durable-objects/ are independent of each other, and neither depends on admin/.
-   - admin/ is the console. It may use both features; nothing else may depend on it.
-   - Within each folder, files do not depend on each other in a cycle. */
 
 const features = ['flagship', 'durable-objects', 'admin'] as const;
 

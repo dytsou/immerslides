@@ -12,11 +12,13 @@ const metadata = JSON.parse(
 const moduleEntries = Object.entries(metadata.exports).filter(
   ([, target]) => typeof target === 'object',
 );
-/* Entries that need the Workers runtime (the Durable Object class) or an optional peer the consumer
-   may not install (@dytsou/pattern and hono for the console's server). They are packed and checked
-   above, but a plain Node or consumer build cannot load them, so the host skips them. */
-const hostSkipped = new Set(['./durable-objects/room', './admin/server']);
-const hostEntries = moduleEntries.filter(([entry]) => !hostSkipped.has(entry));
+/* Entries a plain host cannot load, each for one named reason. They are packed and checked above. */
+const needsWorkersRuntime = new Set(['./durable-objects/room']);
+const needsOptionalPeers = new Set(['./admin/server']);
+const hostEntries = moduleEntries.filter(
+  ([entry]) =>
+    !needsWorkersRuntime.has(entry) && !needsOptionalPeers.has(entry),
+);
 const temporary = await mkdtemp(path.join(tmpdir(), 'immerslides-package-'));
 const run = (command, args, cwd = root) =>
   execFileSync(command, args, {

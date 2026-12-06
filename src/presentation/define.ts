@@ -2,8 +2,6 @@ import { isLocale } from '../i18n/messages.js';
 import { createSlideRoutes } from './routing.js';
 import type { DeckDefinition } from './types.js';
 
-/* Deck definition and its checks. Kept apart from types.ts so that the types module depends on nothing
-   in the routing code, which in turn depends on the deck types. */
 export type * from './types.js';
 
 export function defineDeck<T extends DeckDefinition>(deck: T): T {
