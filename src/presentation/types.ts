@@ -20,6 +20,8 @@ export type PlaybackState = {
   step: number;
   generation: number;
 };
+/** Where a controlled player shows: a slide and a step of its deck. See Player's `cue` prop. */
+export type PlayerCue = { slideId: SlideId; step: number };
 export type PresentationActions = {
   next: () => void;
   previous: () => void;

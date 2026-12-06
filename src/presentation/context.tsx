@@ -1,6 +1,7 @@
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -10,22 +11,35 @@ import {
 import { useI18n } from '../i18n/context.js';
 import { localizeDeck } from '../i18n/deck.js';
 import { createSlideRoutes, parseSlideHash, slideHref } from './routing.js';
-import { progressKey, readProgress, reduce } from './state.js';
+import {
+  cueState,
+  initialState,
+  progressKey,
+  readProgress,
+  reduce,
+} from './state.js';
 import type {
   DeckDefinition,
   NavigationAction,
   PlaybackRuntime,
+  PlayerCue,
 } from './types.js';
 
 const Context = createContext<PlaybackRuntime | null>(null);
 
+/* Two kinds of player. Uncontrolled (no cue): the player owns its position, which it takes from the
+   URL and the saved progress, moves with its actions, and writes back to the URL. Controlled (a cue):
+   the position is the cue, and the player does none of that. Its actions do nothing, it does not
+   read or write the URL, and it does not save progress, so the viewer's own progress is kept. */
 export function PlaybackProvider({
   deck,
   fresh,
+  cue,
   children,
 }: Readonly<{
   deck: DeckDefinition;
   fresh: boolean;
+  cue?: PlayerCue;
   children: ReactNode;
 }>) {
   const routes = useMemo(() => createSlideRoutes(deck), [deck]);
@@ -35,18 +49,36 @@ export function PlaybackProvider({
     initialized: boolean;
     target: Pick<PlaybackRuntime['state'], 'slideId' | 'step'> | null;
   }>({ initialized: false, target: null });
-  const [state, dispatch] = useReducer(
+  const controlled = cue !== undefined;
+  const cueSlideId = cue?.slideId;
+  const cueStep = cue?.step;
+  const [own, dispatch] = useReducer(
     (state: PlaybackRuntime['state'], action: NavigationAction) =>
       reduce(deck, state, action),
     null,
-    () => readProgress(deck, fresh),
+    () => (controlled ? initialState(deck) : readProgress(deck, fresh)),
+  );
+  const state = useMemo(
+    () =>
+      cueSlideId === undefined || cueStep === undefined
+        ? own
+        : cueState(deck, { slideId: cueSlideId, step: cueStep }),
+    [own, deck, cueSlideId, cueStep],
+  );
+  const act = useCallback(
+    (action: NavigationAction) => {
+      if (!controlled) dispatch(action);
+    },
+    [controlled],
   );
   useEffect(() => {
+    if (controlled) return;
     try {
       sessionStorage.setItem(progressKey(deck.id), JSON.stringify(state));
     } catch {}
-  }, [deck.id, state, fresh]);
+  }, [controlled, deck.id, state, fresh]);
   useEffect(() => {
+    if (controlled) return;
     const navigate = () => {
       const target = parseSlideHash(routes, window.location.hash) ?? {
         slideId: deck.slides[0].id,
@@ -61,8 +93,9 @@ export function PlaybackProvider({
       window.removeEventListener('popstate', navigate);
       window.removeEventListener('hashchange', navigate);
     };
-  }, [deck, routes]);
+  }, [controlled, deck, routes]);
   useEffect(() => {
+    if (controlled) return;
     const href = slideHref(routes, state.slideId, state.step);
     const { initialized, target } = navigation.current;
     const fromUrl =
@@ -77,17 +110,17 @@ export function PlaybackProvider({
       );
     }
     navigation.current = { initialized: true, target: null };
-  }, [routes, state]);
+  }, [controlled, routes, state]);
   const actions = useMemo(
     () => ({
-      next: () => dispatch({ type: 'next' }),
-      previous: () => dispatch({ type: 'previous' }),
-      nextSlide: () => dispatch({ type: 'nextSlide' }),
-      previousSlide: () => dispatch({ type: 'previousSlide' }),
-      jump: (id: string | number) => dispatch({ type: 'jump', id }),
-      restart: () => dispatch({ type: 'restart' }),
+      next: () => act({ type: 'next' }),
+      previous: () => act({ type: 'previous' }),
+      nextSlide: () => act({ type: 'nextSlide' }),
+      previousSlide: () => act({ type: 'previousSlide' }),
+      jump: (id: string | number) => act({ type: 'jump', id }),
+      restart: () => act({ type: 'restart' }),
     }),
-    [],
+    [act],
   );
   const index = deck.slides.findIndex((slide) => slide.id === state.slideId);
   const runtime = useMemo(

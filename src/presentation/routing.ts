@@ -1,5 +1,10 @@
 import { sourceDeck } from '../i18n/deck.js';
-import type { DeckDefinition, PlaybackState, SlideId } from './types.js';
+import type {
+  DeckDefinition,
+  PlaybackState,
+  PlayerCue,
+  SlideId,
+} from './types.js';
 
 type SlideTarget = Pick<PlaybackState, 'slideId' | 'step'>;
 export type RouteDeck = Pick<DeckDefinition, 'slides' | 'chapters'>;
@@ -168,4 +173,14 @@ export function slideHref(routes: SlideRoutes, id: SlideId, step = 0): string {
 
 export function getSlideHref(deck: RouteDeck, id: SlideId, step = 0): string {
   return slideHref(createSlideRoutes(deck), id, step);
+}
+
+/** The cue a URL hash names in this deck, or undefined when it names no slide. Starts a controlled
+    player from an address: a page opened from a link or a reload shows the slide the link names. */
+export function cueFromHash(
+  deck: RouteDeck,
+  hash: string,
+): PlayerCue | undefined {
+  const target = parseSlideHash(createSlideRoutes(deck), hash);
+  return target ? { slideId: target.slideId, step: target.step } : undefined;
 }

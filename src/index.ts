@@ -26,7 +26,7 @@ export { defaultLocale, locales } from './i18n/messages.js';
 export { usePlayback } from './presentation/context.js';
 export { defineDeck } from './presentation/define.js';
 export { Player } from './presentation/Player.js';
-export { getSlideHref } from './presentation/routing.js';
+export { cueFromHash, getSlideHref } from './presentation/routing.js';
 export type { SlideMarkState } from './presentation/SlideMarks.js';
 export {
   SlideMarkControls,
@@ -45,6 +45,7 @@ export type {
   NavigatorView,
   PlaybackRuntime,
   PlayerControlsProps,
+  PlayerCue,
   PresentationActions,
   SlideDefinition,
   SlideId,

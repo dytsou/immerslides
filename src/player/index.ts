@@ -3,7 +3,7 @@
 
 export { usePlayback } from '../presentation/context.js';
 export { Player } from '../presentation/Player.js';
-export { getSlideHref } from '../presentation/routing.js';
+export { cueFromHash, getSlideHref } from '../presentation/routing.js';
 export type { SlideMarkState } from '../presentation/SlideMarks.js';
 export {
   SlideMarkControls,
@@ -20,5 +20,6 @@ export type {
   NavigatorView,
   PlaybackRuntime,
   PlayerControlsProps,
+  PlayerCue,
   SlideNavigatorProps,
 } from '../presentation/types.js';

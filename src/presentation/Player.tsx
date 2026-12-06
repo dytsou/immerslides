@@ -13,6 +13,7 @@ import type {
   DeckDefinition,
   NavigatorFilter,
   NavigatorView,
+  PlayerCue,
 } from './types.js';
 
 function readRailHidden(key: string) {
@@ -26,11 +27,16 @@ function readRailHidden(key: string) {
 export function Player({
   deck,
   fresh = false,
+  cue,
   homeHref,
   locale,
 }: Readonly<{
   deck: DeckDefinition;
   fresh?: boolean;
+  /** Shows this slide and step, and nothing else: the player does not move by itself, and does not
+   *  read or write the URL or the saved progress. Give it a new cue to move it. Leave it out for a
+   *  player that the viewer moves. */
+  cue?: PlayerCue;
   homeHref?: string;
   /** Interface language. Defaults to the nearest provider, then `zh-Hant`. */
   locale?: Locale;
@@ -38,7 +44,7 @@ export function Player({
   const Provider = deck.Provider;
   return (
     <I18nProvider locale={locale}>
-      <PlaybackProvider key={deck.id} deck={deck} fresh={fresh}>
+      <PlaybackProvider key={deck.id} deck={deck} fresh={fresh} cue={cue}>
         {Provider ? (
           <Provider fresh={fresh}>
             <PlayerView homeHref={homeHref} />

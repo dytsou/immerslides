@@ -3,6 +3,7 @@ import type {
   DeckDefinition,
   NavigationAction,
   PlaybackState,
+  PlayerCue,
 } from './types.js';
 
 export const progressKey = (id: string) => `immerslides:${id}:progress`;
@@ -13,6 +14,19 @@ export const initialState = (deck: DeckDefinition): PlaybackState => ({
   step: 0,
   generation: 0,
 });
+
+/* The state a controlled player shows: the cue. A slide the deck does not have falls back to the
+   first slide. A step outside the slide's steps is brought into range, and a step that is not a
+   whole number is taken as the first step. */
+export function cueState(deck: DeckDefinition, cue: PlayerCue): PlaybackState {
+  const found = deck.slides.find((slide) => slide.id === cue.slideId);
+  const slide = found ?? deck.slides[0];
+  const step =
+    found && Number.isInteger(cue.step)
+      ? Math.min(Math.max(cue.step, 0), slide.steps - 1)
+      : 0;
+  return { ...initialState(deck), slideId: slide.id, step };
+}
 
 export function reduce(
   deck: DeckDefinition,
