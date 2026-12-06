@@ -1,7 +1,7 @@
 import type { DeckDefinition, SlideId } from 'immerslides';
 import { useEffect, useRef, useState } from 'react';
-import { type ChapterFlags, chapterOfSlides } from '../flagship/chapters';
-import { openChapterChannel } from '../flagship/client';
+import { type ChapterFlags, chapterOfSlides } from '../flagship/chapters.js';
+import { openChapterChannel } from '../flagship/client.js';
 
 /* ───────── Chapter switches (console panel) ─────────
    One switch per chapter, and the follow switch for owners. Each change goes to the console's API

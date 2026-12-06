@@ -1,7 +1,7 @@
 import type { DeckDefinition, Locale } from 'immerslides';
 import { type Cue, PresenterConsole } from 'immerslides/presenter';
 import { type ReactNode, useCallback, useState } from 'react';
-import { ChapterSwitches } from './chapters';
+import { ChapterSwitches } from './chapters.js';
 
 /* ───────── Presenter console (page) ─────────
    The library's presenter console, with two panels added: the chapter switches (flagship) and the

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["flagship", "durable-objects", "admin"],
+  "exclude": ["**/room.ts", "**/*.test.ts"]
+}

@@ -17,10 +17,15 @@ it('lists every entry point, including the deprecated ones', () => {
   expect(Object.keys(pkg.exports).sort()).toMatchInlineSnapshot(`
     [
       ".",
+      "./admin",
+      "./admin/server",
       "./chapter-guide",
       "./code-block",
       "./code-window",
       "./deck",
+      "./durable-objects",
+      "./durable-objects/room",
+      "./flagship",
       "./flow-connector",
       "./flow-node",
       "./highlighted-code",

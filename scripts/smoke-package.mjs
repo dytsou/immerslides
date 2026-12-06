@@ -12,6 +12,11 @@ const metadata = JSON.parse(
 const moduleEntries = Object.entries(metadata.exports).filter(
   ([, target]) => typeof target === 'object',
 );
+/* Entries that need the Workers runtime (the Durable Object class) or an optional peer the consumer
+   may not install (@dytsou/pattern and hono for the console's server). They are packed and checked
+   above, but a plain Node or consumer build cannot load them, so the host skips them. */
+const hostSkipped = new Set(['./durable-objects/room', './admin/server']);
+const hostEntries = moduleEntries.filter(([entry]) => !hostSkipped.has(entry));
 const temporary = await mkdtemp(path.join(tmpdir(), 'immerslides-package-'));
 const run = (command, args, cwd = root) =>
   execFileSync(command, args, {
@@ -106,11 +111,11 @@ run(
   assert(loaded.size, 'Dependency tracing observes actual module resolutions');
   assert(![...loaded].some(url => /highlight\.js|presentation\/(?:Player|Presenter|Stage|context|TransitionSnapshot)\.js/.test(url)), 'Leaf components do not load highlighting or playback modules');
   const root = await import('immerslides');
-  for (const name of ${JSON.stringify(moduleEntries.map(([entry]) => entry))}) {
+  for (const name of ${JSON.stringify(hostEntries.map(([entry]) => entry))}) {
     const entry = await import(name === '.' ? 'immerslides' : 'immerslides' + name.slice(1));
     assert(Object.keys(entry).length, name + ' exposes a runtime API');
     if (name !== '.') {
-      const primary = { './deck': 'defineDeck', './presenter': 'PresenterConsole' };
+      const primary = { './deck': 'defineDeck', './presenter': 'PresenterConsole', './flagship': 'chapterOfSlides', './durable-objects': 'applyRoomChange', './admin': 'PresenterAdminConsole' };
       const symbol = primary[name] ?? name.slice(2).split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('');
       assert.equal(typeof entry[symbol], 'function', name + ' exports ' + symbol);
     }
@@ -134,7 +139,7 @@ await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
 run('pnpm', ['install', '--ignore-scripts'], consumer);
 await writeFile(
   path.join(consumer, 'src/component-imports.ts'),
-  `${moduleEntries
+  `${hostEntries
     .map(([entry], index) => {
       const specifier =
         entry === '.' ? 'immerslides' : `immerslides${entry.slice(1)}`;

@@ -93,6 +93,26 @@
     "./deck": {
       "types": "./dist/presentation/define.d.ts",
       "import": "./dist/presentation/define.js"
+    },
+    "./flagship": {
+      "types": "./dist/flagship/index.d.ts",
+      "import": "./dist/flagship/index.js"
+    },
+    "./durable-objects": {
+      "types": "./dist/durable-objects/index.d.ts",
+      "import": "./dist/durable-objects/index.js"
+    },
+    "./durable-objects/room": {
+      "types": "./dist/durable-objects/room.d.ts",
+      "import": "./dist/durable-objects/room.js"
+    },
+    "./admin": {
+      "types": "./dist/admin/index.d.ts",
+      "import": "./dist/admin/index.js"
+    },
+    "./admin/server": {
+      "types": "./dist/admin/server.d.ts",
+      "import": "./dist/admin/server.js"
     }
   },
   "files": [
@@ -130,7 +150,21 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@dytsou/pattern": "^2.0.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "hono": "^4.13.23"
+  },
+  "peerDependenciesMeta": {
+    "@dytsou/pattern": {
+      "optional": true
+    },
+    "@cloudflare/workers-types": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
   },
   "dependencies": {
     "highlight.js": "^11.12.0",

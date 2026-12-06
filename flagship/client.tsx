@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChapterFlags } from './chapters';
+import type { ChapterFlags } from './chapters.js';
 
 /* ───────── Chapter flags on the audience page ─────────
    Polls the chapter API every few seconds, and when the tab comes back. The console also pushes

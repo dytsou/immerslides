@@ -1,4 +1,4 @@
-import type { ChapterFlags } from './chapters';
+import type { ChapterFlags } from './chapters.js';
 
 /* ───────── Chapter switches on Cloudflare Flagship (server) ─────────
    One boolean flag per chapter, named `<prefix><chapter id>`, with variations on and off and no

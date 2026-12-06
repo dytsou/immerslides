@@ -8,17 +8,23 @@ const styleParts = ['base.css', 'presenter.css', 'site.css'];
 
 const output = new URL('../dist/', import.meta.url);
 await rm(output, { recursive: true, force: true });
-execFileSync(
-  process.execPath,
-  [
-    fileURLToPath(
-      new URL('../node_modules/typescript/bin/tsc', import.meta.url),
-    ),
-    '-p',
-    fileURLToPath(new URL('../tsconfig.build.json', import.meta.url)),
-  ],
-  { stdio: 'inherit' },
+/* The core (src/), then the optional feature folders. Each config emits into dist/ under its own
+   folder names, so the core entry (dist/index.js) never includes a feature. The Durable Object
+   class needs the Workers types, so it is compiled by its own config. */
+const tsc = fileURLToPath(
+  new URL('../node_modules/typescript/bin/tsc', import.meta.url),
 );
+for (const project of [
+  'tsconfig.build.json',
+  'tsconfig.features.json',
+  'tsconfig.features-server.json',
+]) {
+  execFileSync(
+    process.execPath,
+    [tsc, '-p', fileURLToPath(new URL(`../${project}`, import.meta.url))],
+    { stdio: 'inherit' },
+  );
+}
 const sourceStyles = new URL('../src/styles/', import.meta.url);
 await mkdir(new URL('styles/', output), { recursive: true });
 const texts = await Promise.all(

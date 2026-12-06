@@ -12,13 +12,13 @@ import {
   type RoomEnv,
   roomSnapshot,
   setFollow,
-} from '../durable-objects/server';
+} from '../durable-objects/server.js';
 import {
   type FlagshipEnv,
   type FlagshipOptions,
   listChapterFlags,
   setChapterFlag,
-} from '../flagship/server';
+} from '../flagship/server.js';
 
 /* ───────── Presenter console (server) ─────────
    The console's Worker side: login, owner bootstrap, token management and the grant check come

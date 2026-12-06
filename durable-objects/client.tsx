@@ -13,7 +13,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type { RoomCue, RoomState } from './state';
+import type { RoomCue, RoomState } from './state.js';
 
 /* ───────── Presenter room on the audience page ─────────
    usePresenterRoom keeps one WebSocket to the room (roomRequest in server.ts) and returns its state.

@@ -4,7 +4,7 @@ import {
   emptyRoomState,
   type RoomChange,
   type RoomState,
-} from './state';
+} from './state.js';
 
 /* The presenter room: one Durable Object holds the console's slide and the follow switch, and
    pushes both to every audience page over WebSocket. Sockets hibernate, so idle audiences cost

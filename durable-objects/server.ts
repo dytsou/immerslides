@@ -1,4 +1,4 @@
-import { parseCue, type RoomChange, type RoomState } from './state';
+import { parseCue, type RoomChange, type RoomState } from './state.js';
 
 /* ───────── Presenter room (server) ─────────
    Framework-free helpers over the Durable Object binding. The app routes requests to them: the
