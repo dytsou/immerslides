@@ -24,6 +24,9 @@ export const pageRedirects = (): Plugin => {
 export default defineConfig({
   plugins: [react(), pageRedirects()],
   base: './',
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
   build: {
     rolldownOptions: {
       input: {
