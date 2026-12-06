@@ -67,9 +67,12 @@
   width: 100%;
   max-width: 2000px;
   height: auto;
-  min-height: var(--immersite-height);
   margin-inline: auto;
   background: transparent;
+}
+/* Animated pages fill the pinned stage. Static pages keep the slide's own height. */
+.immersite[data-motion="animated"] .immersite-canvas > .immerslides-slide {
+  min-height: var(--immersite-height);
 }
 .immersite-canvas > .immerslides-slide > .immerslides-body {
   animation: none;

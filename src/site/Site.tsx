@@ -37,6 +37,9 @@ export type SiteProps = {
   /** The smallest scale a page is drawn at, 0.5 by default. Lower it (for example to 0.1) to fit the
    *  whole slide on a narrow screen. Text gets smaller, and the layout stays the same as on desktop. */
   minScale?: number;
+  /** The motion layout. Defaults to the system's reduced-motion setting. `reduced` gives the static
+   *  reading layout on any screen: each page shows its final state at its own height. */
+  motion?: 'animated' | 'reduced';
 };
 
 export function Site({ locale, ...props }: Readonly<SiteProps>) {
@@ -51,8 +54,10 @@ function SiteView({
   deck: source,
   presentationHref,
   minScale = MIN_SCALE,
+  motion: requested,
 }: Readonly<Omit<SiteProps, 'locale'>>) {
-  const reduced = useReducedMotion();
+  const systemReduced = useReducedMotion();
+  const reduced = requested ? requested === 'reduced' : systemReduced;
   const { locale, t } = useI18n();
   // Links come from the source deck so they stay the same in every language.
   const deck = useMemo(() => localizeDeck(source, locale), [source, locale]);

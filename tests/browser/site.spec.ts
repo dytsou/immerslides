@@ -344,4 +344,16 @@ test.describe('phone width', () => {
     await expect(story(page)).toHaveAttribute('data-step', '1');
     await page.screenshot({ path: 'artifacts/site-code-phone.png' });
   });
+
+  test('reduced motion lets a page take its slide height instead of the screen height', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/site/');
+    const minHeight = await page
+      .locator('.immersite-canvas > .immerslides-slide')
+      .first()
+      .evaluate((slide) => getComputedStyle(slide).minHeight);
+    expect(minHeight).toBe('0px');
+  });
 });

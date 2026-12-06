@@ -205,6 +205,8 @@ import { Site } from 'immerslides/site';
 
 `minScale` is the smallest scale a page is drawn at. It defaults to `0.5`, which keeps the narrow reading layout on phones. Lower it, for example to `0.1`, to fit the whole slide on a phone. The text gets smaller, and the layout stays the same as on desktop.
 
+`motion` picks the layout. `"reduced"` gives the static reading layout on any screen, where each page shows its final state at its own height. By default it follows the system's reduced-motion setting.
+
 ## Playing and sharing
 
 | Key                 | Action                                                   |
