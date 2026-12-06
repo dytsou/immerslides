@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  access,
+  copyFile,
+  mkdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 /* Style parts in cascade order. styles.css is their concatenation; each part is also
@@ -24,6 +31,13 @@ for (const project of [
     [tsc, '-p', fileURLToPath(new URL(`../${project}`, import.meta.url))],
     { stdio: 'inherit' },
   );
+}
+/* Plain stylesheets of the optional kit and phone: copied as they are, next to their compiled code. */
+for (const [from, to] of [
+  ['../kit/kit.css', '../dist/kit/kit.css'],
+  ['../phone/phone.css', '../dist/phone/phone.css'],
+]) {
+  await copyFile(new URL(from, import.meta.url), new URL(to, import.meta.url));
 }
 const sourceStyles = new URL('../src/styles/', import.meta.url);
 await mkdir(new URL('styles/', output), { recursive: true });

@@ -115,7 +115,7 @@ run(
     const entry = await import(name === '.' ? 'immerslides' : 'immerslides' + name.slice(1));
     assert(Object.keys(entry).length, name + ' exposes a runtime API');
     if (name !== '.') {
-      const primary = { './deck': 'defineDeck', './presenter': 'PresenterConsole', './flagship': 'chapterOfSlides', './durable-objects': 'applyRoomChange', './admin': 'PresenterAdminConsole' };
+      const primary = { './deck': 'defineDeck', './presenter': 'PresenterConsole', './flagship': 'chapterOfSlides', './durable-objects': 'applyRoomChange', './admin': 'PresenterAdminConsole', './kit': 'Card', './phone': 'PhoneChat' };
       const symbol = primary[name] ?? name.slice(2).split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('');
       assert.equal(typeof entry[symbol], 'function', name + ' exports ' + symbol);
     }

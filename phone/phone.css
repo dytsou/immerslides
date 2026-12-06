@@ -1,0 +1,240 @@
+.phone-line {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #8cabd8;
+  & .line-head {
+    padding: 8px 20px;
+    background: #273246;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  & .line-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 20px 16px;
+  }
+  & .line-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  & .line-row.is-in {
+    align-items: flex-start;
+  }
+  & .line-row.is-out {
+    justify-content: flex-end;
+  }
+  & .line-avatar {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+  }
+  /* Anonymous person avatar: a white silhouette on gray, clipped to a circle. */
+  & .line-row.is-first .line-avatar {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #b8c2cc;
+  }
+  & .line-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    max-width: 70%;
+  }
+  & .line-name {
+    color: #fff;
+    font-size: 20px;
+  }
+  & .line-bubble {
+    position: relative;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 22px;
+    color: #111;
+    font-size: 24px;
+    line-height: 1.4;
+  }
+  & .line-row.is-in .line-bubble {
+    background: #fff;
+  }
+  & .line-row.is-out .line-bubble {
+    max-width: 70%;
+    background: #85e249;
+  }
+  /* 已讀 shows up a moment after the message is sent, like the other person reading it. */
+  & .line-read {
+    color: #fff;
+    font-size: 20px;
+    white-space: nowrap;
+    animation: phone-line-fade 0.3s ease-out 1s backwards;
+  }
+  [data-still] & .line-read {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .line-read {
+      animation: none;
+    }
+  }
+  /* Tails: a small notch at the top outer corner of the first bubble on each side. */
+  & .line-row.is-first .line-bubble::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 18px;
+    height: 18px;
+  }
+  & .line-row.is-in.is-first .line-bubble::before {
+    left: -8px;
+    background: radial-gradient(circle at 0 100%, transparent 17px, #fff 18px);
+  }
+  & .line-row.is-out.is-first .line-bubble::before {
+    right: -8px;
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent 17px,
+      #85e249 18px
+    );
+  }
+}
+
+.phone-frame {
+  position: relative;
+  zoom: 1.4;
+  width: 360px;
+  height: 731px;
+  padding: 12px;
+  border-radius: 52px;
+  background: #111;
+  box-shadow:
+    0 0 0 3px #e5e5ea,
+    0 0 0 5px #aeaeb2,
+    0 24px 50px rgba(0, 0, 0, 0.18);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    z-index: 2;
+    width: 96px;
+    height: 24px;
+    border-radius: 12px;
+    background: #1d1d1f;
+    transform: translateX(-50%);
+  }
+}
+
+.phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 40px;
+  background: #8cabd8;
+  & phone-line {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 0;
+  }
+  & .line-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 46px 14px 12px;
+    background: #8cabd8;
+    color: #111;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  & .line-back {
+    flex: 0 0 auto;
+  }
+  & .line-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & .line-icons {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 14px;
+    margin-left: auto;
+  }
+  /* Input bar under the messages (LINE): tools, the message field with an emoji button, and
+     the voice button. The home indicator sits below it. */
+  & .line-tool {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+  }
+  & .line-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    background: #fff;
+  }
+  & .line-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 36px;
+    padding: 0 10px 0 14px;
+    border-radius: 18px;
+    background: #f1f2f4;
+    color: #9aa3ad;
+    font-size: 20px;
+  }
+  & .line-field svg {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+  }
+  & .line-home {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    background: #fff;
+  }
+  & .line-home::after {
+    content: "";
+    width: 134px;
+    height: 5px;
+    border-radius: 3px;
+    background: #111;
+  }
+  /* The chat body is a clipped window. The stack starts at the top; ReleaseQuestion moves it up
+     only when the messages overflow, so the newest one stays at the bottom. */
+  & .line-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
+.phone-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 64px;
+}
+
+@keyframes phone-line-fade {
+  from {
+    opacity: 0;
+  }
+}
