@@ -64,6 +64,41 @@ body {
 .immerslides-slide .demo-console-text .immerslides-label {
   display: block;
 }
+/* The install command on the last slide: the command, and a button that copies it. */
+.immerslides-slide .demo-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+}
+.immerslides-slide .demo-command code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 24px;
+  color: #f5f5f7;
+  overflow-wrap: anywhere;
+}
+.immerslides-slide .demo-command button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #48484a;
+  border-radius: 10px;
+  background: #2c2c2e;
+  color: #f5f5f7;
+  cursor: pointer;
+}
+.immerslides-slide .demo-command button:hover {
+  background: #3a3a3c;
+}
+.immerslides-slide .demo-command button:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 3px;
+}
 .immerslides-slide .demo-timeline-pair .immerslides-timeline {
   margin: 52px 0 62px;
 }

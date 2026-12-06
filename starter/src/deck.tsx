@@ -25,6 +25,7 @@ import {
 } from 'immerslides';
 import { PresenterSync } from 'immerslides/presenter';
 import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from 'react';
+import { useState } from 'react';
 import { presenterChannel } from './config';
 import {
   codeSteps,
@@ -693,6 +694,83 @@ function PageLinks() {
   );
 }
 
+const createCommand = 'pnpm dlx immerslides create my-presentation';
+
+const copyLabels = {
+  idle: '複製',
+  copied: '已複製',
+  failed: '請手動複製',
+} as const;
+
+/* Copy and check icons, drawn inline so the deck adds no icon package. */
+const copyIcon = (
+  <svg
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="9" y="9" width="13" height="13" rx="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </svg>
+);
+
+const checkIcon = (
+  <svg
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const copyIcons = {
+  idle: copyIcon,
+  copied: checkIcon,
+  failed: copyIcon,
+} as const;
+
+/* A command in a code window with an icon button that copies it. The label is the button's accessible
+   name and tooltip. If the browser refuses the copy, the text is still selectable. */
+function CopyCommand({ command }: Readonly<{ command: string }>) {
+  const [state, setState] = useState<keyof typeof copyLabels>('idle');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setState('copied');
+    } catch {
+      setState('failed');
+    }
+  };
+  return (
+    <CodeWindow filename="終端機">
+      <div className="demo-command">
+        <code>{command}</code>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={copyLabels[state]}
+          title={copyLabels[state]}
+        >
+          {copyIcons[state]}
+        </button>
+      </div>
+    </CodeWindow>
+  );
+}
+
 function Closing() {
   return (
     <>
@@ -702,7 +780,8 @@ function Closing() {
         <br />
         開始你的下一份簡報。
       </h1>
-      <p>這份功能導覽就是可修改的 starter。</p>
+      <p>在終端機執行這行指令，就能開始你的新簡報。</p>
+      <CopyCommand command={createCommand} />
       <span className="immerslides-cover-meta">
         使用 $immerslides 製作或調整內容
       </span>
