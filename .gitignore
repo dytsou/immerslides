@@ -7,3 +7,4 @@ playwright-report/
 .audit/
 *.tgz
 .DS_Store
+starter/pnpm-lock.yaml
