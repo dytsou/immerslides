@@ -81,6 +81,8 @@ export default defineConfig([
     entry: ['durable-objects/room.ts'],
     root: '.',
     outDir: 'dist',
+    /* Provided by the Workers runtime, not by an npm package, so it stays an import. */
+    deps: { neverBundle: [/^cloudflare:/] },
     dts: { tsconfig: 'tsconfig.features-server.json' },
   },
 ]);
