@@ -256,6 +256,23 @@ const Controls = (props) => (
 
 主控台沒有內建登入。需要的控制項（例如登出表單）請放進 `header`，由宿主 app 提供。
 
+## 可選的即時套件
+
+三個可選套件在 Cloudflare 上提供即時功能：章節開關、即時講者房間，以及裝在你的 Worker 裡的主控台。不用這些套件，簡報照常運作；安裝 `immerslides` 也不會連帶安裝它們的依賴。
+
+- `immerslides/flagship`：用 [Cloudflare Flagship](https://developers.cloudflare.com/flagship/) 做章節開關，每章一個布林 flag。`visibleDeck` 隱藏未開放的章節，`useChapterFlags` 在觀眾頁讀取 flag，server 端的 helper 與 `setupChapterFlags` 負責讀取、切換與建立 flag。
+- `immerslides/durable-objects`（Durable Object 類別 `PresenterRoom` 在 `immerslides/durable-objects/room`）：主控台目前的投影片與跟隨開關。跟隨開啟時，`PresenterFollow` 會把觀眾鎖定在講者的投影片上。
+- `immerslides/admin`（頁面元件：`PresenterAdminConsole`、`PresenterConsoleButton`）與 `immerslides/admin/server`（Worker 端的 `presenterAdmin`）：主控台，登入與 token 由 [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern) 提供。
+
+這些都是 optional peer dependencies，只安裝你用到的子路徑需要的套件：
+
+```sh
+pnpm add @dytsou/pattern hono   # immerslides/admin/server
+pnpm add -D @cloudflare/workers-types   # immerslides/durable-objects/room 的型別
+```
+
+npm 會下載整個套件，所以這些功能的程式碼也會一起下載；省下的是它們的依賴。若要用主控台的觀眾端按鈕與 `P` 快捷鍵，請在 deck 設定 `presenter: false` 關掉內建的講者視窗。
+
 ## 多語言
 
 播放器、簡報者模式、導覽與閱讀版的介面支援 `zh-Hant`（預設）與 `en`。在 `Player` 或 `Site` 傳入 `locale` 即可切換。

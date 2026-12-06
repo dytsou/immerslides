@@ -255,6 +255,23 @@ const Controls = (props) => (
 
 The console has no sign-in of its own. Pass anything your app needs, such as a sign-out form, as `header`.
 
+## Optional live packages
+
+Three optional packages add live features on Cloudflare: chapter switches, a live presenter room, and a console hosted in your Worker. A deck works without them, and installing `immerslides` does not install their dependencies.
+
+- `immerslides/flagship`: chapter switches on [Cloudflare Flagship](https://developers.cloudflare.com/flagship/), one boolean flag per chapter. `visibleDeck` hides closed chapters, `useChapterFlags` reads them on the audience page, and the server helpers and `setupChapterFlags` read, switch, and create the flags.
+- `immerslides/durable-objects` (and `immerslides/durable-objects/room` for the Durable Object class `PresenterRoom`): the console's current slide and the follow switch. `PresenterFollow` locks the audience to the presenter's slide while the switch is on.
+- `immerslides/admin` (page parts: `PresenterAdminConsole`, `PresenterConsoleButton`) and `immerslides/admin/server` (`presenterAdmin`, the Worker side): the console, with login and tokens from [@dytsou/pattern](https://www.npmjs.com/package/@dytsou/pattern).
+
+These are optional peer dependencies. Install only what the subpaths you use need:
+
+```sh
+pnpm add @dytsou/pattern hono   # immerslides/admin/server
+pnpm add -D @cloudflare/workers-types   # typings for immerslides/durable-objects/room
+```
+
+npm downloads the whole package, so the feature code comes with it. What is avoided is their dependencies. To keep the console's audience button and its `P` shortcut, turn the built-in presenter off with `presenter: false` on the deck.
+
 ## Localization
 
 The player, presenter view, navigator, and site support `zh-Hant` (the default) and `en`. Pass `locale` to `Player` or `Site`:
