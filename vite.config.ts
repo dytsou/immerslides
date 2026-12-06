@@ -10,6 +10,8 @@ export default defineConfig({
   root: 'starter',
   plugins: [react(), pageRedirects()],
   resolve: {
+    /* One copy of React for the starter and the library source: without it, hooks run on a second copy. */
+    dedupe: ['react', 'react-dom'],
     alias: [
       {
         find: 'immerslides/styles.css',
