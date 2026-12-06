@@ -14,7 +14,7 @@
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
-    "immerslides": "1.0.0-beta-24",
+    "immerslides": "^1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
