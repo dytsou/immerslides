@@ -26,7 +26,13 @@ import {
   withHash,
 } from './model.js';
 import { SitePage } from './SitePage.js';
-import { createTrack, positionOf, readPosition } from './track.js';
+import {
+  columnOffset,
+  createColumnTrack,
+  createTrack,
+  positionOf,
+  readPosition,
+} from './track.js';
 
 export type SiteProps = {
   deck: DeckDefinition;
@@ -64,6 +70,7 @@ function SiteView({
   const routes = useMemo(() => createSlideRoutes(source), [source]);
   const probe = useRef<HTMLDivElement>(null);
   const trackElement = useRef<HTMLDivElement>(null);
+  const columnElement = useRef<HTMLDivElement>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
   const written = useRef<string[]>([]);
   const anchor = useRef<Anchor | null>(null);
@@ -85,10 +92,11 @@ function SiteView({
   const track = useMemo(
     () =>
       viewport && measured
-        ? createTrack(
+        ? (viewport.width < viewport.height ? createColumnTrack : createTrack)(
             layouts.map((layout, index) => ({
               steps: deck.slides[index].steps,
               content: layout!.content,
+              height: layout!.stage,
             })),
             viewport.height,
           )
@@ -107,7 +115,8 @@ function SiteView({
         if (
           previous &&
           Math.abs(previous.scale - layout.scale) < 1e-4 &&
-          Math.abs(previous.content - layout.content) < 0.5
+          Math.abs(previous.content - layout.content) < 0.5 &&
+          previous.stage === layout.stage
         )
           return current;
         const next = current.slice();
@@ -140,6 +149,9 @@ function SiteView({
     const { track, reduced, viewport, layouts } = latest.current;
     if (!viewport || (!reduced && !track)) return;
     const y = -trackElement.current!.getBoundingClientRect().top;
+    if (track?.column && columnElement.current) {
+      columnElement.current.style.transform = `translate3d(0, ${-columnOffset(track, y)}px, 0)`;
+    }
     const next = deck.slides.map((slide, index): View => {
       const section = sections.current[index]!;
       let view: View;
@@ -163,7 +175,8 @@ function SiteView({
         local = y - track.segments[index].start;
         if (position.visible) {
           const scale = layouts[index]!.scale;
-          const shift = `${(position.offset - position.inner) / scale}px`;
+          // In column mode the page already sits at its offset, so only the overflow inside it moves.
+          const shift = `${((track.column ? 0 : position.offset) - position.inner) / scale}px`;
           const inner = `${position.inner / scale}px`;
           const shared = String(position.shared);
           const settled = String(position.settled);
@@ -301,23 +314,42 @@ function SiteView({
           ref={trackElement}
           style={!reduced && track ? { height: track.height } : undefined}
         >
-          {viewport &&
-            deck.slides.map((slide, index) => (
-              <SitePage
-                key={String(slide.id)}
-                deck={deck}
-                index={index}
-                slug={routes.slides.get(slide.id)!.slug}
-                viewport={viewport}
-                reduced={reduced}
-                segment={reduced ? null : (track?.segments[index] ?? null)}
-                view={views[index]}
-                actions={actions[index]}
-                onLayout={onLayout}
-                sections={sections}
-                minScale={minScale}
-              />
-            ))}
+          {(() => {
+            const pages =
+              viewport &&
+              deck.slides.map((slide, index) => (
+                <SitePage
+                  key={String(slide.id)}
+                  deck={deck}
+                  index={index}
+                  slug={routes.slides.get(slide.id)!.slug}
+                  viewport={viewport}
+                  reduced={reduced}
+                  segment={reduced ? null : (track?.segments[index] ?? null)}
+                  view={views[index]}
+                  actions={actions[index]}
+                  onLayout={onLayout}
+                  sections={sections}
+                  minScale={minScale}
+                />
+              ));
+            if (!viewport || reduced || !track?.column) return pages;
+            // Column mode: the pages sit in one column, which moves behind a window the height of the screen.
+            return (
+              <div
+                className="immersite-window"
+                style={{ height: viewport.height }}
+              >
+                <div
+                  className="immersite-column"
+                  ref={columnElement}
+                  style={{ height: track.column.height }}
+                >
+                  {pages}
+                </div>
+              </div>
+            );
+          })()}
         </div>
         {presentationHref !== undefined && (
           <a

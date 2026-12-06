@@ -21,6 +21,15 @@
 .immersite-stage {
   position: relative;
 }
+/* Column mode (portrait screens): a window the height of the screen holds the column of pages. */
+.immersite-window {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+.immersite-column {
+  position: relative;
+}
 .immersite-anchor {
   position: absolute;
   top: 0;

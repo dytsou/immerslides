@@ -40,9 +40,15 @@ export const SitePage = memo(function SitePage({
   useLayoutEffect(() => {
     const element = canvas.current!;
     const { width, height } = viewport;
+    // A portrait screen (a phone) gives each page its slide's own height. A landscape screen keeps
+    // the full-screen page.
+    const portrait = width < height;
     const apply = (scale: number) => {
       element.style.width = `${width / scale}px`;
-      element.style.setProperty('--immersite-height', `${height / scale}px`);
+      element.style.setProperty(
+        '--immersite-height',
+        portrait ? '0px' : `${height / scale}px`,
+      );
       element.style.transform = `scale(${scale})`;
       return element.offsetHeight;
     };
@@ -63,12 +69,16 @@ export const SitePage = memo(function SitePage({
         scale = Math.max(minScale, height / design);
         design = apply(scale);
       }
+      const natural = Math.ceil(design * scale);
       const content =
-        reduced || design > height / scale + 1
-          ? Math.ceil(design * scale)
-          : height;
-      stage.current!.style.height = reduced ? `${content}px` : '';
-      onLayout(index, { scale, content });
+        portrait || reduced || design > height / scale + 1 ? natural : height;
+      const stageHeight = portrait ? Math.min(height, natural) : height;
+      stage.current!.style.height = reduced
+        ? `${content}px`
+        : portrait
+          ? `${stageHeight}px`
+          : '';
+      onLayout(index, { scale, content, stage: stageHeight });
     };
     measure();
     let request = 0;

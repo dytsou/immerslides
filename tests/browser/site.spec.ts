@@ -345,6 +345,39 @@ test.describe('phone width', () => {
     await page.screenshot({ path: 'artifacts/site-code-phone.png' });
   });
 
+  test('animated pages on a phone sit directly one below another, with no gap', async ({
+    page,
+  }) => {
+    await open(page, '/site/');
+    const total = await page
+      .locator('.immersite-track')
+      .evaluate((track) => track.getBoundingClientRect().height);
+    const viewport = page.viewportSize()!.height;
+    for (let y = 0; y <= total - viewport; y += 97) {
+      await page.evaluate(
+        (top) => window.scrollTo({ top, behavior: 'instant' }),
+        y,
+      );
+      const gaps = await page
+        .locator('section[data-page]')
+        .evaluateAll((sections) => {
+          const stages = sections.map((section) =>
+            section.querySelector('.immersite-stage')!.getBoundingClientRect(),
+          );
+          const found: number[] = [];
+          for (let i = 0; i + 1 < stages.length; i++) {
+            const a = stages[i];
+            const b = stages[i + 1];
+            const onScreen = (r: DOMRect) =>
+              r.bottom > 0 && r.top < window.innerHeight;
+            if (onScreen(a) && onScreen(b)) found.push(b.top - a.bottom);
+          }
+          return found;
+        });
+      for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(1.5);
+    }
+  });
+
   test('reduced motion lets a page take its slide height instead of the screen height', async ({
     page,
   }) => {
