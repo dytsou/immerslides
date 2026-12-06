@@ -435,6 +435,73 @@ import 'immerslides/styles.css';
   );
 }
 
+function ConsoleFeatures() {
+  return (
+    <div className="immerslides-columns">
+      <div>
+        <span className="immerslides-label">主控台（admin）</span>
+        <h2>
+          講到哪一章，
+          <br />
+          就開放哪一章。
+        </h2>
+        <p>章節開關在主控台上，觀眾頁的章節即時出現或隱藏，不必重新部署。</p>
+        <p className="immerslides-note">
+          章節開關由 Cloudflare Flagship 的 flag 提供，每一章一個 flag。
+        </p>
+      </div>
+      <div>
+        <span className="immerslides-label">權限與 token</span>
+        <h2>
+          講者拿 token，
+          <br />
+          撤銷就立即生效。
+        </h2>
+        <p>
+          擁有者簽發講者 token，只能開啟主控台與切換章節。撤銷後，該 token
+          不再能登入。
+        </p>
+        <p className="immerslides-note">
+          登入與權限由 @dytsou/pattern 處理，主控台只要設定路徑與儲存空間。
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FollowFeatures() {
+  return (
+    <div className="immerslides-columns">
+      <div>
+        <span className="immerslides-label">跟隨（follow）</span>
+        <h2>
+          講者翻到哪，
+          <br />
+          觀眾就到哪。
+        </h2>
+        <p>打開跟隨後，觀眾畫面鎖定在主控台目前的投影片，觀眾不能自己翻頁。</p>
+        <p className="immerslides-note">
+          講者的位置經由 Durable Object 房間即時送到每個觀眾頁。
+        </p>
+      </div>
+      <div>
+        <span className="immerslides-label">離開與回來</span>
+        <h2>
+          關掉跟隨，
+          <br />
+          觀眾回到自己的位置。
+        </h2>
+        <p>
+          觀眾重新整理或分享網址，仍會回到講者目前的那一頁，直到房間送出位置。
+        </p>
+        <p className="immerslides-note">
+          關掉跟隨後，播放器從它離開的那一頁接著讓觀眾自己翻。
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function PresenterMode() {
   return (
     <div className="immerslides-columns">
@@ -629,6 +696,20 @@ const scenes: readonly Scene[] = [
       '請示範按 P 開啟簡報者模式，並切到程式碼頁確認逐段預覽。\n最後示範暫停與重設計時。',
   },
   {
+    id: 'console',
+    title: '主控台：章節與權限，講者自己掌握',
+    Content: ConsoleFeatures,
+    notes:
+      '說明章節開關的用途，並示範在主控台打開一章，觀眾頁即時出現。\n提到 token 可以撤銷，撤銷後立即失效。',
+  },
+  {
+    id: 'follow',
+    title: '觀眾跟著講者走',
+    Content: FollowFeatures,
+    notes:
+      '示範打開跟隨，觀眾畫面鎖定到主控台的投影片。\n重新整理頁面，觀眾仍回到講者的那一頁。',
+  },
+  {
     id: 'urls',
     title: '用網址，直接回到這一頁',
     Content: PageLinks,
@@ -673,7 +754,7 @@ function Slide(props: SlideRenderProps) {
 export const deck = defineDeck({
   id: 'immerslides-feature-tour',
   title: '沉浸式簡報功能導覽',
-  version: 5,
+  version: 6,
   size: { width: 1600, height: 900 },
   slides: scenes.map(({ id, title, steps = 1, notes, slug }) => ({
     id,
