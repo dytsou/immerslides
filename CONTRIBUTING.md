@@ -93,7 +93,7 @@ Pull requests and pushes to `main` run [`verify.yml`](.github/workflows/verify.y
 
 ## Releasing (maintainers)
 
-The **Release** workflow ([`publish.yml`](.github/workflows/publish.yml)) starts when CI succeeds on a push to `main`. CI has already verified that commit, so Release does not verify it again. Release publishes the tested commit when its `version` in `package.json` has no `v<version>` tag yet. It then publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. To retry a failed release, rerun the failed jobs of that Release run. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
+The **Release** workflow ([`publish.yml`](.github/workflows/publish.yml)) starts when CI succeeds on a push to `main`. CI has already verified that commit, so Release does not verify it again. Release publishes the tested commit when `main` still points at it and its `version` in `package.json` has no `v<version>` tag yet. If `main` has moved on, the CI run for the newer commit publishes its version instead. It then publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. To retry a failed release, rerun the failed jobs of that Release run. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
 
 Before the first release:
 

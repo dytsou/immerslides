@@ -1,7 +1,8 @@
 name: Release
 
-# Runs when CI completes on a push to main. CI has already verified the commit,
-# so Release publishes it when its package.json version has no v<version> tag yet.
+# Runs when CI completes on a push to main. CI has already verified the commit.
+# Release publishes it when main still points at that commit and its package.json
+# version has no v<version> tag yet. Otherwise the CI run for the newer commit does.
 on:
   workflow_run:
     workflows: [CI]
@@ -22,23 +23,27 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.check.outputs.release }}
-      sha: ${{ github.event.workflow_run.head_sha }}
+      sha: ${{ steps.check.outputs.sha }}
     steps:
+      # Check out the default branch, not the workflow_run head, so code from a fork
+      # never runs here. The commit that CI tested has to be the branch head.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: main
           fetch-depth: 0
-      - name: Release when the version has no tag yet
+      - name: Release when the tested commit is the branch head and has no tag
         id: check
         shell: bash
         env:
           TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          # The version and the tag must come from the commit that CI tested.
-          checked="$(git rev-parse HEAD)"
-          if [ "$checked" != "$TESTED_SHA" ]; then
-            echo "::error::Checked out ${checked}, but CI tested ${TESTED_SHA}."
-            exit 1
+          head="$(git rev-parse HEAD)"
+          echo "sha=${head}" >> "$GITHUB_OUTPUT"
+          if [ "$head" != "$TESTED_SHA" ]; then
+            # main moved on. The CI run for the newer commit releases its version.
+            echo "main is at ${head}, not the tested commit ${TESTED_SHA}; skipping."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           version="$(node -p "require('./package.json').version")"
           status=0
