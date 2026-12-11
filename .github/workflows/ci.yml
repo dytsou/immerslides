@@ -8,10 +8,51 @@ on:
 permissions:
   contents: read
 
+# A pull request cancels its older run. Each push gets its own group, so a later
+# push never cancels the main run that the chained release mode waits for.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Check for a package.json change
+    # Only the sync release mode (the default) skips verify on package.json pushes.
+    if: ${{ github.event_name == 'push' && vars.RELEASE_MODE != 'chained' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      package-json: ${{ steps.check.outputs.package-json }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect a change to package.json
+        id: check
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          # In sync mode, the Release workflow verifies every push that changes
+          # package.json, so this workflow skips verify for those pushes.
+          # If git cannot compare the commits, keep verify here as the safe default.
+          status=0
+          git diff --quiet "$BEFORE" "$AFTER" -- package.json || status=$?
+          case "$status" in
+            0) changed=false ;;
+            1) changed=true ;;
+            *)
+              echo "::warning::Could not compare the commits; running verify here."
+              changed=false
+              ;;
+          esac
+          echo "package-json=${changed}" >> "$GITHUB_OUTPUT"
+
   verify:
+    needs: changes
+    # In chained mode the changes job is skipped, so every push runs verify here,
+    # and the Release workflow waits for this result.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || vars.RELEASE_MODE == 'chained' || needs.changes.outputs.package-json != 'true') }}
     uses: ./.github/workflows/verify.yml

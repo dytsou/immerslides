@@ -1,9 +1,18 @@
 name: Release
 
+# Two modes, chosen by the repository variable RELEASE_MODE (default: sync).
+# - sync: a push that changes package.json verifies here, then publishes.
+# - chained: a successful CI run on a push to main publishes the tested commit
+#   when its version has no v<version> tag yet. Release does not verify again.
+# A manual run always verifies first, in either mode.
 on:
   push:
     branches: [main]
     paths: [package.json]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,10 +25,11 @@ concurrency:
 jobs:
   plan:
     name: Check for a package version change
-    if: github.ref == 'refs/heads/main'
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.RELEASE_MODE != 'chained')) }}
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.check.outputs.release }}
+      sha: ${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -30,15 +40,54 @@ jobs:
         with:
           before: ${{ github.event.before }}
 
+  plan-chained:
+    name: Check for an unreleased version after CI
+    if: ${{ vars.RELEASE_MODE == 'chained' && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      sha: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Release when the version has no tag yet
+        id: check
+        shell: bash
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # The version and the tag must come from the commit that CI tested.
+          checked="$(git rev-parse HEAD)"
+          if [ "$checked" != "$TESTED_SHA" ]; then
+            echo "::error::Checked out ${checked}, but CI tested ${TESTED_SHA}."
+            exit 1
+          fi
+          version="$(node -p "require('./package.json').version")"
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v${version}" >/dev/null || status=$?
+          case "$status" in
+            0) release=false ;;
+            2) release=true ;;
+            *)
+              echo "::error::Could not read tags from origin."
+              exit 1
+              ;;
+          esac
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+
+  # Runs whenever the plan job ran, even if it failed, so a package.json push is
+  # always verified before it can publish.
   verify:
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     uses: ./.github/workflows/verify.yml
 
   publish:
     name: Publish packages and GitHub release
-    needs: [plan, verify]
-    if: needs.plan.outputs.release == 'true'
+    needs: [plan, verify, plan-chained]
+    if: ${{ always() && !cancelled() && ((needs.plan.outputs.release == 'true' && needs.verify.result == 'success') || needs.plan-chained.outputs.release == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: npm
@@ -49,6 +98,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ needs.plan.outputs.sha || needs.plan-chained.outputs.sha }}
           fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
