@@ -1,0 +1,21 @@
+# Labels applied by .github/workflows/label-pr.yml. Each key is a label name.
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - package.json
+          - starter/package.json
+          - pnpm-lock.yaml
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - README.md
+          - README.zh-TW.md
+          - CONTRIBUTING.md
+          - skills/**
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**

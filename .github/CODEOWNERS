@@ -1,0 +1,7 @@
+# This file is used to define code owners for the repository.
+# Code owners are automatically requested for review when someone opens a pull request that modifies code they own.
+
+# Assign @dytsou as the owner for the package manifests and the pnpm lockfile.
+package.json @dytsou
+starter/package.json @dytsou
+pnpm-lock.yaml @dytsou
