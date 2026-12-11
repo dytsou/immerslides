@@ -41,6 +41,7 @@ description: 使用 immerslides 建立、修改或播放 React 沉浸式簡報�
 
 - 使用 `SlideFrame` 作為頁面框架。封面與結尾使用對應的 `layout`。
 - 維持 1600 × 900 畫布，保留白底、藍色章節標籤、灰色輔助文字、大標題與留白。
+- 字體沿用 starter 的 Noto Sans TC（`src/styles.css` 透過 emfont 載入）。使用者沒有指定其他字體時不要更換。Noto Sans TC 以 SIL Open Font License 1.1 授權，專案中要保留 `public/NotoSansTC-OFL.txt`。自架或修改後重新發佈字體時，同樣要遵守 OFL-1.1，且修改版不得使用保留字名稱 `Source`。
 - 使用 `chapters` 產生章節導覽。需要平滑切換時設定 `Overlay: ChapterGuide`，不要另外維護目前章節的索引。
 - 主要比較內容用分欄與細分隔線，避免每個段落都套成有底色的圓角卡片。依內容選擇版型，不把所有頁面排成相同的三張卡片。
 - 使用 `Timeline` 呈現流程，使用 `CodeBlock` 呈現程式碼並以 `language` 指定語法。需要逐段聚焦時，以有意義的段落定義 steps，並從同一陣列推導步驟數。

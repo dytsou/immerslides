@@ -11,6 +11,12 @@ import { deck } from './deck';
 createRoot(document.getElementById('root')!).render(<Player deck={deck} />);
 ```
 
+## 字體
+
+`immerslides/styles.css` 不載入任何字體，只定義字型堆疊。starter 的字體設定在 `src/styles.css` 的最前面：以 emfont 的 `@import` 載入 Noto Sans TC，再把 `.immerslides-slide`、`.immerslides-rail`、`.immerslides-presenter` 與 `.immersite-presentation` 的 `font-family` 改為 `"NotoSansTC"`。更換字體時，同步修改這四處與 `@import`，並使用同樣的字重。`@import` 只列出頁面實際用到的字重；服務沒有字重 800，樣式要求 800 時會使用 900。
+
+授權：Noto Sans TC 為 SIL Open Font License 1.1。保留 `public/NotoSansTC-OFL.txt` 與 `src/styles.css` 開頭的歸屬註解。emfont 的原始碼採 Apache-2.0；只透過其公開服務載入字體時，不散布其程式碼，因此不需要附上該授權文字。
+
 ## 定義簡報
 
 ```tsx

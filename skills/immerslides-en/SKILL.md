@@ -41,6 +41,7 @@ Import components from the main entry `immerslides`. When a file needs only play
 
 - Use `SlideFrame` as the page frame, and the matching `layout` for the cover and the ending.
 - Keep the 1600 × 900 canvas, the white background, blue chapter labels, grey secondary text, large headings, and generous whitespace.
+- The starter's typeface is Noto Sans TC, loaded through emfont in `src/styles.css`. Keep it unless the user asks for another font. Noto Sans TC is licensed under the SIL Open Font License 1.1, so keep `public/NotoSansTC-OFL.txt` in the project. If you self-host or modify the font and redistribute it, the same OFL-1.1 terms apply, and a modified version must not use the Reserved Font Name `Source`.
 - Use `chapters` for the chapter navigation. For smooth transitions, set `Overlay: ChapterGuide`. Do not keep a separate index of the current chapter.
 - For main comparisons, use columns and thin dividers. Avoid wrapping every section in a tinted, rounded card. Choose the layout to fit the content; do not make every page the same three cards.
 - Use `Timeline` for flows and `CodeBlock` for code, with `language` set. For line-by-line focus, define steps on meaningful sections and derive the slide's step count from the same array.
