@@ -8,10 +8,109 @@ on:
 permissions:
   contents: read
 
+# A pull request cancels its older run. Each push gets its own group, so a later
+# push never cancels the run that releases its commit.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
   verify:
     uses: ./.github/workflows/verify.yml
+
+  # Runs after verify passes on a push to main. The checkout is the commit that was verified.
+  plan:
+    name: Check for an unreleased version
+    needs: verify
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Release when the version has no tag yet
+        id: check
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v${version}" >/dev/null || status=$?
+          case "$status" in
+            0) release=false ;;
+            2) release=true ;;
+            *)
+              echo "::error::Could not read tags from origin."
+              exit 1
+              ;;
+          esac
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish packages and GitHub release
+    needs: plan
+    if: ${{ needs.plan.outputs.release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Check release tag and select Node.js
+        id: release
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="refs/tags/v${version}"
+          if git show-ref --verify --quiet "$tag" && [ "$(git rev-parse "${tag}^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::The package version tag already points to another commit."
+            exit 1
+          fi
+          printf 'node-version=%s\n' "$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build
+      - name: Publish npm package with trusted publishing
+        uses: dytsou/release/npm-publish@defb2cb9d7bb34daf6cd542b6dbe00fb94553862 # v1.4.2
+        with:
+          node-version: ${{ steps.release.outputs.node-version }}
+          install-deps: "false"
+          verify-pack: "false"
+          dist-tag: auto
+      - name: Select GitHub Packages metadata
+        shell: bash
+        run: |
+          owner="$(node -p 'process.env.GITHUB_REPOSITORY_OWNER.toLowerCase()')"
+          npm pkg set "name=@${owner}/immerslides" "repository.type=git" "repository.url=git+${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          npm pkg delete scripts.prepack
+      - name: Publish GitHub Packages package
+        uses: dytsou/release/github-packages@defb2cb9d7bb34daf6cd542b6dbe00fb94553862 # v1.4.2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          node-version: ${{ steps.release.outputs.node-version }}
+          install-deps: "false"
+          verify-pack: "false"
+          dist-tag: auto
+      - name: Restore npm metadata
+        if: always()
+        run: git restore -- package.json
+      - name: Create GitHub release
+        uses: dytsou/release/github@defb2cb9d7bb34daf6cd542b6dbe00fb94553862 # v1.4.2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          from-package-json: "true"
+          create-missing-tag: "true"
+          move-major-tag: "true"
+          commit-notes: "true"
+          generate-release-notes: "true"
