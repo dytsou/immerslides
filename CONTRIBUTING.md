@@ -89,16 +89,11 @@ Biome checks formatting, lint rules, and import order. Run `pnpm lint`, and `pnp
 
 ## Continuous integration
 
-Pull requests and pushes to `main` run [`verify.yml`](.github/workflows/verify.yml). It runs lint, type checks, unit tests, package verification, and the Chromium browser tests. In the default `sync` release mode, a push to `main` that changes `package.json` skips this run, because the Release workflow verifies that push itself. In `chained` mode, every push to `main` runs it here, and the Release workflow waits for the result. [CodeQL](.github/workflows/codeql.yml) analyzes JavaScript and TypeScript. For private repositories, GitHub Code Security must be enabled first. Dependabot checks the root project, the starter, and GitHub Actions every week.
+Pull requests and pushes to `main` run [`verify.yml`](.github/workflows/verify.yml). It runs lint, type checks, unit tests, package verification, and the Chromium browser tests. [CodeQL](.github/workflows/codeql.yml) analyzes JavaScript and TypeScript. For private repositories, GitHub Code Security must be enabled first. Dependabot checks the root project, the starter, and GitHub Actions every week.
 
 ## Releasing (maintainers)
 
-The **Release** workflow ([`publish.yml`](.github/workflows/publish.yml)) publishes only a new version. The repository variable `RELEASE_MODE` selects how it verifies first:
-
-- `sync` (default): a push to `main` that changes `package.json` runs the shared verification for that push, then publishes if the `version` changed.
-- `chained`: when CI succeeds on a push to `main`, the workflow publishes the tested commit if its `version` has no `v<version>` tag yet. It does not verify again.
-
-A manual run always verifies first and publishes if the `version` changed. After verification, the workflow publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. To switch modes, set the repository variable `RELEASE_MODE` to `chained` or `sync` under Settings, then Secrets and variables, then Actions, then Variables. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
+The **Release** workflow ([`publish.yml`](.github/workflows/publish.yml)) starts when CI succeeds on a push to `main`. CI has already verified that commit, so Release does not verify it again. Release publishes the tested commit when its `version` in `package.json` has no `v<version>` tag yet. It then publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. To retry a failed release, rerun the failed jobs of that Release run. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
 
 Before the first release:
 
