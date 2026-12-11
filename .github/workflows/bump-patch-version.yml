@@ -1,0 +1,35 @@
+name: Bump patch version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bumpPatchVersion:
+    name: Bump package.json patch version
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Bump patch version and open PR
+        uses: dytsou/release/bump-patch-version@7ff9256fd69dedf2ba62797462805f0bc74dbd3a # v1.5.1
+        with:
+          package-json-path: |
+            package.json
+            starter/package.json
