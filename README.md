@@ -169,19 +169,6 @@ The main entry exports everything: the authoring components, the player, and the
 | `immerslides/styles.css`                                                                         | All global styles. Import once.                                                                   | Styles                            |
 | `immerslides/styles/base.css`, `immerslides/styles/presenter.css`, `immerslides/styles/site.css` | The style parts. Import `base.css` first, then the parts you use.                                 | Shipping less CSS                 |
 
-#### Deprecated entries
-
-These entries still work, but they will be removed in a future release. Move to the entry in the right column:
-
-| Deprecated                                                                                                    | Use instead                            |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `immerslides/deck`                                                                                            | `immerslides`                          |
-| `immerslides/slide-frame`, `immerslides/chapter-guide`                                                        | `immerslides`                          |
-| `immerslides/slide-navigator`, `immerslides/slide-preview`                                                    | `immerslides/player`, or `immerslides` |
-| `immerslides/code-block`, `immerslides/code-window`, `immerslides/highlighted-code`                           | `immerslides`                          |
-| `immerslides/timeline`, `immerslides/flow-node`, `immerslides/flow-connector`, `immerslides/step-description` | `immerslides`                          |
-| `immerslides/presenter-console`, `immerslides/presenter-sync`                                                 | `immerslides/presenter`                |
-
 To ship less CSS, import `immerslides/styles/base.css` first and then only the parts you use. `styles.css` is the three parts together.
 
 The optional slide kit and phone chat have their own entries, `immerslides/kit` and `immerslides/phone`, with their styles at `immerslides/kit/styles.css` and `immerslides/phone/styles.css`. See [Optional slide components](#optional-slide-components).

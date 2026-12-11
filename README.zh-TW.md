@@ -169,19 +169,6 @@ export const deck = defineDeck({
 | `immerslides/styles.css`                                                                         | 全部的全域樣式。只需匯入一次。                                                              | 樣式                   |
 | `immerslides/styles/base.css`、`immerslides/styles/presenter.css`、`immerslides/styles/site.css` | 樣式分段。先匯入 `base.css`，再加上需要的分段。                                             | 減少 CSS               |
 
-#### 已棄用的入口
-
-這些入口仍可使用，但之後的版本會移除。請改用右欄的入口：
-
-| 已棄用                                                                                                        | 改用                                  |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `immerslides/deck`                                                                                            | `immerslides`                         |
-| `immerslides/slide-frame`、`immerslides/chapter-guide`                                                        | `immerslides`                         |
-| `immerslides/slide-navigator`、`immerslides/slide-preview`                                                    | `immerslides/player` 或 `immerslides` |
-| `immerslides/code-block`、`immerslides/code-window`、`immerslides/highlighted-code`                           | `immerslides`                         |
-| `immerslides/timeline`、`immerslides/flow-node`、`immerslides/flow-connector`、`immerslides/step-description` | `immerslides`                         |
-| `immerslides/presenter-console`、`immerslides/presenter-sync`                                                 | `immerslides/presenter`               |
-
 若要減少 CSS，先匯入 `immerslides/styles/base.css`，再依需要加上 `immerslides/styles/presenter.css`（內建簡報者與主控台）或 `immerslides/styles/site.css`（`Site`）。`styles.css` 等於這三者合併。
 
 可選的投影片元件與電話對話有自己的入口 `immerslides/kit` 與 `immerslides/phone`，樣式分別在 `immerslides/kit/styles.css` 與 `immerslides/phone/styles.css`。見[可選的投影片元件](#可選的投影片元件)。
