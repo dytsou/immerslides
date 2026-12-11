@@ -93,13 +93,14 @@ Pull requests and pushes to `main` run [`verify.yml`](.github/workflows/verify.y
 
 ## Releasing (maintainers)
 
-The **Release** workflow ([`publish.yml`](.github/workflows/publish.yml)) starts when CI succeeds on a push to `main`. CI has already verified that commit, so Release does not verify it again. Release publishes the tested commit when `main` still points at it and its `version` in `package.json` has no `v<version>` tag yet. If `main` has moved on, the CI run for the newer commit publishes its version instead. It then publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. To retry a failed release, rerun the failed jobs of that Release run. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
+The release jobs in [`ci.yml`](.github/workflows/ci.yml) run after `verify` passes on a push to `main`, so each commit is verified once. They publish that commit when its `version` in `package.json` has no `v<version>` tag yet. The `publish` job then publishes to npm and GitHub Packages, creates the `v<version>` tag, and creates a GitHub Release. Only that job uses the `npm` environment, so its protection rules apply to releases alone. To retry a failed release, rerun the failed jobs of that CI run. Pre-release versions such as `1.0.0-beta-7` move the `beta` dist-tag and leave `latest` unchanged.
 
 Before the first release:
 
 1. Create an `npm` environment in the GitHub repository that allows deployments only from `main`. Add required reviewers if you want a manual approval step.
 2. Add an `NPM_TOKEN` secret to that environment. The token must be allowed to publish `immerslides`.
 3. Make sure the repository's `GITHUB_TOKEN` can write packages, and that the organization allows packages under the scope.
+4. Configure the npm trusted publisher for `immerslides` to use `ci.yml` as the workflow file and `npm` as the environment, for example `npm trust github immerslides --file ci.yml --repo dytsou/immerslides --env npm`. A release fails to publish until this matches.
 
 To release a new version, set `version` in `package.json`, set the `immerslides` dependency in `starter/package.json` to `^<version>`, then commit both and push to `main`.
 
