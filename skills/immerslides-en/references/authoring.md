@@ -11,6 +11,12 @@ import { deck } from './deck';
 createRoot(document.getElementById('root')!).render(<Player deck={deck} />);
 ```
 
+## Fonts
+
+`immerslides/styles.css` does not load any fonts; it only defines the font stacks. The starter sets its font at the top of `src/styles.css`: an emfont `@import` loads Noto Sans TC, and `font-family` on `.immerslides-slide`, `.immerslides-rail`, `.immerslides-presenter`, and `.immersite-presentation` is set to `"NotoSansTC"`. When you change the font, update the `@import` and those four selectors together, and keep the same weights. The `@import` lists only the weights the pages use. The service has no weight 800, so styles that ask for 800 get weight 900.
+
+License: Noto Sans TC is licensed under the SIL Open Font License 1.1. Keep `public/NotoSansTC-OFL.txt` and the attribution comment at the top of `src/styles.css`. emfont's source code is licensed under Apache-2.0. Loading fonts from its public service does not redistribute that code, so its license text does not need to be included.
+
 ## Defining a deck
 
 ```tsx

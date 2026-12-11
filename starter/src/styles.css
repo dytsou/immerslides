@@ -1,3 +1,21 @@
+/* Noto Sans TC (思源黑體) is served by emfont (https://font.emtech.cc). The font is licensed under the
+   SIL Open Font License 1.1; the license and copyright notice are in public/NotoSansTC-OFL.txt.
+   The weights load only the faces the slides use; each face's glyphs load on demand. */
+@import url("https://font.emtech.cc/css/NotoSansTC/400");
+@import url("https://font.emtech.cc/css/NotoSansTC/500");
+@import url("https://font.emtech.cc/css/NotoSansTC/600");
+@import url("https://font.emtech.cc/css/NotoSansTC/700");
+@import url("https://font.emtech.cc/css/NotoSansTC/900");
+
+.immerslides-slide,
+.immerslides-rail,
+.immerslides-presenter,
+.immersite-presentation {
+  font-family:
+    "NotoSansTC", -apple-system, BlinkMacSystemFont, "PingFang TC",
+    "Microsoft JhengHei", sans-serif;
+}
+
 html,
 body,
 #root {
