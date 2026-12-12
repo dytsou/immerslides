@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="./starter/public/favicon.svg" alt="immerslides" width="128" height="128" />
+  <img src="./design/immerslides-lockup.svg" alt="immerslides" width="736" height="128" />
 </p>
-
-# immerslides
 
 ![Language: TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
