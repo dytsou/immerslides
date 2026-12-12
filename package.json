@@ -129,6 +129,7 @@
     "dist",
     "bin",
     "starter/.nvmrc",
+    "starter/en",
     "starter/index.html",
     "starter/presenter",
     "starter/package.json",

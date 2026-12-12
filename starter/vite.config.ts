@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { type Connect, defineConfig, type Plugin } from 'vite';
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const pages = ['slides', 'site', 'presenter'];
+const pages = ['slides', 'site', 'presenter', 'en', 'en/slides', 'en/site'];
 
 /** Sends `/slides` to `/slides/` so the page and its relative URLs load from its own directory. */
 export const pageRedirects = (): Plugin => {
@@ -32,7 +32,10 @@ export default defineConfig({
       input: {
         main: entry('./index.html'),
         ...Object.fromEntries(
-          pages.map((page) => [page, entry(`./${page}/index.html`)]),
+          pages.map((page) => [
+            page.replaceAll('/', '-'),
+            entry(`./${page}/index.html`),
+          ]),
         ),
       },
     },

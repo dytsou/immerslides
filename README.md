@@ -85,13 +85,13 @@ To install from GitHub Packages instead, set the registry for the `@<repository-
 
 Start with these files:
 
-| File              | What to change                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `src/deck.tsx`    | Your slides, their order, the chapters, and the speaker notes. It holds the demo content now.                             |
-| `src/config.ts`   | `defaultView` (what `/` shows), `locale` (`zh-Hant` or `en`), and `presenterChannel` (links `/slides/` to `/presenter/`). |
-| `src/site.tsx`    | The reading view. Usually no change is needed.                                                                            |
-| `src/styles.css`  | Styles for the demo only. Replace them with your own, or delete them.                                                     |
-| `src/examples.ts` | Sample code and timeline data for the demo. Delete it when your deck no longer uses it.                                   |
+| File              | What to change                                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/deck.tsx`    | Your slides, their order, the chapters, and the speaker notes. It holds the demo content now.                                                                         |
+| `src/config.ts`   | `defaultView` (what `/` shows) and `presenterChannel` (links `/slides/` to `/presenter/`). The language comes from each page's `lang`: pages under `en/` are English. |
+| `src/site.tsx`    | The reading view. Usually no change is needed.                                                                                                                        |
+| `src/styles.css`  | Styles for the demo only. Replace them with your own, or delete them.                                                                                                 |
+| `src/examples.ts` | Sample code and timeline data for the demo. Delete it when your deck no longer uses it.                                                                               |
 
 ## Use in your React project
 
