@@ -10,7 +10,7 @@ export default defineConfig({
   webServer: previewUrl
     ? undefined
     : {
-        command: 'pnpm dev --port 5275',
+        command: 'pnpm dev --port 5275 --host 127.0.0.1',
         url: 'http://127.0.0.1:5275',
         reuseExistingServer: false,
       },
