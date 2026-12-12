@@ -7,9 +7,10 @@
 ![Node.js 26+](https://img.shields.io/badge/Node.js-26%2B-339933?logo=nodedotjs&logoColor=white)
 ![pnpm 12.20.0](https://img.shields.io/badge/pnpm-12.20.0-F69220?logo=pnpm&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/dytsou/immerslides/tree/main/starter)
 
 使用 React 製作沉浸式簡報。以可組合的元件撰寫投影片，程式碼與流程一次聚焦一個重點，同一份 deck 也能發佈成可捲動閱讀的網站。
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/dytsou/immerslides/tree/main/starter)
 
 [English](README.md) | **繁體中文**
 
