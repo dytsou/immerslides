@@ -80,19 +80,19 @@ export function useScrollRest(root: RefObject<HTMLDivElement | null>) {
     if (!element) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const moving = () => {
-      if (!element.hasAttribute('data-scrolling'))
-        element.setAttribute('data-scrolling', '');
+      if (element.dataset.scrolling === undefined)
+        element.dataset.scrolling = '';
       clearTimeout(timer);
       timer = setTimeout(() => {
         timer = undefined;
-        element.removeAttribute('data-scrolling');
+        delete element.dataset.scrolling;
       }, REST_DELAY);
     };
     window.addEventListener('scroll', moving, { passive: true });
     return () => {
       window.removeEventListener('scroll', moving);
       clearTimeout(timer);
-      element.removeAttribute('data-scrolling');
+      delete element.dataset.scrolling;
     };
   }, [root]);
 }
