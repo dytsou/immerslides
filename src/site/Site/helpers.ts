@@ -22,6 +22,7 @@ import type {
 
 export function createSiteRefs(): SiteRefs {
   return {
+    root: { current: null },
     probe: { current: null },
     trackElement: { current: null },
     columnElement: { current: null },

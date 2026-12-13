@@ -13,6 +13,7 @@ export function SiteFrame(props: Readonly<FrameProps>) {
     <SiteContext.Provider value={motion}>
       <div
         className="immersite"
+        ref={refs.root}
         data-deck={deck.id}
         data-motion={motion}
         data-ready={ready || undefined}

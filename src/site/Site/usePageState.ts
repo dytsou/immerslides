@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   useHashNavigation,
   useManualScrollRestoration,
+  useScrollRest,
   useScrollUpdates,
   useSnapToPage,
 } from '../hooks.js';
@@ -38,6 +39,7 @@ export function usePageState(args: PageStateArgs) {
   useManualScrollRestoration();
   useHashNavigation(scrollToHash);
   useSnapToPage(ready && !reduced ? track : null, refs.trackElement);
+  useScrollRest(refs.root);
   const actions = usePresentationActions(deck, routes, scrollToPage, latest);
   return { views, ready, actions };
 }

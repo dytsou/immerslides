@@ -4,6 +4,7 @@ import type { Viewport } from './model.js';
 import { snapTarget, type Track } from './track.js';
 
 const SNAP_DURATION = 320;
+const REST_DELAY = 150;
 
 /* The visible track width and the probe height, followed through resizes. */
 export function useViewport(
@@ -71,6 +72,29 @@ export function useHashNavigation(scrollToHash: (hash: string) => void) {
       window.removeEventListener('popstate', traversed);
     };
   }, [scrollToHash]);
+}
+
+export function useScrollRest(root: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const moving = () => {
+      if (!element.hasAttribute('data-scrolling'))
+        element.setAttribute('data-scrolling', '');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = undefined;
+        element.removeAttribute('data-scrolling');
+      }, REST_DELAY);
+    };
+    window.addEventListener('scroll', moving, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', moving);
+      clearTimeout(timer);
+      element.removeAttribute('data-scrolling');
+    };
+  }, [root]);
 }
 
 /* After a scroll stops, a short glide takes the nearest whole page into place. Pass null to turn it off. */

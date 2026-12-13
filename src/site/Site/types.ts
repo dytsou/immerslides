@@ -27,6 +27,7 @@ export type Ref<T> = { current: T };
 
 /* Mutable holders that the hooks share. They are not React state, so writing them never re-renders. */
 export type SiteRefs = {
+  root: Ref<HTMLDivElement | null>;
   probe: Ref<HTMLDivElement | null>;
   trackElement: Ref<HTMLDivElement | null>;
   columnElement: Ref<HTMLDivElement | null>;

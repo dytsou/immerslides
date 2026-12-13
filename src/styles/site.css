@@ -111,6 +111,20 @@
   translate: 0 calc(var(--immersite-inner, 0px) * -1);
   opacity: var(--immersite-settled, 1);
 }
+
+.immersite .immerslides-slide .immerslides-footer {
+  transition:
+    left 0.3s ease,
+    opacity 0.4s ease;
+}
+.immersite[data-scrolling] .immerslides-slide .immerslides-footer,
+.immersite[data-scrolling]
+  .immersite-canvas
+  > .immerslides-slide
+  > .immerslides-footer {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
 .immersite[data-motion="animated"]
   .immersite-canvas
   > .immerslides-slide.cover::before {
