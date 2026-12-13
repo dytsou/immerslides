@@ -7,6 +7,35 @@
 @import url("https://font.emtech.cc/css/NotoSansTC/700");
 @import url("https://font.emtech.cc/css/NotoSansTC/900");
 
+/* The IMMERSLIDES lockup. Its wordmark is half the lockup's height and sits in its middle, so the lockup is twice
+   the cap height: the wordmark's top and baseline line up with the capitals beside it. Its word stays navy here,
+   since the slides are always white. */
+.immerslides-lockup {
+  display: inline-block;
+  height: 1.46em;
+  vertical-align: -0.365em;
+}
+@supports (height: 1cap) {
+  .immerslides-lockup {
+    height: 2cap;
+    vertical-align: -0.5cap;
+  }
+}
+.immerslides-lockup svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 735.88 / 128;
+}
+.immerslides-lockup .word {
+  fill: #192251;
+}
+/* Chinese characters rise above capitals, so on the Chinese cover the wordmark matches their height instead. */
+:lang(zh-Hant) .immerslides-cover-meta .immerslides-lockup {
+  height: 1.68em;
+  vertical-align: -0.42em;
+}
+
 .immerslides-slide,
 .immerslides-rail,
 .immerslides-presenter,

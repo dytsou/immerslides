@@ -26,6 +26,7 @@ import {
 import { PresenterSync } from 'immerslides/presenter';
 import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from 'react';
 import { useState } from 'react';
+import lockupSvg from './assets/immerslides-lockup.svg?raw';
 import { presenterChannel, tr } from './config';
 import {
   codeSteps,
@@ -140,7 +141,7 @@ function Cover() {
         )}
       </p>
       <span className="immerslides-cover-meta">
-        {tr('IMMERSLIDES · 功能導覽', 'IMMERSLIDES · FEATURE TOUR')}
+        <Lockup /> {tr('功能導覽', 'FEATURE TOUR')}
       </span>
     </>
   );
@@ -1503,6 +1504,23 @@ const featureInventory = scenes.flatMap((scene) =>
   (scene.features ?? []).map((feature) => ({ ...feature, target: scene.id })),
 );
 
+/* The lockup is inlined, not an <img>, so its colors stay fixed. An <img> would follow the system's dark
+   mode, and the lockup's dark variant would then be pale on these white pages. It links to the project on
+   GitHub, in a new tab so the deck stays open. */
+function Lockup() {
+  return (
+    <a
+      className="immerslides-lockup"
+      href="https://github.com/dytsou/immerslides"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="IMMERSLIDES on GitHub"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: a static SVG file from this repo, never user input
+      dangerouslySetInnerHTML={{ __html: lockupSvg }}
+    />
+  );
+}
+
 function Slide(props: SlideRenderProps) {
   const scene = scenes.find((scene) => scene.id === props.slide.id)!;
   const Content = scene.Content;
@@ -1511,7 +1529,7 @@ function Slide(props: SlideRenderProps) {
       {...props}
       deck={deck}
       layout={scene.layout}
-      footer="IMMERSLIDES / FEATURE TOUR"
+      footer=<Lockup />
     >
       <Content {...props} />
     </SlideFrame>
