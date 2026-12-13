@@ -2,6 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { defineDeck, SlideFrame } from '../src/index';
+import type { DeckDefinition } from '../src/presentation/types.js';
+import { SiteContext } from '../src/site/context.js';
 import { ChapterRail } from '../src/slides/ChapterRail/index.js';
 
 const deck = defineDeck({
@@ -65,6 +67,69 @@ describe('SlideFrame options', () => {
     expect(html).not.toContain('immerslides-footer');
     expect(html).not.toContain('immerslides-rail');
     expect(html).toContain('BODY');
+  });
+});
+
+/* Renders the frame inside the reading view (SiteContext set) or the slide player (no context). */
+const withPageNumber = (
+  pageNumber?: DeckDefinition['pageNumber'],
+  view: 'site' | 'slide' = 'slide',
+) => {
+  const frame = createElement(SlideFrame, {
+    deck: { ...deck, pageNumber },
+    slide,
+    children: createElement('p', null, 'BODY'),
+  });
+  return renderToStaticMarkup(
+    view === 'site'
+      ? createElement(SiteContext.Provider, { value: 'animated' }, frame)
+      : frame,
+  );
+};
+
+describe('page number option', () => {
+  it('shows the number everywhere in the slide player by default', () => {
+    expect(withPageNumber()).toContain(
+      '<span class="immerslides-page-number">3 / 3</span>',
+    );
+  });
+
+  it('hides the number on phones in the reading view by default', () => {
+    expect(withPageNumber(undefined, 'site')).toContain(
+      '<span class="immerslides-page-number" data-phone-hidden="">3 / 3</span>',
+    );
+  });
+
+  it('shows the number on phones in the reading view when site.phone is true', () => {
+    expect(withPageNumber({ site: { phone: true } }, 'site')).toContain(
+      '<span class="immerslides-page-number">3 / 3</span>',
+    );
+  });
+
+  it('hides the number on phones in the slide player when slide.phone is false', () => {
+    expect(withPageNumber({ slide: { phone: false } })).toContain(
+      '<span class="immerslides-page-number" data-phone-hidden="">3 / 3</span>',
+    );
+  });
+
+  it('hides the number on desktop in the reading view when site.desktop is false', () => {
+    expect(
+      withPageNumber({ site: { desktop: false, phone: true } }, 'site'),
+    ).toContain(
+      '<span class="immerslides-page-number" data-desktop-hidden="">3 / 3</span>',
+    );
+  });
+
+  it('leaves the other view at its defaults', () => {
+    expect(withPageNumber({ site: { desktop: false } })).toContain(
+      '<span class="immerslides-page-number">3 / 3</span>',
+    );
+  });
+
+  it('removes the number in a view when both of its screens are false', () => {
+    const html = withPageNumber({ slide: { desktop: false, phone: false } });
+    expect(html).not.toContain('immerslides-page-number');
+    expect(html).toContain('immerslides-footer');
   });
 });
 

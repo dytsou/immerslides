@@ -142,6 +142,7 @@ export const deck = defineDeck({
 - `SlideFrame` 的 `layout="image"` 讓整頁成為一張圖片，不顯示章節列、標題與頁尾。`header={false}` 隱藏標題，`footer={false}` 隱藏頁尾。
 - `presenter: false` 會從不需要簡報者模式的 deck 移除工具列按鈕與 `P` 快捷鍵。
 - `chapterRail: { toggle: true }` 讓觀眾收合章節列。章節設定 `numbered: false` 時，列出但不加序號，其他章節仍從 01 開始計數。
+- `pageNumber` 控制每頁頁尾的頁碼。`site` 設定閱讀版，`slide` 設定投影片播放器，兩者都能分別設定桌面與手機螢幕（寬度 700px 以下視為手機）。預設閱讀版在手機上隱藏頁碼，投影片播放器全部顯示。例如 `pageNumber: { site: { phone: true } }` 會讓閱讀版的手機頁面也顯示頁碼。
 - `transition` 決定頁面如何切換。預設沒有動畫。`transition: fadeTransition(0.3)` 會淡化切換，數字是秒數。
 - `handout: { title, href }` 會在說明中加入講義連結。標題可用 `translations` 翻譯。
 - `Overlay` 會畫在舞台上的每一頁之上，`Help` 會在說明對話框中加入你自己的文字。

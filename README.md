@@ -142,6 +142,7 @@ Slide and deck options:
 - `SlideFrame` takes `layout="image"` for a full-slide picture with no chapter rail, heading, or footer. Use `header={false}` to hide the heading and `footer={false}` to hide the footer.
 - `presenter: false` removes the presenter button and the `P` shortcut from a deck that does not need them.
 - `chapterRail: { toggle: true }` lets the audience collapse the chapter rail. A chapter with `numbered: false` is listed without a number, and the other chapters still count from 01.
+- `pageNumber` shows or hides the page number in each slide's footer. `site` sets the reading version and `slide` sets the slide player, and each is set for desktop and phone screens (a phone is 700px wide or less). By default the reading version hides the number on phones, and the slide player shows it everywhere. For example, `pageNumber: { site: { phone: true } }` shows it on phone pages in the reading version.
 - `transition` sets how slides change. By default they change without animation. `transition: fadeTransition(0.3)` fades between slides, and the number is the duration in seconds.
 - `handout: { title, href }` adds a handout link to the help dialog. Translate its title with `translations`.
 - `Overlay` draws over each slide on the stage, and `Help` adds your own text to the help dialog.

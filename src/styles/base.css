@@ -633,6 +633,17 @@
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
+/* Each screen size hides its own part of the page number (see the deck's pageNumber option). */
+@media (max-width: 700px) {
+  .immerslides-slide .immerslides-footer [data-phone-hidden] {
+    display: none;
+  }
+}
+@media (min-width: 701px) {
+  .immerslides-slide .immerslides-footer [data-desktop-hidden] {
+    display: none;
+  }
+}
 /* Chapter rail collapsed from the toolbar (chapterRail.toggle). The slide reclaims the space. */
 .immerslides-slide.with-rail {
   padding-left: 288px;

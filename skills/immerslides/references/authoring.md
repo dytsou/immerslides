@@ -89,7 +89,7 @@ export const deck = defineDeck({
 
 `ChapterGuide` 使用持續存在的覆層呈現平滑章節切換。`SlideFrame` 在靜態預覽保留章節導覽。播放時使用覆層的導覽，避免換頁重建導覽造成跳動。
 
-章節與工具列有三個可選設定。`chapters` 的任一項設定 `numbered: false` 時，列出時不加序號，其他章節仍從 01 開始計數，適合前置作業等不屬於正式章節的項目。`chapterRail: { toggle: true }` 讓觀眾從工具列收合章節列，選擇會保存在 `localStorage`，可用 `storageKey` 改鍵名。`presenter: false` 會移除工具列的簡報者按鈕與 `P` 快捷鍵，適合不需要主控台的 deck。
+章節與工具列有三個可選設定。`chapters` 的任一項設定 `numbered: false` 時，列出時不加序號，其他章節仍從 01 開始計數，適合前置作業等不屬於正式章節的項目。`chapterRail: { toggle: true }` 讓觀眾從工具列收合章節列，選擇會保存在 `localStorage`，可用 `storageKey` 改鍵名。`presenter: false` 會移除工具列的簡報者按鈕與 `P` 快捷鍵，適合不需要主控台的 deck。`pageNumber` 控制頁尾頁碼：`site` 是閱讀版、`slide` 是投影片播放器，兩者各自分桌面與手機設定。預設閱讀版在手機上隱藏，投影片播放器全部顯示。例如 `pageNumber: { site: { phone: true } }` 讓閱讀版的手機頁面也顯示。
 
 `Timeline` 的 `items` 為一至三個節點。每個節點有 `title`，可選 `detail` 與 `tone`。`tone` 支援 `focus`、`good`、`warn`、`bad`。
 

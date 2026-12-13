@@ -124,6 +124,11 @@ export type DeckDefinition = {
   presenter?: false;
   /** Lets the audience hide the chapter rail from the toolbar. The choice is remembered under `storageKey`. */
   chapterRail?: { toggle?: boolean; storageKey?: string };
+  /** Shows the page number in each slide's footer. `site` is the reading view and `slide` is the slide player, and each is set separately for desktop and phone screens (a phone is 700px wide or less). Unset, the reading view hides the number on phones, and the slide player shows it everywhere. */
+  pageNumber?: {
+    site?: { desktop?: boolean; phone?: boolean };
+    slide?: { desktop?: boolean; phone?: boolean };
+  };
   handout?: { title: string; href: string };
   /** Translations of the authored text. The source text is the fallback. */
   translations?: Readonly<Partial<Record<Locale, DeckTranslation>>>;

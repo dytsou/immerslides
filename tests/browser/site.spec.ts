@@ -323,8 +323,21 @@ test('stacks complete, static pages under reduced motion', async ({ page }) => {
   await page.screenshot({ path: 'artifacts/site-reduced-desktop.png' });
 });
 
+const frontPageNumber = (page: Page) =>
+  page.locator('.immersite-page[data-front] .immerslides-page-number');
+
+test('shows the page number on wide screens by default', async ({ page }) => {
+  await open(page);
+  await expect(frontPageNumber(page)).toBeVisible();
+});
+
 test.describe('phone width', () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test('hides the page number by default', async ({ page }) => {
+    await open(page);
+    await expect(frontPageNumber(page)).toBeHidden();
+  });
 
   test('never overflows the page and scrolls code inside its own region', async ({
     page,

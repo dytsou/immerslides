@@ -219,6 +219,14 @@ test('uses reduced motion and keeps the fixed stage in a narrow viewport', async
   await page.screenshot({ path: 'artifacts/goals-mobile.png' });
 });
 
+test('shows the page number on phones in the slide player by default', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDeck(page);
+  await expect(page.locator('.immerslides-page-number').first()).toBeVisible();
+});
+
 test('keeps every feature page above the footer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openDeck(page);
