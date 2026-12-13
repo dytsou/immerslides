@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { pageRedirects, pages } from './vite-page-redirects';
+import { pageRedirects, pages } from './vite-page-redirects.ts';
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
