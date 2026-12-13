@@ -14,7 +14,7 @@
     "deploy": "pnpm typecheck && cf deploy"
   },
   "dependencies": {
-    "immerslides": "^1.0.5",
+    "immerslides": "^1.0.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
