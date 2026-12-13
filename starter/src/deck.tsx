@@ -1525,12 +1525,7 @@ function Slide(props: SlideRenderProps) {
   const scene = scenes.find((scene) => scene.id === props.slide.id)!;
   const Content = scene.Content;
   return (
-    <SlideFrame
-      {...props}
-      deck={deck}
-      layout={scene.layout}
-      footer=<Lockup />
-    >
+    <SlideFrame {...props} deck={deck} layout={scene.layout} footer=<Lockup />>
       <Content {...props} />
     </SlideFrame>
   );
