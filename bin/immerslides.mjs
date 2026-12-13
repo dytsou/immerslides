@@ -60,12 +60,16 @@ try {
       ),
     );
     await mkdir(destination, { recursive: true });
-    // Build output, installed dependencies, Wrangler's local state, and macOS Finder metadata belong to
+    // Build output, installed dependencies, local CLI state, and macOS Finder metadata belong to
     // the machine that made them. They are copied from a checkout, so skip them explicitly.
     const skipped = (source) =>
-      !['node_modules', 'dist', '.wrangler', '.DS_Store'].includes(
-        path.basename(source),
-      );
+      ![
+        'node_modules',
+        'dist',
+        '.wrangler',
+        '.cloudflare',
+        '.DS_Store',
+      ].includes(path.basename(source));
     const starter = path.join(root, 'starter');
     await Promise.all(
       (await readdir(starter)).map((entry) =>
@@ -108,23 +112,20 @@ try {
         : `npm:${metadata.name}@${metadata.version}`;
     await writeFile(projectPath, `${JSON.stringify(project, null, 2)}\n`);
     // The Worker name must be unique in the Cloudflare account, so it follows the project name.
-    const wranglerPath = path.join(destination, 'wrangler.toml');
-    const wrangler = await readFile(wranglerPath, 'utf8');
+    const configPath = path.join(destination, 'cloudflare.config.ts');
+    const config = await readFile(configPath, 'utf8');
     await writeFile(
-      wranglerPath,
-      wrangler.replace(
-        'name = "immerslides-starter"',
-        `name = "${project.name}"`,
-      ),
+      configPath,
+      config.replace("name: 'immerslides-starter'", `name: '${project.name}'`),
     );
     await writeFile(
       path.join(destination, '.gitignore'),
-      'node_modules/\ndist/\n.wrangler/\n.DS_Store\n',
+      'node_modules/\ndist/\n.wrangler/\n.cloudflare/\n.DS_Store\n',
     );
     // TypeScript 7 ships its compiler as a per-architecture package. A pnpm that runs under
     // emulation (an x64 pnpm on an Apple Silicon Mac, for example) would install only its own
     // architecture, and `pnpm build` would then fail. Ask for every architecture.
-    // The starter may already ship a workspace file (for example, approved build scripts for wrangler).
+    // The starter may already ship a workspace file (for example, approved build scripts for workerd).
     // Keep what it has and add the architectures after it.
     const workspacePath = path.join(destination, 'pnpm-workspace.yaml');
     const workspace = await readFile(workspacePath, 'utf8').catch((error) => {

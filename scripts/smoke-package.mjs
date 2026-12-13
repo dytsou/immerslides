@@ -57,6 +57,7 @@ for (const required of [
   'dist/styles/site.css',
   'bin/immerslides.mjs',
   'starter/.nvmrc',
+  'starter/cloudflare.config.ts',
   'starter/src/deck.tsx',
   'starter/src/config.ts',
   'starter/slides/index.html',
@@ -150,7 +151,11 @@ await writeFile(
     .join('\n')}\n`,
 );
 run('pnpm', ['build'], consumer);
-const built = await readdir(path.join(consumer, 'dist'), { recursive: true });
+// The Cloudflare Vite plugin writes the static assets to its Build Output, not to dist.
+const built = await readdir(
+  path.join(consumer, '.cloudflare/output/v1/workers/default/assets'),
+  { recursive: true },
+);
 for (const entry of ['index.html', 'slides/index.html', 'site/index.html'])
   assert(built.includes(entry), `Generated consumer builds ${entry}`);
 assert.equal(
