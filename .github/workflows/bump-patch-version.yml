@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -28,7 +28,7 @@ jobs:
           fetch-tags: true
 
       - name: Bump patch version and open PR
-        uses: dytsou/release/bump-patch-version@7ff9256fd69dedf2ba62797462805f0bc74dbd3a # v1.5.1
+        uses: dytsou/release/bump-patch-version@28ca99cf5b84a1cca51ef18a5e7561f9466fe17f # v1.6.0
         with:
           package-json-path: |
             package.json
