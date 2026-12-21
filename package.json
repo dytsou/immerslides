@@ -187,7 +187,7 @@
     "@arethetypeswrong/core": "0.18.5",
     "@biomejs/biome": "^2.6.10",
     "@cloudflare/workers-types": "^5.20261210.1",
-    "@dytsou/pattern": "2.0.3",
+    "@dytsou/pattern": "2.0.4",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
