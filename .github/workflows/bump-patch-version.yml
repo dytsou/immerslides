@@ -28,7 +28,7 @@ jobs:
           fetch-tags: true
 
       - name: Bump patch version and open PR
-        uses: dytsou/release/bump-patch-version@28ca99cf5b84a1cca51ef18a5e7561f9466fe17f # v1.6.0
+        uses: dytsou/release/bump-patch-version@eac0ccfbc05667ecece123c8da0ba030b598903b # v1.7.0
         with:
           package-json-path: |
             package.json
