@@ -32,8 +32,7 @@ export type FlagshipOptions = {
 };
 
 export type FlagshipResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; status: number; error: string };
+  { ok: true; value: T } | { ok: false; status: number; error: string };
 
 const DEFAULT_PREFIX = 'chapter-';
 /* Chapter IDs from the page are checked only for shape; the flags themselves say what exists. */
